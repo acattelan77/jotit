@@ -16,10 +16,16 @@
       <nav class="actions" aria-label="File and editing actions">
         <button id="newDocument">+ New</button>
         <button id="openFile">Open file…</button>
+        <button id="openFolder">Open folder…</button>
+        <button id="openRecovery">Recover replacements…</button>
         <button id="saveFile" class="primary">Save</button>
         <button id="saveAs">Save as…</button>
         <button id="find">Find / replace</button>
         <button id="goToLine">Go to line</button>
+        <button id="toggleSplit" aria-pressed="false">Split view</button>
+        <button id="compareDocuments">Compare</button>
+        <label>Text tools <select id="textTool"><option value="">Choose…</option><option value="sort">Sort lines</option><option value="deduplicate">Remove duplicate lines</option><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="trim">Trim trailing whitespace</option><option value="json">Format JSON</option></select></label>
+        <button id="applyTextTool">Apply tool</button>
         <button id="createNote">Selection → note</button>
         <button id="openNotes">Notes</button>
         <span class="spacer"></span>
@@ -27,8 +33,34 @@
         <label>Indent <select id="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tabs</option></select></label>
         <button id="wrap" aria-pressed="false">Wrap</button>
       </nav>
-      <div id="tabs" class="tabs" role="tablist" aria-label="Open documents"></div>
-      <div id="editor" role="tabpanel" aria-label="Document editor"></div>
+      <div class="workspace-body">
+        <aside id="folderSidebar" hidden aria-label="Folder workspace">
+          <div class="folder-heading"><strong id="folderName">Folder</strong><button id="refreshFolder" title="Refresh files">↻</button><button id="closeFolder" title="Close folder">×</button></div>
+          <button id="reconnectFolder" hidden>Reconnect folder</button>
+          <label>Filter filenames <input id="filenameFilter" placeholder="src/ or .json" type="search"></label>
+          <details class="folder-options"><summary>Excluded folders</summary><label>Folder names, separated by commas <input id="excludedFolders" value=".git,node_modules,.venv,venv,dist,build,coverage"></label></details>
+          <div class="folder-modes"><button id="showFiles" aria-pressed="true">Files</button><button id="showSearch" aria-pressed="false">Search</button></div>
+          <div id="fileTree" aria-label="Folder files"></div>
+          <section id="folderSearch" hidden aria-label="Search folder">
+            <label>Find <input id="folderQuery" type="search" placeholder="Text or regular expression"></label>
+            <div class="search-options"><label><input id="folderRegex" type="checkbox"> Regex</label><label><input id="folderCase" type="checkbox"> Match case</label></div>
+            <div class="folder-buttons"><button id="searchFolder">Search</button><button id="cancelFolderSearch" hidden>Cancel</button></div>
+            <label>Replace with <input id="folderReplacement" type="text"></label>
+            <button id="previewReplacement">Preview replacements…</button>
+            <p id="folderProgress" role="status" aria-live="polite"></p>
+            <div id="folderResults"></div>
+          </section>
+          <button id="recoverReplacements">Recover replacements…</button>
+        </aside>
+        <div class="document-area">
+          <div id="tabs" class="tabs" role="tablist" aria-label="Open documents"></div>
+          <div id="editorRow" class="editor-row">
+            <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div id="editor" role="tabpanel" aria-label="Document editor"></div></section>
+            <section id="secondaryPane" class="editor-pane" hidden><label class="pane-label">Right pane <select id="secondaryDocument" aria-label="Right pane document"></select></label><div id="secondaryEditor" role="tabpanel" aria-label="Second document editor"></div></section>
+          </div>
+          <section id="comparison" hidden aria-label="Document comparison"><div class="compare-controls"><label>Left <select id="compareLeft"></select></label><label>Right <select id="compareRight"></select></label><span>Read-only snapshots</span><button id="closeComparison">Close comparison</button></div><div id="mergeView"></div></section>
+        </div>
+      </div>
       <footer class="statusbar">
         <span id="fileStatus"></span><span id="recoveryStatus" role="status" aria-live="polite"></span>
         <span class="spacer"></span><span id="position"></span><span id="encoding"></span>
@@ -43,6 +75,15 @@
         <div class="dialog-actions"><button value="cancel" autofocus>Keep open</button><button value="discard">Discard and close</button></div>
       </form>
     </dialog>
+    <dialog id="replacementDialog" aria-labelledby="replacementTitle">
+      <h2 id="replacementTitle">Preview replacements</h2>
+      <p id="replacementSummary"></p>
+      <p>Original file contents are saved locally before applying changes.</p>
+      <div id="replacementFiles"></div>
+      <div class="dialog-actions"><button id="cancelReplacementPreview">Cancel</button><button id="applyReplacement" class="primary">Apply selected changes</button></div>
+    </dialog>
+    <dialog id="recoveryDialog" aria-labelledby="recoveryTitle"><h2 id="recoveryTitle">Recover replacements</h2><p>Restore the original files from a replacement batch. Files changed since replacement are kept intact.</p><div id="recoveryBatches"></div><div class="dialog-actions"><button id="closeRecovery">Close</button></div></dialog>
+    <dialog id="replacementDiffDialog" aria-labelledby="replacementDiffTitle"><h2 id="replacementDiffTitle"></h2><p>Original on the left · Replacement on the right · Read only</p><div id="replacementDiff"></div><div class="dialog-actions"><button id="closeReplacementDiff">Back to preview</button></div></dialog>
     <script src="note-library.js"></script>
     <script type="module" src="editor/dist/workspace.js"></script>
   </body>

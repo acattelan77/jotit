@@ -43,6 +43,14 @@ storage is cleared, or the extension is uninstalled. Removing a recovery documen
 never deletes its backing file. CodeMirror and language support are packaged
 inside the extension and do not make network requests.
 
+Folder workflows store the selected directory handle and exclusion preferences
+locally. Folder searches and previews run in a locally packaged worker, only
+when requested. Replacement batches store original and intended replacement
+bytes and file handles in IndexedDB before applying writes. These recovery
+backups stay on your device until a restored backup is explicitly deleted or
+extension storage is cleared/uninstalled. Restoring/deleting a backup never
+sends file contents elsewhere. Text tools and comparisons run locally.
+
 ## Network Use
 
 The extension does not send data to an application server. All note editing,

@@ -119,3 +119,12 @@ to the module that owns it. Avoid circular imports and one-function files.
   closing/reloading the workspace; independent of explicit saves to a file.
 - **Backing file** — the user-selected file handle updated only by Save/Save as.
 - **Editor inbox** — durable independent text copies awaiting workspace import.
+
+- **Folder workspace** — the selected directory handle plus lazy tree and search
+  controls; closing it never deletes files or closes open documents.
+- **Replacement preview** — immutable original/replacement bytes from a bounded
+  disk scan, reviewed with per-file selection before explicit Apply.
+- **Replacement batch** — durable originals, intended new bytes and per-file
+  progress in IndexedDB, used to recover partial or completed replacements.
+- **Active pane** — the focused live editor; its document owns toolbar actions.
+- **Comparison snapshot** — a read-only diff of two buffers at comparison time.

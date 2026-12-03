@@ -9,7 +9,7 @@ change.
 
 ## Now
 
-CodeMirror workspace first release implemented on `feat/codemirror-workspace`.
+CodeMirror workspace and folder workflows implemented on `feat/codemirror-workspace`.
 See [editor-workspace.md](../specs/editor-workspace.md) and
 [ADR-0011](../decisions/0011-codemirror-workspace.md). Release validation and
 Chrome Web Store publication remain separate from implementation.
@@ -47,11 +47,14 @@ ground rules in [`AGENTS.md`](../../AGENTS.md).
 
 ## Editor follow ups
 
-- Folder picker, file tree, and cancellable folder search.
-- Previewed multi-file replacement, split views, and document comparison.
-- Line tools, JSON formatting, macros, and additional encodings.
-- Real macOS/Windows OS picker, international input, accessibility and shortcut
-  validation; see the workspace release checklist.
+- Mac/Windows native picker, cross-restart permission, international input,
+  accessibility and hardware shortcut validation remain release checks.
+- Macros and additional encodings remain future work.
+- Implemented in 1.7.0: lazy folder tree/filter/exclusions, cancellable regex
+  search, replacement preview/full diff, persisted originals and recovery,
+  independent split panes, document comparison and undoable text tools. See
+  [folder-workspace.md](../specs/folder-workspace.md) and
+  [ADR-0012](../decisions/0012-folder-search-and-replacement-recovery.md).
 
 ## Known issues / tech debt backlog
 
@@ -77,7 +80,7 @@ delete it (keeps the history legible instead of silently vanishing).
    `package.json`, `manifest.json`, and a hardcoded `v. <version>` string in
    `sidepanel.html`. Still a manual step, but a
    repository-integrity test now fails CI if the three drift, so a mismatch
-   is caught instead of shipping silently. Currently all three are `1.6.0`.
+   is caught instead of shipping silently. Currently all three are `1.7.0`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 
 ## Resolved

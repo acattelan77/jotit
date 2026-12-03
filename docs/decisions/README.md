@@ -46,3 +46,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0009](0009-native-sidepanel-modules.md) | Native modules for cohesive side-panel responsibilities | Accepted |
 | [0010](0010-remembered-save-folder.md) | Save writes to a remembered folder chosen with File System Access | Accepted |
 | [0011](0011-codemirror-workspace.md) | CodeMirror in a separate full tab workspace | Accepted |
+| [0012](0012-folder-search-and-replacement-recovery.md) | Worker folder search and journaled replacement recovery | Accepted |

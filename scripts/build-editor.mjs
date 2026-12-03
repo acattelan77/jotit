@@ -5,13 +5,13 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
 await mkdir(path.join(root, "editor/dist"), { recursive: true });
 const result = await build({
-  absWorkingDir: root, entryPoints: ["editor/workspace.mjs"],
-  outfile: "editor/dist/workspace.js", bundle: true, format: "esm", target: "chrome116",
+  absWorkingDir: root, entryPoints: ["editor/workspace.mjs", "editor/folder-worker.mjs"],
+  outdir: "editor/dist", bundle: true, format: "esm", target: "chrome116",
   minify: true, legalComments: "eof", metafile: true,
 });
 const packages = [...new Set(Object.keys(result.metafile.inputs).filter(file => file.startsWith("node_modules/"))
   .map(file => file.split("/").slice(1, file.split("/")[1].startsWith("@") ? 3 : 2).join("/")))].sort();
-let notices = "Jot it editor third party notices\n\nThese packages are included in workspace.js.\n\n";
+let notices = "Jot it editor third party notices\n\nThese packages are included in the offline editor bundles.\n\n";
 for (const name of packages) {
   const directory = path.join(root, "node_modules", name);
   const metadata = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));

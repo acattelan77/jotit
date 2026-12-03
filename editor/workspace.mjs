@@ -1,7 +1,7 @@
 import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter,
   drawSelection, rectangularSelection, dropCursor } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, indentWithTab, isolateHistory } from "@codemirror/commands";
 import { bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap, indentOnInput,
   indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap, autocompletion, completionKeymap } from "@codemirror/autocomplete";
@@ -15,15 +15,19 @@ import { python } from "@codemirror/lang-python";
 import { sql } from "@codemirror/lang-sql";
 import { yaml } from "@codemirror/lang-yaml";
 import { oneDarkHighlightStyle } from "@codemirror/theme-one-dark";
+import { MergeView } from "@codemirror/merge";
 import { createDocument, decodeFile, encodeFile, ensureWriteAccess, isDirty,
   LANGUAGES, MAX_FILE_BYTES, readHandle, writeDocument } from "./documents.mjs";
 import { createEditorStore, createSessionWriter } from "./storage.mjs";
+import { createFolderWorkspace } from "./folder-workspace.mjs";
+import { transformText } from "./text-tools.mjs";
 
 const $ = id => document.getElementById(id);
 const store = createEditorStore();
 const writeSession = createSessionWriter(store);
 const languageConfig = new Compartment(), wrapping = new Compartment(), indentation = new Compartment();
 const appearance = new Compartment();
+const editability = new Compartment();
 const colorScheme = matchMedia("(prefers-color-scheme: dark)");
 const appearanceExtensions = () => colorScheme.matches
   ? [EditorView.theme({}, { dark: true }), syntaxHighlighting(oneDarkHighlightStyle)]
@@ -32,6 +36,8 @@ const states = new Map();
 let documents = [], activeId, view, saveTimer, busy = false, inboxQueue = Promise.resolve();
 let revision = 0, persistedRevision = -1;
 let closing = false;
+let primaryView, secondaryView, primaryId, secondaryId = null, mergeView, mutating = false;
+const paneDocuments = new WeakMap();
 
 const current = () => documents.find(doc => doc.id === activeId);
 function message(text, error = false) {
@@ -39,26 +45,27 @@ function message(text, error = false) {
   $("message").hidden = !text;
   $("message").classList.toggle("error", error);
 }
-function capture() {
-  const doc = current();
-  if (!doc || !view) return;
-  states.set(doc.id, view.state);
-  doc.text = view.state.doc.toString();
-  doc.selection = view.state.selection.toJSON();
-  doc.scrollTop = view.scrollDOM.scrollTop;
-  doc.scrollLeft = view.scrollDOM.scrollLeft;
+function captureView(candidate) {
+  const doc = documents.find(item => item.id === paneDocuments.get(candidate));
+  if (!doc || !candidate) return;
+  states.set(doc.id, candidate.state);
+  doc.text = candidate.state.doc.toString();
+  doc.selection = candidate.state.selection.toJSON();
+  doc.scrollTop = candidate.scrollDOM.scrollTop;
+  doc.scrollLeft = candidate.scrollDOM.scrollLeft;
 }
-function restoreScroll(doc) {
+function capture() { if (primaryView) captureView(primaryView); if (secondaryView) captureView(secondaryView); }
+function restoreScroll(doc, candidate = view) {
   const { scrollTop = 0, scrollLeft = 0 } = doc;
   // Restore after CodeMirror measures the now-visible editor and its virtual
   // document height. Assigning scrollTop while the workspace is hidden loses it.
-  view.requestMeasure({
+  candidate.requestMeasure({
     key: "document-scroll",
     read: () => null,
     write: () => {
-      if (current()?.id === doc.id) {
-        view.scrollDOM.scrollTop = scrollTop;
-        view.scrollDOM.scrollLeft = scrollLeft;
+      if (paneDocuments.get(candidate) === doc.id) {
+        candidate.scrollDOM.scrollTop = scrollTop;
+        candidate.scrollDOM.scrollLeft = scrollLeft;
       }
     },
   });
@@ -69,7 +76,7 @@ async function persist() {
   capture();
   const version = revision;
   try {
-    await writeSession({ version: 1, documents, activeId });
+    await writeSession({ version: 1, documents, activeId, primaryId, secondaryId });
     persistedRevision = Math.max(version, persistedRevision);
     if (version === revision) $("recoveryStatus").textContent = "Saved locally for recovery";
     return true;
@@ -101,6 +108,7 @@ function makeState(doc) {
     rectangularSelection(), dropCursor(), history(), foldGutter(), indentOnInput(),
     bracketMatching(), closeBrackets(), autocompletion(), highlightSelectionMatches(),
     appearance.of(appearanceExtensions()),
+    editability.of([]),
     EditorState.allowMultipleSelections.of(true),
     languageConfig.of(languageExtension(doc.language)),
     wrapping.of(doc.wrap ? EditorView.lineWrapping : []),
@@ -111,7 +119,7 @@ function makeState(doc) {
       ...foldKeymap, ...completionKeymap, indentWithTab]),
     EditorView.updateListener.of(update => {
       if (update.docChanged || update.selectionSet) {
-        capture();
+        captureView(update.view);
         updateStatus();
         scheduleRecovery();
       }
@@ -160,7 +168,7 @@ function renderTabs() {
     tab.setAttribute("aria-selected", String(doc.id === activeId));
     tab.setAttribute("aria-controls", "editor");
     tab.tabIndex = doc.id === activeId ? 0 : -1;
-    tab.title = doc.name;
+    tab.title = doc.relativePath || doc.name;
     tab.onclick = () => activate(doc.id);
     tab.onkeydown = event => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -175,20 +183,49 @@ function renderTabs() {
     close.textContent = "×";
     close.className = "close";
     close.setAttribute("aria-label", `Close ${doc.name}`);
-    close.disabled = busy;
+    close.disabled = busy || mutating;
     close.onclick = () => run(() => closeDocument(doc));
     wrapper.append(tab, close);
     return wrapper;
   }));
-  $("editor").setAttribute("aria-labelledby", `tab-${activeId}`);
+  $("editor").setAttribute("aria-labelledby", `tab-${primaryId}`);
+  if (secondaryId) $("secondaryEditor").setAttribute("aria-labelledby", `tab-${secondaryId}`);
+  $("primaryLabel").textContent = `${secondaryId ? "Left pane · " : ""}${documents.find(doc => doc.id === primaryId)?.name || ""}`;
+  $("secondaryDocument").replaceChildren(...documents.filter(doc => doc.id !== primaryId).map(doc => new Option(doc.name, doc.id, false, doc.id === secondaryId)));
+  $("secondaryPane").hidden = !secondaryId;
+  $("toggleSplit").setAttribute("aria-pressed", String(Boolean(secondaryId)));
   updateStatus();
 }
+function paneState(doc) {
+  const saved = states.get(doc.id);
+  return saved ? saved.update({ effects: [appearance.reconfigure(appearanceExtensions()), editability.reconfigure([])] }).state : makeState(doc);
+}
+function createPane(parent, id) {
+  const candidate = new EditorView({ parent, state: paneState(documents.find(doc => doc.id === id)) });
+  paneDocuments.set(candidate, id);
+  candidate.scrollDOM.addEventListener("scroll", scheduleRecovery, { passive: true });
+  candidate.dom.addEventListener("focusin", () => {
+    if (mutating || (view === candidate && activeId === paneDocuments.get(candidate))) return;
+    view = candidate; activeId = paneDocuments.get(candidate); renderTabs(); scheduleRecovery();
+  });
+  return candidate;
+}
+function closeComparison() {
+  mergeView?.destroy(); mergeView = null;
+  $("comparison").hidden = true; $("editorRow").hidden = false;
+}
 function activate(id) {
+  if (mutating) return;
+  closeComparison();
   capture();
   activeId = id;
+  if (id === primaryId) view = primaryView;
+  else if (id === secondaryId) view = secondaryView;
+  else if (view === secondaryView) secondaryId = id;
+  else primaryId = id;
   const doc = current();
-  const savedState = states.get(id);
-  view.setState(savedState ? savedState.update({ effects: appearance.reconfigure(appearanceExtensions()) }).state : makeState(doc));
+  paneDocuments.set(view, id);
+  view.setState(paneState(doc));
   restoreScroll(doc);
   renderTabs();
   view.focus();
@@ -198,13 +235,13 @@ function addDocument(doc) {
   documents.push(doc);
   activate(doc.id);
 }
-async function run(action) {
-  if (busy) return;
+async function run(action, rethrow = false) {
+  if (busy) { if (rethrow) throw new Error("Finish the current file operation first."); return; }
   busy = true;
   for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "createNote"]) $(id).disabled = true;
   document.querySelectorAll(".close").forEach(button => button.disabled = true);
-  try { await action(); }
-  catch (error) { if (error.name !== "AbortError") message(error.message || "This action failed. Your document is still open.", true); }
+  try { return await action(); }
+  catch (error) { if (rethrow) throw error; if (error.name !== "AbortError") message(error.message || "This action failed. Your document is still open.", true); }
   finally {
     busy = false;
     for (const id of ["openFile", "saveFile", "saveAs", "newDocument"]) $(id).disabled = false;
@@ -226,25 +263,34 @@ async function closeDocument(doc) {
   const index = documents.indexOf(doc);
   const nextDocuments = documents.filter(item => item !== doc);
   if (!nextDocuments.length) nextDocuments.push(newScratch());
-  const nextActive = activeId === doc.id ? nextDocuments[Math.min(index, nextDocuments.length - 1)].id : activeId;
+  let nextActive = activeId === doc.id ? nextDocuments[Math.min(index, nextDocuments.length - 1)].id : activeId;
+  const nextPrimary = nextDocuments.some(item => item.id === primaryId) ? primaryId : nextActive;
+  const nextSecondary = nextDocuments.some(item => item.id === secondaryId) && secondaryId !== nextPrimary ? secondaryId : null;
+  if (nextActive !== nextPrimary && nextActive !== nextSecondary) nextActive = nextPrimary;
   clearTimeout(saveTimer);
   closing = true;
-  view.dom.inert = true;
+  primaryView.dom.inert = true;
+  if (secondaryView) secondaryView.dom.inert = true;
   revision++;
   try {
     // Commit the proposed session before discarding anything from the live UI.
-    await writeSession({ version: 1, documents: nextDocuments, activeId: nextActive });
+    await writeSession({ version: 1, documents: nextDocuments, activeId: nextActive, primaryId: nextPrimary, secondaryId: nextSecondary });
     documents = nextDocuments;
     activeId = nextActive;
+    primaryId = nextPrimary; secondaryId = nextSecondary;
     persistedRevision = revision;
     $("recoveryStatus").textContent = "Saved locally for recovery";
   } catch (error) {
     message(`Couldn't update recovery data: ${error.message}. Document kept open.`, true);
     return;
-  } finally { closing = false; view.dom.inert = false; }
+  } finally { closing = false; primaryView.dom.inert = false; if (secondaryView) secondaryView.dom.inert = false; }
   states.delete(doc.id);
-  const savedState = states.get(activeId);
-  view.setState(savedState ? savedState.update({ effects: appearance.reconfigure(appearanceExtensions()) }).state : makeState(current()));
+  closeComparison();
+  paneDocuments.set(primaryView, primaryId); primaryView.setState(paneState(documents.find(item => item.id === primaryId)));
+  if (secondaryId) { paneDocuments.set(secondaryView, secondaryId); secondaryView.setState(paneState(documents.find(item => item.id === secondaryId))); }
+  else { secondaryView?.destroy(); secondaryView = null; }
+  view = activeId === secondaryId ? secondaryView : primaryView;
+  if (activeId !== primaryId && activeId !== secondaryId) { activeId = primaryId; view = primaryView; }
   restoreScroll(current());
   renderTabs();
   view.focus();
@@ -254,15 +300,24 @@ async function openFiles() {
   const handles = await window.showOpenFilePicker({ multiple: true });
   for (const handle of handles) {
     try {
-      let existing;
-      for (const doc of documents) if (doc.handle && await handle.isSameEntry(doc.handle)) { existing = doc; break; }
-      if (existing) { activate(existing.id); continue; }
-      addDocument(await readHandle(handle));
+      await openHandle(handle);
     } catch (error) { message(`Couldn't open ${handle.name}: ${error.message}`, true); }
   }
   await persist();
 }
+async function openHandle(handle, match) {
+  let doc;
+  for (const existing of documents) if (existing.handle && await handle.isSameEntry(existing.handle)) { doc = existing; break; }
+  if (doc) activate(doc.id);
+  else { doc = await readHandle(handle); doc.relativePath = match?.path; addDocument(doc); }
+  if (match?.from !== undefined) {
+    const position = Math.min(match.from, view.state.doc.length);
+    view.dispatch({ selection: { anchor: position, head: Math.min(match.to ?? position, view.state.doc.length) }, effects: EditorView.scrollIntoView(position, { y: "center" }) });
+  }
+  await persist();
+}
 async function saveFile(saveAs) {
+  closeComparison();
   capture();
   const doc = current();
   let handle = doc.handle;
@@ -324,6 +379,95 @@ async function selectionToNote() {
   await window.NoteLibrary.putEntry(entry);
   message(`Created “${title}” in your note library. Open Notes → Library to view it.`);
 }
+function toggleSplit() {
+  if (mutating) return;
+  closeComparison(); capture();
+  if (secondaryView) {
+    if (view === secondaryView) { view = primaryView; activeId = primaryId; }
+    secondaryView.destroy(); secondaryView = null; secondaryId = null;
+  } else {
+    let doc = documents.find(item => item.id !== primaryId);
+    if (!doc) { doc = newScratch(); documents.push(doc); }
+    secondaryId = doc.id;
+    secondaryView = createPane($("secondaryEditor"), secondaryId);
+    $("secondaryPane").hidden = false;
+    restoreScroll(doc, secondaryView);
+  }
+  renderTabs(); scheduleRecovery();
+}
+function showComparison() {
+  if (documents.length < 2) { message("Open at least two documents to compare."); return; }
+  capture();
+  $("compareLeft").replaceChildren(...documents.map(doc => new Option(doc.name, doc.id, false, doc.id === activeId)));
+  const other = documents.find(doc => doc.id !== activeId);
+  $("compareRight").replaceChildren(...documents.map(doc => new Option(doc.name, doc.id, false, doc.id === other.id)));
+  renderComparison();
+}
+function renderComparison() {
+  const left = documents.find(doc => doc.id === $("compareLeft").value);
+  const right = documents.find(doc => doc.id === $("compareRight").value);
+  if (!left || !right) return;
+  mergeView?.destroy();
+  $("comparison").hidden = false; $("editorRow").hidden = true;
+  const config = doc => ({ doc: doc.text, extensions: [EditorView.cspNonce.of("jotit-codemirror"),
+    EditorState.readOnly.of(true), EditorView.editable.of(false), lineNumbers(),
+    languageExtension(doc.language), ...[appearanceExtensions()].flat(),
+    EditorView.contentAttributes.of({ "aria-label": `Compare ${doc.name} (read only)` })] });
+  mergeView = new MergeView({ parent: $("mergeView"), a: config(left), b: config(right),
+    highlightChanges: true, gutter: true, diffConfig: { scanLimit: 500, timeout: 1_000 } });
+}
+function applyTool() {
+  if (mutating) return;
+  closeComparison();
+  const action = $("textTool").value;
+  if (!action) { message("Choose a text tool first."); return; }
+  const doc = view.state.doc;
+  let ranges = view.state.selection.ranges.filter(range => !range.empty).map(range => ({ from: range.from, to: range.to }));
+  if (!ranges.length) ranges = [{ from: 0, to: doc.length }];
+  if (["sort", "deduplicate", "trim"].includes(action)) ranges = ranges.map(range => ({ from: doc.lineAt(range.from).from, to: doc.lineAt(Math.max(range.from, range.to - 1)).to }));
+  ranges.sort((a, b) => a.from - b.from);
+  const merged = [];
+  for (const range of ranges) {
+    const last = merged.at(-1);
+    if (last && range.from <= last.to) last.to = Math.max(last.to, range.to);
+    else merged.push({ ...range });
+  }
+  const changes = merged.map(range => ({ ...range, insert: transformText(doc.sliceString(range.from, range.to), action, current().indent) }));
+  view.dispatch({ changes, annotations: isolateHistory.of("full") });
+  view.focus(); message("Text tool applied. Undo reverses this change.");
+}
+async function assertEditable(handle) {
+  capture();
+  for (const doc of documents) if (doc.handle && await handle.isSameEntry(doc.handle) && isDirty(doc)) {
+    throw new Error(`${doc.name} has unsaved editor changes. Save or close it before changing files in a batch.`);
+  }
+}
+async function refreshDocument(entry) {
+  for (const doc of documents) {
+    if (!doc.handle || !await entry.handle.isSameEntry(doc.handle)) continue;
+    const decoded = decodeFile(entry.after);
+    Object.assign(doc, decoded, { savedText: decoded.text, baseline: entry.after });
+    const candidate = [primaryView, secondaryView].find(item => item && paneDocuments.get(item) === doc.id);
+    if (candidate) candidate.dispatch({ changes: { from: 0, to: candidate.state.doc.length, insert: decoded.text } });
+    else if (states.has(doc.id)) states.set(doc.id, states.get(doc.id).update({ changes: { from: 0, to: states.get(doc.id).doc.length, insert: decoded.text } }).state);
+  }
+  renderTabs(); revision++; await persist();
+}
+async function withMutation(action) {
+  return run(async () => {
+    capture(); mutating = true;
+    $("tabs").inert = true;
+    document.querySelectorAll(".actions button,.actions select").forEach(element => element.disabled = true);
+    for (const candidate of [primaryView, secondaryView].filter(Boolean)) candidate.dispatch({ effects: editability.reconfigure([EditorState.readOnly.of(true), EditorView.editable.of(false)]) });
+    try { return await action(); }
+    finally {
+      mutating = false; $("tabs").inert = false;
+      document.querySelectorAll(".actions button,.actions select").forEach(element => element.disabled = false);
+      for (const candidate of [primaryView, secondaryView].filter(Boolean)) candidate.dispatch({ effects: editability.reconfigure([]) });
+      await persist();
+    }
+  }, true);
+}
 async function initialize() {
   const session = await store.load();
   if (session && (session.version !== 1 || !Array.isArray(session.documents))) {
@@ -333,10 +477,15 @@ async function initialize() {
   if (!documents.length) documents.push(newScratch());
   activeId = documents.some(doc => doc.id === session?.activeId) ? session.activeId : documents[0].id;
   for (const [value, label] of Object.entries(LANGUAGES)) $("language").add(new Option(label, value));
-  view = new EditorView({ parent: $("editor"), state: makeState(current()) });
-  view.scrollDOM.addEventListener("scroll", scheduleRecovery, { passive: true });
+  primaryId = documents.some(doc => doc.id === session?.primaryId) ? session.primaryId : activeId;
+  secondaryId = documents.some(doc => doc.id === session?.secondaryId) && session.secondaryId !== primaryId ? session.secondaryId : null;
+  primaryView = createPane($("editor"), primaryId);
+  if (secondaryId) secondaryView = createPane($("secondaryEditor"), secondaryId);
+  view = activeId === secondaryId ? secondaryView : primaryView;
+  activeId = paneDocuments.get(view);
   $("workspace").hidden = false;
-  restoreScroll(current());
+  restoreScroll(documents.find(doc => doc.id === primaryId), primaryView);
+  if (secondaryView) restoreScroll(documents.find(doc => doc.id === secondaryId), secondaryView);
   message("");
   renderTabs();
   $("newDocument").onclick = () => run(async () => { addDocument(newScratch()); await persist(); });
@@ -345,6 +494,16 @@ async function initialize() {
   $("saveAs").onclick = () => run(() => saveFile(true));
   $("find").onclick = () => { openSearchPanel(view); };
   $("goToLine").onclick = () => { gotoLine(view); };
+  $("toggleSplit").onclick = toggleSplit;
+  $("secondaryDocument").onchange = () => {
+    if (mutating) return;
+    capture(); view = secondaryView; secondaryId = $("secondaryDocument").value;
+    activate(secondaryId);
+  };
+  $("compareDocuments").onclick = showComparison;
+  $("closeComparison").onclick = closeComparison;
+  $("compareLeft").onchange = $("compareRight").onchange = renderComparison;
+  $("applyTextTool").onclick = () => run(async () => applyTool());
   $("createNote").onclick = () => run(selectionToNote);
   $("openNotes").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("sidepanel.html?standalone=1") });
   $("language").onchange = () => {
@@ -373,7 +532,10 @@ async function initialize() {
     await persist();
   });
   window.addEventListener("focus", drainInbox);
-  colorScheme.addEventListener("change", () => view.dispatch({ effects: appearance.reconfigure(appearanceExtensions()) }));
+  colorScheme.addEventListener("change", () => {
+    for (const candidate of [primaryView, secondaryView].filter(Boolean)) candidate.dispatch({ effects: appearance.reconfigure(appearanceExtensions()) });
+    if (mergeView) renderComparison();
+  });
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); else drainInbox(); });
   window.addEventListener("pagehide", persist);
   window.addEventListener("beforeunload", event => {
@@ -383,6 +545,8 @@ async function initialize() {
     if (sender.id === chrome.runtime.id && sender.url?.startsWith(chrome.runtime.getURL("")) && request.type === "EDITOR_INBOX_READY") drainInbox();
   });
   navigator.storage.persist().catch(() => {});
+  const folders = createFolderWorkspace({ store, openFile: (handle, match) => run(() => openHandle(handle, match), true), assertEditable, refreshDocument, withMutation, message });
+  await folders.restore().catch(error => message(`Couldn't restore the folder: ${error.message}`, true));
   await drainInbox();
   await persist();
   view.focus();

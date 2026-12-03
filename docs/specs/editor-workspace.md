@@ -72,6 +72,9 @@ An empty workspace creates a new scratch document.
 
 ## Validation
 
+Folder navigation/search, journaled replacements, split panes, comparison and
+text tools extend this editor; see [folder-workspace.md](folder-workspace.md).
+
 `npm test` covers byte fidelity, external conflicts, failed writes, edits during
 saving, permission denial, session persistence and write ordering.
 `npm run test:browser` checks the unpacked extension with Chromium, using real

@@ -98,6 +98,20 @@
 - [ ] Confirm ordinary note formatting, capture, export and library still work.
 - [ ] Confirm no workspace console errors, CSP violations or network requests.
 
+## Folder workflows
+
+- [ ] Open a real folder on macOS and Windows; deny/regrant access after restart.
+- [ ] Expand nested folders, filter filenames, change exclusions and Refresh.
+- [ ] Search literal/regex text, navigate results, and cancel a slow regex.
+- [ ] Preview replacements, inspect full diffs and select only some files.
+- [ ] Confirm dirty buffers/stale previews prevent writes and failed backup
+  persistence writes no files.
+- [ ] Interrupt a multi-file batch; reopen the editor and restore original bytes.
+- [ ] Confirm recovery refuses later external edits and preserves CRLF/BOM.
+- [ ] Edit/save both split panes, switch documents and restore the arrangement.
+- [ ] Compare buffers read only; apply/undo tools and reject invalid JSON.
+- [ ] Include `editor/dist/folder-worker.js` in the packaged runtime ZIP.
+
 ## Privacy And Permissions
 
 - [ ] Confirm `PRIVACY.md` matches actual behavior, including the note

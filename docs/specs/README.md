@@ -25,3 +25,4 @@ drift this doc structure exists to prevent (see
 | [export-and-save.md](export-and-save.md) | Save, Save As, Markdown/YAML output, attachments |
 | [note-library.md](note-library.md) | Browsing/searching/reopening/bulk-exporting past saved notes |
 | [editor-workspace.md](editor-workspace.md) | Full-tab text editing, local files, recovery, note copies |
+| [folder-workspace.md](folder-workspace.md) | Folder tree/search, replacement preview/recovery, split/diff, text tools |

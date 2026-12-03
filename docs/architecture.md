@@ -396,8 +396,8 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `editor/storage.mjs` | IndexedDB session/inbox transactions and ordered snapshot writer |
 | `editor/launch.mjs` | Durable inbound copies and serialized workspace tab activation/creation, imported by the panel |
 
-Database `jotit-editor` version 1 has `state` (key `session`) and `inbox`
-(keyPath `id`) stores. Session shape: `{version: 1, documents, activeId}`.
+Database `jotit-editor` version 2 retains `state` and `inbox` and adds `batches` and
+`batchProgress` (keyPath `id`). Session shape: `{version: 1, documents, activeId, primaryId, secondaryId}`.
 A document includes `id`, `name`, normalized-LF `text`, `savedText` (null for
 scratch documents), `eol`, `bom`, `language`, `wrap`, `indent`, `selection`,
 `scrollTop`, `scrollLeft`, optional file `handle`, byte `baseline`, and optional
@@ -416,3 +416,37 @@ Text files never pass through NoteUtils or get note frontmatter. Selection to
 note writes a fresh NoteLibrary entry, without replacing the panel's active
 note. Recovery data is separate from backing files and from note storage.
 See [editor-workspace.md](specs/editor-workspace.md) for user-facing behavior.
+
+
+### Folder workflows and pane ownership
+
+[ADR-0012](decisions/0012-folder-search-and-replacement-recovery.md) extends the
+workspace. `editor/folder-workspace.mjs` owns folder UI, lazy tree rendering,
+worker lifecycle/watchdog, preview and recovery dialogs. It receives open-file,
+unsaved-buffer checks, committed-file refresh and mutation-lock callbacks from
+`workspace.mjs`. `folder-files.mjs` owns pure query/replace helpers, directory
+iteration, bounded scanning and byte previews. The separately bundled
+`editor/dist/folder-worker.js` imports `folder-worker.mjs` and executes scans in
+a dedicated worker, posting results/progress/done/errors. Cancellation terminates
+that worker; no regex executes on the UI thread after compilation.
+
+`state["folder"]` contains `{handle, excluded}` or null. Version 2 upgrades keep
+all existing session/inbox data. `batches` contains `{id,createdAt,root,status,
+entries}`; immutable original/replacement bytes are stored once.
+`batchProgress` holds `{id,status,statuses}` for small per-file progress updates
+without rewriting the byte snapshots. The storage adapter merges both on reads.
+Each entry has `{path,handle,before,after,count,status}` with byte
+arrays and status pending/writing/applied/restored. Batch status is prepared,
+applied,incomplete or restored. `replacements.mjs` owns byte preflight, durable
+original/intent/completion writes, sequential application, and conflict-aware
+restoration. Backups are persisted before the first file write; disk writes
+never occur inside an IndexedDB transaction. Native concurrent writes cannot
+be excluded by these APIs. See the folder spec for limits and behavior.
+
+`workspace.mjs` maps each live pane view to a document ID. `primaryId` and optional
+`secondaryId` must differ; `activeId` and `view` identify the focused pane. Capture
+records both panes; in-memory CodeMirror states retain inactive documents' undo
+histories. During batch mutation all live views are read-only and switching
+is blocked. Committed file bytes update the corresponding open document and
+baseline. MergeView renders read-only comparison snapshots. `text-tools.mjs`
+provides pure transformations, applied as one isolated undo transaction.

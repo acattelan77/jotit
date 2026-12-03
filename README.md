@@ -60,6 +60,29 @@ files with source changes. For browser checks, install an extension-capable brow
 (or set `CHROMIUM_PATH` to an existing compatible executable). See
 [workspace specification](docs/specs/editor-workspace.md) for behavior and limits.
 
+## Folders and editing tools
+
+**Open folder** adds a collapsible file browser. Filter by relative filename,
+edit excluded directory names, or switch to **Search** for literal/regex search
+across the folder. Cancel stops the search worker immediately. Large scans and
+unsupported files are reported rather than silently treated as a complete scan.
+
+**Preview replacements** shows selectable files, excerpts and full read-only
+diffs. Apply saves original file bytes locally before changing anything and
+refuses unsaved buffers or files changed since the preview. Use **Recover
+replacements** to restore originals, including after an interrupted batch.
+Recovery preserves later external edits by reporting a conflict. Backups use
+extension-local browser storage and are not an external backup service.
+
+**Split view** edits two independent documents; the focused pane owns Save and
+the toolbar. **Compare** displays read-only snapshots of two open buffers.
+Text tools sort/deduplicate lines, change case, trim trailing whitespace and
+format/validate JSON, all with Undo. Tools do not implicitly save files.
+
+Folder reads/writes require the browser's permission for the chosen directory.
+See [folder workflows](docs/specs/folder-workspace.md) for search limits,
+replacement/recovery behavior and platform release checks.
+
 ## Install From GitHub
 
 Requires Chrome 116 or newer.
