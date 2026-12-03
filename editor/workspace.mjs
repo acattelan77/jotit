@@ -21,6 +21,9 @@ import { createDocument, decodeFile, encodeFile, ensureWriteAccess, isDirty,
 import { createEditorStore, createSessionWriter } from "./storage.mjs";
 import { createFolderWorkspace } from "./folder-workspace.mjs";
 import { transformText } from "./text-tools.mjs";
+import { createPalette } from "./palette.mjs";
+import { bookmarks as bookmarkField, bookmarkGutter, toggleBookmark, nextBookmark, normalizeBookmarks } from "./bookmarks.mjs";
+import { createDiskMonitor, inspectDisk } from "./disk-changes.mjs";
 
 const $ = id => document.getElementById(id);
 const store = createEditorStore();
@@ -37,9 +40,15 @@ let documents = [], activeId, view, saveTimer, busy = false, inboxQueue = Promis
 let revision = 0, persistedRevision = -1;
 let closing = false;
 let primaryView, secondaryView, primaryId, secondaryId = null, mergeView, mutating = false;
+let folders, palette, diskComparison;
 const paneDocuments = new WeakMap();
 
 const current = () => documents.find(doc => doc.id === activeId);
+const diskMonitor = createDiskMonitor({
+  getDocuments: () => [primaryId, secondaryId].map(id => documents.find(doc => doc.id === id)).filter(Boolean),
+  isBusy: () => busy || closing || mutating || document.hidden,
+  onUpdate: () => { if (view) updateStatus(); },
+});
 function message(text, error = false) {
   $("message").textContent = text;
   $("message").hidden = !text;
@@ -53,6 +62,7 @@ function captureView(candidate) {
   doc.selection = candidate.state.selection.toJSON();
   doc.scrollTop = candidate.scrollDOM.scrollTop;
   doc.scrollLeft = candidate.scrollDOM.scrollLeft;
+  doc.bookmarks = candidate.state.field(bookmarkField);
 }
 function capture() { if (primaryView) captureView(primaryView); if (secondaryView) captureView(secondaryView); }
 function restoreScroll(doc, candidate = view) {
@@ -106,6 +116,7 @@ function makeState(doc) {
     EditorView.cspNonce.of("jotit-codemirror"),
     lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), drawSelection(),
     rectangularSelection(), dropCursor(), history(), foldGutter(), indentOnInput(),
+    bookmarkField.init(state => normalizeBookmarks(doc.bookmarks, state.doc)), bookmarkGutter,
     bracketMatching(), closeBrackets(), autocompletion(), highlightSelectionMatches(),
     appearance.of(appearanceExtensions()),
     editability.of([]),
@@ -115,10 +126,14 @@ function makeState(doc) {
     indentation.of(indentUnit.of(doc.indent === "tab" ? "\t" : " ".repeat(Number(doc.indent) || 2))),
     EditorView.contentAttributes.of({ "aria-label": "Text editor", spellcheck: "false" }),
     keymap.of([{ key: "Mod-s", run: () => { run(() => saveFile(false)); return true; } },
+      { key: "Mod-p", run: () => { showQuickOpen(); return true; } },
+      { key: "Mod-Shift-p", run: () => { showCommands(); return true; } },
+      { key: "F2", run: () => jumpBookmark(1) }, { key: "Shift-F2", run: () => jumpBookmark(-1) },
+      { key: "Mod-F2", run: () => toggleLineBookmark() },
       ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap,
       ...foldKeymap, ...completionKeymap, indentWithTab]),
     EditorView.updateListener.of(update => {
-      if (update.docChanged || update.selectionSet) {
+      if (update.docChanged || update.selectionSet || update.startState.field(bookmarkField) !== update.state.field(bookmarkField)) {
         captureView(update.view);
         updateStatus();
         scheduleRecovery();
@@ -151,12 +166,33 @@ function updateStatus() {
   $("wrap").setAttribute("aria-pressed", String(doc.wrap));
   const selection = view.state.selection.main;
   const line = view.state.doc.lineAt(selection.head);
+  $("toggleBookmark").setAttribute("aria-pressed", String(view.state.field(bookmarkField).includes(line.from)));
   $("position").textContent = `Ln ${line.number}, Col ${selection.head - line.from + 1}${selection.empty ? "" : ` · ${selection.to - selection.from} selected`}`;
   $("createNote").disabled = busy || view.state.selection.ranges.every(range => range.empty);
   for (const item of documents) {
     const tab = document.getElementById(`tab-${item.id}`);
     if (tab) tab.textContent = `${isDirty(item) ? "● " : ""}${item.name}`;
   }
+  updateDiskBanner();
+}
+function updateDiskBanner() {
+  const doc = current(), observation = doc && diskMonitor.get(doc.id);
+  const visible = observation && !observation.dismissed && !["unchanged", "unbacked"].includes(observation.status);
+  $("diskBanner").hidden = !visible;
+  if (!visible) return;
+  const notices = {
+    changed: `${doc.name} changed on disk. Your editor contents are kept.`,
+    permission: `Allow access to check ${doc.name}. Your editor contents are kept.`,
+    missing: `${doc.name} is missing on disk. Save as a new file to keep this document.`,
+    unsupported: `${doc.name}: ${observation.message} Editor contents are kept.`,
+    error: `Couldn't check ${doc.name}: ${observation.message}`,
+  };
+  const notice = notices[observation.status] || "Disk file changed.";
+  if ($("diskNotice").textContent !== notice) $("diskNotice").textContent = notice;
+  $("compareDisk").hidden = $("reloadDisk").hidden = observation.status !== "changed";
+  $("allowFileAccess").hidden = observation.status !== "permission";
+  $("reloadDisk").textContent = isDirty(doc) ? "Keep edits & reload" : "Reload from disk";
+  for (const id of ["compareDisk", "reloadDisk", "allowFileAccess", "keepLocalEdits"]) $(id).disabled = busy || mutating;
 }
 function renderTabs() {
   $("tabs").replaceChildren(...documents.map(doc => {
@@ -212,6 +248,8 @@ function createPane(parent, id) {
 }
 function closeComparison() {
   mergeView?.destroy(); mergeView = null;
+  diskComparison = null;
+  $("compareLeft").disabled = $("compareRight").disabled = false;
   $("comparison").hidden = true; $("editorRow").hidden = false;
 }
 function activate(id) {
@@ -230,6 +268,7 @@ function activate(id) {
   renderTabs();
   view.focus();
   scheduleRecovery();
+  diskMonitor.check();
 }
 function addDocument(doc) {
   documents.push(doc);
@@ -238,16 +277,18 @@ function addDocument(doc) {
 async function run(action, rethrow = false) {
   if (busy) { if (rethrow) throw new Error("Finish the current file operation first."); return; }
   busy = true;
-  for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "createNote"]) $(id).disabled = true;
+  for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "createNote", "quickOpen", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
+  updateDiskBanner();
   document.querySelectorAll(".close").forEach(button => button.disabled = true);
   try { return await action(); }
   catch (error) { if (rethrow) throw error; if (error.name !== "AbortError") message(error.message || "This action failed. Your document is still open.", true); }
   finally {
     busy = false;
-    for (const id of ["openFile", "saveFile", "saveAs", "newDocument"]) $(id).disabled = false;
+    for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "quickOpen", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
     document.querySelectorAll(".close").forEach(button => button.disabled = false);
     updateStatus();
     drainInbox();
+    diskMonitor.check();
   }
 }
 async function closeDocument(doc) {
@@ -285,6 +326,7 @@ async function closeDocument(doc) {
     return;
   } finally { closing = false; primaryView.dom.inert = false; if (secondaryView) secondaryView.dom.inert = false; }
   states.delete(doc.id);
+  diskMonitor.forget(doc.id);
   closeComparison();
   paneDocuments.set(primaryView, primaryId); primaryView.setState(paneState(documents.find(item => item.id === primaryId)));
   if (secondaryId) { paneDocuments.set(secondaryView, secondaryId); secondaryView.setState(paneState(documents.find(item => item.id === secondaryId))); }
@@ -339,6 +381,7 @@ async function saveFile(saveAs) {
     }
   }
   await writeDocument(doc, handle, { checkConflict: sameEntry });
+  diskMonitor.forget(doc.id);
   revision++;
   renderTabs();
   const recovered = await persist();
@@ -398,14 +441,16 @@ function toggleSplit() {
 function showComparison() {
   if (documents.length < 2) { message("Open at least two documents to compare."); return; }
   capture();
+  diskComparison = null;
+  $("compareLeft").disabled = $("compareRight").disabled = false;
   $("compareLeft").replaceChildren(...documents.map(doc => new Option(doc.name, doc.id, false, doc.id === activeId)));
   const other = documents.find(doc => doc.id !== activeId);
   $("compareRight").replaceChildren(...documents.map(doc => new Option(doc.name, doc.id, false, doc.id === other.id)));
   renderComparison();
 }
 function renderComparison() {
-  const left = documents.find(doc => doc.id === $("compareLeft").value);
-  const right = documents.find(doc => doc.id === $("compareRight").value);
+  const left = diskComparison?.left || documents.find(doc => doc.id === $("compareLeft").value);
+  const right = diskComparison?.right || documents.find(doc => doc.id === $("compareRight").value);
   if (!left || !right) return;
   mergeView?.destroy();
   $("comparison").hidden = false; $("editorRow").hidden = true;
@@ -436,6 +481,114 @@ function applyTool() {
   view.dispatch({ changes, annotations: isolateHistory.of("full") });
   view.focus(); message("Text tool applied. Undo reverses this change.");
 }
+function showQuickOpen() {
+  if (busy || mutating || !palette) return;
+  capture();
+  palette.open({ title: "Quick Open", placeholder: "Type a filename or path…",
+    initial: documents.map(doc => ({ label: doc.relativePath || doc.name, detail: `${isDirty(doc) ? "Unsaved · " : ""}Open document`, run: () => activate(doc.id) })),
+    onCancel: () => folders.cancelIndex(),
+    load: async () => {
+      const listing = await folders.index();
+      return { hint: listing.hint, items: listing.entries.map(entry => ({ label: entry.path,
+        detail: `Folder file · ${folders.getRoot()?.name || ""}`, run: () => run(() => openHandle(entry.handle, { path: entry.path }), true) })) };
+    },
+  });
+}
+function showCommands() {
+  if (busy || mutating || !palette) return;
+  const command = (label, id, keywords = "") => ({ label, keywords, run: () => $(id).click() });
+  const items = [command("New document", "newDocument"), command("Open file…", "openFile"), command("Open folder…", "openFolder"),
+    command("Quick Open…", "quickOpen", "file find navigation"), command("Recent folders…", "recentFolders"),
+    command("Save file", "saveFile"), command("Save file as…", "saveAs"), command("Find and replace", "find", "regex search"),
+    command("Go to line", "goToLine"), command("Toggle split view", "toggleSplit"), command("Compare open documents", "compareDocuments"),
+    command("Toggle word wrap", "wrap"), command("Toggle line bookmark", "toggleBookmark"), command("List bookmarks…", "showBookmarks"),
+    { label: "Next bookmark", run: () => jumpBookmark(1) }, { label: "Previous bookmark", run: () => jumpBookmark(-1) },
+    command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
+    command("Open notes", "openNotes"),
+    { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
+  ];
+  if (folders.getRoot()) items.push(command("Search folder", "showSearch"), command("Refresh folder files", "refreshFolder"), command("Reconnect folder", "reconnectFolder"));
+  if (diskMonitor.get(activeId)?.status === "changed") items.push(command("Compare current file with disk", "compareDisk"), command("Reload current file from disk (keep unsaved edits)", "reloadDisk"));
+  for (const [action, label] of [["sort", "Sort lines"], ["deduplicate", "Remove duplicate lines"], ["upper", "Convert to uppercase"], ["lower", "Convert to lowercase"], ["trim", "Trim trailing whitespace"], ["json", "Format and validate JSON"]]) {
+    items.push({ label, keywords: "text tools", run: () => { $("textTool").value = action; return run(async () => applyTool()); } });
+  }
+  palette.open({ title: "Commands", placeholder: "Find an editor action…", initial: items });
+}
+function showRecentFolders() {
+  if (busy || !palette) return;
+  palette.open({ title: "Recent folders", placeholder: "Find a recent folder…", load: async () => {
+    const recent = await store.loadRecentFolders() || [];
+    return { hint: recent.length ? "Selected folders stay on this device" : "No recent folders yet. Use Open folder to add one.",
+      items: recent.map(entry => ({ label: entry.name, detail: `Last opened ${new Date(entry.lastOpened).toLocaleString()}`, run: () => folders.openRecent(entry) })) };
+  } });
+}
+function toggleLineBookmark() {
+  if (mutating || !view) return false;
+  closeComparison(); view.dispatch({ effects: toggleBookmark.of(view.state.selection.main.head) }); view.focus(); return true;
+}
+function jumpBookmark(direction) {
+  if (mutating || !view) return false;
+  closeComparison();
+  const position = nextBookmark(view.state.field(bookmarkField), view.state.doc.lineAt(view.state.selection.main.head).from, direction);
+  if (position === null) { message("No bookmarks in this document."); return true; }
+  view.dispatch({ selection: { anchor: position }, effects: EditorView.scrollIntoView(position, { y: "center" }) }); view.focus(); return true;
+}
+function showBookmarks() {
+  if (busy || !palette) return;
+  capture(); const items = [];
+  for (const doc of documents) {
+    const text = states.get(doc.id)?.doc || EditorState.create({ doc: doc.text }).doc;
+    for (const position of doc.bookmarks || []) {
+      const line = text.lineAt(Math.min(position, text.length));
+      items.push({ label: `${doc.relativePath || doc.name}:${line.number}`, detail: line.text.slice(0, 180), run: () => {
+        activate(doc.id); view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: "center" }) });
+      } });
+    }
+  }
+  palette.open({ title: "Bookmarks", placeholder: "Find a bookmarked file or line…", initial: items, emptyHint: items.length ? "Open documents" : "Use Bookmark line to mark a line." });
+}
+async function compareWithDisk(doc) {
+  if (!doc?.handle) return;
+  await run(async () => {
+    const observation = await inspectDisk(doc);
+    if (!observation.decoded) throw new Error(observation.message || "Allow file access to compare this document with disk.");
+    capture(); closeComparison();
+    diskComparison = { left: { ...doc, name: `Editor · ${doc.name}`, text: doc.text },
+      right: { name: `Disk · ${doc.name}`, text: observation.decoded.text, language: doc.language } };
+    $("compareLeft").replaceChildren(new Option(diskComparison.left.name, "editor"));
+    $("compareRight").replaceChildren(new Option(diskComparison.right.name, "disk"));
+    $("compareLeft").disabled = $("compareRight").disabled = true;
+    renderComparison();
+  });
+}
+async function reloadFromDisk(doc) {
+  if (!doc?.handle) return;
+  try {
+    await withMutation(async () => {
+      const observation = await inspectDisk(doc);
+      if (!observation.decoded) throw new Error(observation.message || "Allow file access before reloading. Editor contents were kept.");
+      capture(); let copy;
+      if (isDirty(doc)) {
+        let name = `${doc.name} (local edits)`, number = 2;
+        while (documents.some(item => item.name === name)) name = `${doc.name} (local edits ${number++})`;
+        copy = createDocument({ name, text: doc.text, language: doc.language, eol: doc.eol, bom: doc.bom, bookmarks: [...(doc.bookmarks || [])] });
+        documents.push(copy); revision++;
+        if (!await persist()) {
+          documents.splice(documents.indexOf(copy), 1); renderTabs();
+          throw new Error("Couldn't preserve the local edits. Reload canceled; your original document is still open.");
+        }
+      }
+      Object.assign(doc, observation.decoded, { savedText: observation.decoded.text, baseline: observation.bytes,
+        selection: null, scrollTop: 0, scrollLeft: 0 });
+      const state = makeState(doc).update({ effects: editability.reconfigure([EditorState.readOnly.of(true), EditorView.editable.of(false)]) }).state;
+      states.set(doc.id, state);
+      const candidate = [primaryView, secondaryView].find(item => item && paneDocuments.get(item) === doc.id);
+      if (candidate) { candidate.setState(state); restoreScroll(doc, candidate); }
+      diskMonitor.forget(doc.id); closeComparison(); renderTabs(); revision++;
+      if (await persist()) message(`Reloaded ${doc.name}.${copy ? ` Previous edits are kept in “${copy.name}”.` : ""}`);
+    });
+  } catch (error) { message(error.message, true); }
+}
 async function assertEditable(handle) {
   capture();
   for (const doc of documents) if (doc.handle && await handle.isSameEntry(doc.handle) && isDirty(doc)) {
@@ -447,6 +600,7 @@ async function refreshDocument(entry) {
     if (!doc.handle || !await entry.handle.isSameEntry(doc.handle)) continue;
     const decoded = decodeFile(entry.after);
     Object.assign(doc, decoded, { savedText: decoded.text, baseline: entry.after });
+    diskMonitor.forget(doc.id);
     const candidate = [primaryView, secondaryView].find(item => item && paneDocuments.get(item) === doc.id);
     if (candidate) candidate.dispatch({ changes: { from: 0, to: candidate.state.doc.length, insert: decoded.text } });
     else if (states.has(doc.id)) states.set(doc.id, states.get(doc.id).update({ changes: { from: 0, to: states.get(doc.id).doc.length, insert: decoded.text } }).state);
@@ -489,6 +643,23 @@ async function initialize() {
   message("");
   renderTabs();
   $("newDocument").onclick = () => run(async () => { addDocument(newScratch()); await persist(); });
+  $("quickOpen").onclick = showQuickOpen;
+  $("commandPalette").onclick = showCommands;
+  $("recentFolders").onclick = showRecentFolders;
+  $("toggleBookmark").onclick = toggleLineBookmark;
+  $("showBookmarks").onclick = showBookmarks;
+  $("compareDisk").onclick = () => compareWithDisk(current());
+  $("reloadDisk").onclick = () => reloadFromDisk(current());
+  $("keepLocalEdits").onclick = () => { diskMonitor.dismiss(activeId); message("Editor contents kept. Use Save as to preserve both versions of a changed file."); };
+  $("allowFileAccess").onclick = async () => {
+    try {
+      const doc = current();
+      const permission = doc.handle.requestPermission({ mode: "read" });
+      await run(async () => { if (await permission !== "granted") throw new Error("File access was denied. Editor contents were kept."); });
+      await diskMonitor.check(true);
+    } catch (error) { message(error.message, true); }
+  };
+  $("checkDiskChanges").onclick = async () => { if (busy) return; await diskMonitor.check(true); if ($("diskBanner").hidden) message("Visible files checked."); };
   $("openFile").onclick = () => run(openFiles);
   $("saveFile").onclick = () => run(() => saveFile(false));
   $("saveAs").onclick = () => run(() => saveFile(true));
@@ -545,11 +716,16 @@ async function initialize() {
     if (sender.id === chrome.runtime.id && sender.url?.startsWith(chrome.runtime.getURL("")) && request.type === "EDITOR_INBOX_READY") drainInbox();
   });
   navigator.storage.persist().catch(() => {});
-  const folders = createFolderWorkspace({ store, openFile: (handle, match) => run(() => openHandle(handle, match), true), assertEditable, refreshDocument, withMutation, message });
+  folders = createFolderWorkspace({ store, openFile: (handle, match) => run(() => openHandle(handle, match), true), assertEditable, refreshDocument, withMutation, message });
+  palette = createPalette({ onError: error => { if (error.name !== "AbortError") message(error.message, true); }, restoreFocus: () => view?.focus() });
   await folders.restore().catch(error => message(`Couldn't restore the folder: ${error.message}`, true));
   await drainInbox();
   await persist();
   view.focus();
+  diskMonitor.check();
+  window.addEventListener("focus", () => diskMonitor.check());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) diskMonitor.check(); });
+  setInterval(() => diskMonitor.check(), 10_000);
 }
 
 // Holding this lock for the page lifetime prevents two tabs writing one session.

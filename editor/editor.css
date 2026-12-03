@@ -59,6 +59,20 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 #replacementDialog, #recoveryDialog { width: 760px; max-width: 94vw; max-height: 85dvh; }
 #replacementDiffDialog { width: 1100px; max-width: 94vw; }
 #replacementDiff { height: 60dvh; overflow: auto; }
+.disk-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: var(--tonal); border-bottom: 1px solid var(--border); }
+.disk-banner span { flex: 1 1 260px; }
+.cm-bookmark-gutter .cm-gutterElement { cursor: pointer; min-width: 20px; text-align: center; }
+.bookmark-marker { color: var(--accent); font-size: 12px; }
+#navigationDialog { width: 660px; max-width: 94vw; }
+.navigation-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.navigation-heading h2 { margin-block: 0 14px; }
+#navigationQuery { width: 100%; padding: 10px 12px; }
+#navigationStatus, .navigation-help { color: var(--muted); font-size: 12px; }
+#navigationResults { max-height: 48dvh; overflow: auto; }
+#navigationResults button { display: block; width: 100%; text-align: left; border: 0; padding: 10px; }
+#navigationResults button[aria-selected=true] { background: var(--tonal); outline: 1px solid var(--accent); outline-offset: -1px; }
+#navigationResults span, #navigationResults small { display: block; overflow-wrap: anywhere; }
+#navigationResults small { color: var(--muted); }
 #replacementFiles, #recoveryBatches { overflow: auto; max-height: 50dvh; margin-block: 14px; }
 .replacement-file, .recovery-batch { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-block: 8px; }
 .replacement-file label { display: block; overflow-wrap: anywhere; }

@@ -128,3 +128,11 @@ to the module that owns it. Avoid circular imports and one-function files.
   progress in IndexedDB, used to recover partial or completed replacements.
 - **Active pane** — the focused live editor; its document owns toolbar actions.
 - **Comparison snapshot** — a read-only diff of two buffers at comparison time.
+
+- **Quick Open** — a ranked palette of open documents and selected-folder filenames.
+- **Command palette** — editor-local actions invoked from a searchable keyboard dialog.
+- **Recent folder** — a locally remembered handle plus exclusions and last-opened time.
+- **Bookmark** — a line-start position that follows text edits and survives recovery.
+- **Disk observation** — a read-only byte comparison of a visible backing file.
+- **Local edits copy** — a separate scratch recovery document persisted before a
+  dirty buffer is explicitly reloaded from disk.

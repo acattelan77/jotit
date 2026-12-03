@@ -4,11 +4,18 @@ import { decodeFile } from "./documents.mjs";
 import { MergeView } from "@codemirror/merge";
 import { EditorState } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
+import { rememberRecentFolder } from "./navigation.mjs";
 
 export function createFolderWorkspace({ store, openFile, assertEditable, refreshDocument, withMutation, message }) {
   const $ = id => document.getElementById(id);
   let root = null, worker = null, timer, generation = 0, treeGeneration = 0, plan = null, applying = false, cancellation;
   let review;
+  let indexWorker, indexTimer, indexReject, cachedIndex, indexEpoch = 0;
+  function cancelIndex() {
+    indexEpoch++;
+    indexWorker?.terminate(); indexWorker = null; clearTimeout(indexTimer);
+    indexReject?.(new DOMException("Quick Open closed.", "AbortError")); indexReject = null;
+  }
   const options = () => ({ query: $("folderQuery").value, regex: $("folderRegex").checked,
     caseSensitive: $("folderCase").checked, filter: $("filenameFilter").value,
     excluded: $("excludedFolders").value, replacement: $("folderReplacement").value });
@@ -54,11 +61,22 @@ export function createFolderWorkspace({ store, openFile, assertEditable, refresh
     } catch (error) { if (token === treeGeneration) { parent.textContent = error.message; $("reconnectFolder").hidden = false; } }
   }
   async function refreshTree() {
+    cancelIndex(); cachedIndex = null;
     const token = ++treeGeneration;
     if (root) await renderDirectory(root, $("fileTree"), "", token);
   }
   async function rememberFolder() {
     await store.saveFolder(root ? { handle: root, excluded: $("excludedFolders").value } : null);
+  }
+  async function selectFolder(selected, excluded = $("excludedFolders").value) {
+    if (applying) throw new Error("Finish the replacement operation first.");
+    cancelSearch(""); cancelIndex(); cachedIndex = null; root = selected; plan = null;
+    $("excludedFolders").value = excluded;
+    $("folderResults").replaceChildren(); searchMode(false);
+    $("folderName").textContent = root.name;
+    $("folderSidebar").hidden = false; $("reconnectFolder").hidden = true;
+    await refreshTree(); await rememberFolder();
+    await store.saveRecentFolders(await rememberRecentFolder(await store.loadRecentFolders(), selected, excluded));
   }
   function startSearch(preview = false) {
     if (!root || applying) return;
@@ -216,15 +234,11 @@ export function createFolderWorkspace({ store, openFile, assertEditable, refresh
     try {
       if (!window.showDirectoryPicker) throw new Error("Folder access is unavailable in this browser.");
       const selected = await window.showDirectoryPicker({ mode: "read" });
-      cancelSearch(""); root = selected; plan = null;
-      $("folderResults").replaceChildren(); searchMode(false);
-      $("folderName").textContent = root.name;
-      $("folderSidebar").hidden = false; $("reconnectFolder").hidden = true;
-      await refreshTree(); await rememberFolder();
+      await selectFolder(selected);
     } catch (error) { report(error); }
   };
   $("closeFolder").onclick = async () => {
-    cancelSearch(""); treeGeneration++; root = null; plan = null;
+    cancelSearch(""); cancelIndex(); cachedIndex = null; treeGeneration++; root = null; plan = null;
     $("folderSidebar").hidden = true; await rememberFolder().catch(report);
   };
   $("refreshFolder").onclick = () => refreshTree();
@@ -253,6 +267,41 @@ export function createFolderWorkspace({ store, openFile, assertEditable, refresh
     });
   }
   return {
+    cancelIndex,
+    getRoot: () => root,
+    async openRecent(entry) {
+      await directoryAccess(entry.handle);
+      await selectFolder(entry.handle, entry.excluded ?? DEFAULT_EXCLUDES);
+    },
+    async index() {
+      if (!root) return { entries: [], hint: "Open a folder to search its filenames." };
+      const source = root, epoch = indexEpoch;
+      if (await source.queryPermission({ mode: "read" }) !== "granted") throw new Error("Reconnect the folder to search its filenames.");
+      if (source !== root || epoch !== indexEpoch) throw new DOMException("Folder changed.", "AbortError");
+      if (cachedIndex) return cachedIndex;
+      cancelIndex();
+      const job = indexEpoch;
+      return new Promise((resolve, reject) => {
+        indexReject = reject;
+        const fail = error => { const callback = indexReject; indexReject = null; indexWorker?.terminate(); indexWorker = null; clearTimeout(indexTimer); callback?.(error); };
+        try {
+          indexWorker = new Worker(chrome.runtime.getURL("editor/dist/folder-worker.js"), { type: "module" });
+          const watchdog = () => { clearTimeout(indexTimer); indexTimer = setTimeout(() => fail(new Error("Filename listing took too long. Refresh or open a smaller folder.")), 8_000); };
+          watchdog();
+          indexWorker.onerror = event => { if (job === indexEpoch) fail(new Error(event.message || "Couldn't list folder files.")); };
+          indexWorker.onmessage = event => {
+            if (job !== indexEpoch) return;
+            watchdog();
+            if (event.data.type === "error") fail(new Error(event.data.message));
+            if (event.data.type === "done") {
+              cachedIndex = { entries: event.data.entries, hint: event.data.limited ? "Folder listing limit reached · Some files are not listed" : `${root.name} · Refresh folder to discover new files` };
+              indexReject = null; indexWorker.terminate(); indexWorker = null; clearTimeout(indexTimer); resolve(cachedIndex);
+            }
+          };
+          indexWorker.postMessage({ action: "index", root, excluded: $("excludedFolders").value });
+        } catch (error) { fail(error); }
+      });
+    },
     async restore() {
       const saved = await store.loadFolder();
       if (!saved?.handle) return;

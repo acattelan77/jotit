@@ -43,7 +43,7 @@ export function createDocument({ name = "Untitled.txt", text = "", ...options } 
   return {
     id: crypto.randomUUID(), name, text, savedText: null, eol: "LF", bom: false,
     language: detectLanguage(name), wrap: false, indent: "2", selection: null,
-    scrollTop: 0, scrollLeft: 0, handle: null, baseline: null, ...options,
+    scrollTop: 0, scrollLeft: 0, bookmarks: [], handle: null, baseline: null, ...options,
   };
 }
 

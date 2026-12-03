@@ -37,6 +37,8 @@ export function createEditorStore(indexedDB = globalThis.indexedDB) {
     acknowledge: id => transaction("inbox", "readwrite", store => store.delete(id)),
     loadFolder: () => transaction("state", "readonly", store => store.get("folder")),
     saveFolder: folder => transaction("state", "readwrite", store => store.put(folder, "folder")),
+    loadRecentFolders: () => transaction("state", "readonly", store => store.get("recentFolders")),
+    saveRecentFolders: recent => transaction("state", "readwrite", store => store.put(recent, "recentFolders")),
     async putBatch(batch) {
       // Original bytes are immutable and written once. Per-file intent and
       // completion updates only write small progress records, not 25 MiB again.

@@ -14,14 +14,19 @@
     </header>
     <main id="workspace" hidden>
       <nav class="actions" aria-label="File and editing actions">
+        <button id="quickOpen" title="Quick Open (Ctrl/⌘+P in editor)">Quick Open…</button>
+        <button id="commandPalette" title="Commands (Ctrl/⌘+Shift+P in editor)">Commands…</button>
         <button id="newDocument">+ New</button>
         <button id="openFile">Open file…</button>
         <button id="openFolder">Open folder…</button>
+        <button id="recentFolders">Recent folders…</button>
         <button id="openRecovery">Recover replacements…</button>
         <button id="saveFile" class="primary">Save</button>
         <button id="saveAs">Save as…</button>
         <button id="find">Find / replace</button>
         <button id="goToLine">Go to line</button>
+        <button id="toggleBookmark" aria-pressed="false" title="Toggle bookmark on current line">Bookmark line</button>
+        <button id="showBookmarks">Bookmarks…</button>
         <button id="toggleSplit" aria-pressed="false">Split view</button>
         <button id="compareDocuments">Compare</button>
         <label>Text tools <select id="textTool"><option value="">Choose…</option><option value="sort">Sort lines</option><option value="deduplicate">Remove duplicate lines</option><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="trim">Trim trailing whitespace</option><option value="json">Format JSON</option></select></label>
@@ -53,6 +58,7 @@
           <button id="recoverReplacements">Recover replacements…</button>
         </aside>
         <div class="document-area">
+          <div id="diskBanner" class="disk-banner" role="status" aria-live="polite" hidden><span id="diskNotice"></span><button id="compareDisk">Compare with disk</button><button id="reloadDisk">Reload from disk</button><button id="allowFileAccess" hidden>Allow file access</button><button id="keepLocalEdits">Keep editing</button></div>
           <div id="tabs" class="tabs" role="tablist" aria-label="Open documents"></div>
           <div id="editorRow" class="editor-row">
             <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div id="editor" role="tabpanel" aria-label="Document editor"></div></section>
@@ -63,6 +69,7 @@
       </div>
       <footer class="statusbar">
         <span id="fileStatus"></span><span id="recoveryStatus" role="status" aria-live="polite"></span>
+        <button id="checkDiskChanges" title="Check visible files for external changes">Check disk</button>
         <span class="spacer"></span><span id="position"></span><span id="encoding"></span>
       </footer>
       <input id="fileInput" type="file" multiple hidden>
@@ -84,6 +91,7 @@
     </dialog>
     <dialog id="recoveryDialog" aria-labelledby="recoveryTitle"><h2 id="recoveryTitle">Recover replacements</h2><p>Restore the original files from a replacement batch. Files changed since replacement are kept intact.</p><div id="recoveryBatches"></div><div class="dialog-actions"><button id="closeRecovery">Close</button></div></dialog>
     <dialog id="replacementDiffDialog" aria-labelledby="replacementDiffTitle"><h2 id="replacementDiffTitle"></h2><p>Original on the left · Replacement on the right · Read only</p><div id="replacementDiff"></div><div class="dialog-actions"><button id="closeReplacementDiff">Back to preview</button></div></dialog>
+    <dialog id="navigationDialog" aria-labelledby="navigationTitle"><div class="navigation-heading"><h2 id="navigationTitle"></h2><button id="closeNavigation" aria-label="Close navigation">×</button></div><input id="navigationQuery" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="navigationResults" autocomplete="off" placeholder="Type to filter…"><p id="navigationStatus" role="status" aria-live="polite"></p><div id="navigationResults" role="listbox" aria-label="Navigation results"></div><p class="navigation-help">↑ ↓ to choose · Enter to open · Escape to close</p></dialog>
     <script src="note-library.js"></script>
     <script type="module" src="editor/dist/workspace.js"></script>
   </body>

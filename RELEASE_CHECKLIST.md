@@ -112,6 +112,22 @@
 - [ ] Compare buffers read only; apply/undo tools and reject invalid JSON.
 - [ ] Include `editor/dist/folder-worker.js` in the packaged runtime ZIP.
 
+## Daily navigation and external files
+
+- [ ] Run all three Chromium suites, including the full-profile browser restart.
+- [ ] Check Quick Open/Commands keyboard selection and native picker activation.
+- [ ] Cancel filename indexing; switch/refresh folders and confirm stale results stop.
+- [ ] Reopen recent folders, deny/regrant access and forget history without file changes.
+- [ ] Toggle/navigate bookmarks, edit lines before them and restore after restarting.
+- [ ] Modify a backing file outside the editor; compare/reload explicitly.
+- [ ] Reload dirty text and verify its local copy is persisted first; quota failure
+  must cancel reload with the buffer intact.
+- [ ] Dismiss a disk notice and confirm Save still refuses the external conflict.
+- [ ] Deny read access, remove/change encoding of files and confirm edits remain.
+- [ ] Native Mac/Windows dialogs, hardware shortcuts, IME and accessibility remain
+  pending until real-device verification is available; automated checks do not
+  require the user to test now.
+
 ## Privacy And Permissions
 
 - [ ] Confirm `PRIVACY.md` matches actual behavior, including the note

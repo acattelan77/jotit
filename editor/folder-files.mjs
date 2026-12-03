@@ -14,6 +14,24 @@ export function exclusions(value = DEFAULT_EXCLUDES) {
   return new Set(value.split(",").map(name => name.trim()).filter(Boolean));
 }
 
+export async function indexFolder({ root, excluded = DEFAULT_EXCLUDES }, emit = () => {}) {
+  const excludedNames = exclusions(excluded), entries = [];
+  let visited = 0, limited = false;
+  async function walk(directory, prefix = "", depth = 0) {
+    if (depth > 32) { limited = true; return; }
+    for await (const [name, handle] of directory.entries()) {
+      if (++visited > MAX_SCAN_FILES) { limited = true; return; }
+      if (handle.kind === "directory") {
+        if (!excludedNames.has(name)) await walk(handle, `${prefix}${name}/`, depth + 1);
+      } else entries.push({ path: prefix + name, handle });
+      if (visited % 50 === 0) emit({ type: "progress", count: entries.length });
+      if (visited > MAX_SCAN_FILES) return;
+    }
+  }
+  await walk(root);
+  return { entries, limited };
+}
+
 export async function listDirectory(directory, excluded = new Set()) {
   const entries = [];
   for await (const [name, handle] of directory.entries()) {

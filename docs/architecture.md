@@ -400,7 +400,7 @@ Database `jotit-editor` version 2 retains `state` and `inbox` and adds `batches`
 `batchProgress` (keyPath `id`). Session shape: `{version: 1, documents, activeId, primaryId, secondaryId}`.
 A document includes `id`, `name`, normalized-LF `text`, `savedText` (null for
 scratch documents), `eol`, `bom`, `language`, `wrap`, `indent`, `selection`,
-`scrollTop`, `scrollLeft`, optional file `handle`, byte `baseline`, and optional
+`scrollTop`, `scrollLeft`, `bookmarks` (line-start offsets), optional file `handle`, byte `baseline`, and optional
 `sourceId` for inbox deduplication. Handles are stored by structured clone.
 CodeMirror undo state is held in memory per tab and rebuilt on session restore.
 
@@ -450,3 +450,32 @@ histories. During batch mutation all live views are read-only and switching
 is blocked. Committed file bytes update the corresponding open document and
 baseline. MergeView renders read-only comparison snapshots. `text-tools.mjs`
 provides pure transformations, applied as one isolated undo transaction.
+
+
+### Daily navigation and external observations
+
+[ADR-0013](decisions/0013-daily-navigation-and-external-file-checks.md) adds
+editor-local navigation metadata without another database migration.
+`editor/palette.mjs` owns the shared accessible dialog, keyboard selection and
+asynchronous-result generation guards. `navigation.mjs` owns fuzzy ranking and
+identity-based recent-folder ordering. `folder-workspace.mjs` manages a separate
+filename-index worker/cache and cancels it when navigation closes or the source
+folder/exclusions/Refresh changes. The worker's `action: "index"` traverses
+filenames/handles only and returns `{entries,limited}`.
+
+`state["recentFolders"]` is an array of up to ten
+`{id,handle,name,excluded,lastOpened}` entries. Folder selection updates it;
+forgetting it leaves `state["folder"]` and document recovery untouched.
+`bookmarks.mjs` supplies a CodeMirror state field, mapped line-start offsets,
+gutter and wraparound navigation. Capture stores offsets on each document;
+exports/saves still serialize only text bytes. These additions are backwards
+compatible with existing version-1 sessions in database version 2.
+
+`disk-changes.mjs` checks granted read permissions and compares bounded file
+bytes, returning unchanged/changed/permission/missing/unsupported/error results.
+Its in-memory monitor ignores observations invalidated by save/handle/baseline
+changes. It monitors live panes only and skips hidden/busy states; results are
+not added to recovery snapshots. `workspace.mjs` owns the banner and explicit
+compare/reload actions. Before dirty reload, the session writer commits an
+independent scratch copy. The backing buffer is replaced only after that write
+succeeds; regular disk saves still compare the original saved byte baseline.

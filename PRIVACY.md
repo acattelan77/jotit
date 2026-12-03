@@ -51,6 +51,14 @@ backups stay on your device until a restored backup is explicitly deleted or
 extension storage is cleared/uninstalled. Restoring/deleting a backup never
 sends file contents elsewhere. Text tools and comparisons run locally.
 
+Daily navigation also keeps up to ten recent folder handles with exclusion
+settings/timestamps and per-document bookmark positions locally. Quick Open lists
+filenames in the selected folder, without reading contents until opening a file.
+Visible backing files are read-checked for external changes while the workspace
+is visible and idle. Checks never request permission automatically or send data
+elsewhere. Explicitly reloading a document with unsaved edits first preserves an
+independent local recovery copy. Forgetting recent folders does not delete files.
+
 ## Network Use
 
 The extension does not send data to an application server. All note editing,

@@ -83,6 +83,28 @@ Folder reads/writes require the browser's permission for the chosen directory.
 See [folder workflows](docs/specs/folder-workspace.md) for search limits,
 replacement/recovery behavior and platform release checks.
 
+## Daily navigation
+
+**Quick Open** finds open documents and filenames in the selected folder;
+**Commands** finds editor actions. Use Arrow Up/Down and Enter to choose, Escape
+to close. Inside the editor, Ctrl/⌘+P opens Quick Open and Ctrl/⌘+Shift+P opens
+Commands. **Recent folders** remembers your last ten selected folders locally.
+
+**Bookmark line** marks the current line; **Bookmarks** lists marks across open
+documents. F2/Shift+F2 navigate the focused document's marks, and Ctrl/⌘+F2 toggles
+a mark. Marks follow edits and survive recovery without changing file contents.
+
+Visible backing files are checked for outside edits while the workspace is idle.
+**Check disk** refreshes that check. A change offers a read-only comparison or
+an explicit reload. **Keep edits & reload** first preserves unsaved text as a
+separate local-edit document; if that recovery write fails, reload is canceled.
+**Keep editing** never allows Save to silently overwrite a changed disk file.
+Missing/unsupported files and revoked permissions leave local edits untouched.
+
+All features work offline. Automated browser suites cover Chromium flows and
+restart recovery; native OS dialog/hardware verification remains a release check.
+See [daily workflows](docs/specs/daily-editor-workflows.md).
+
 ## Install From GitHub
 
 Requires Chrome 116 or newer.

@@ -9,7 +9,7 @@ change.
 
 ## Now
 
-CodeMirror workspace and folder workflows implemented on `feat/codemirror-workspace`.
+CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
 See [editor-workspace.md](../specs/editor-workspace.md) and
 [ADR-0011](../decisions/0011-codemirror-workspace.md). Release validation and
 Chrome Web Store publication remain separate from implementation.
@@ -49,6 +49,11 @@ ground rules in [`AGENTS.md`](../../AGENTS.md).
 
 - Mac/Windows native picker, cross-restart permission, international input,
   accessibility and hardware shortcut validation remain release checks.
+- Implemented in 1.8.0: Quick Open, command palette, bookmarks, ten recent folders,
+  explicit external-file comparison/reload and preserved local-edit recovery copies.
+  See [daily-editor-workflows.md](../specs/daily-editor-workflows.md).
+- The user cannot test now; continue automated checks and keep native Mac/Windows
+  release validation pending without blocking implementation.
 - Macros and additional encodings remain future work.
 - Implemented in 1.7.0: lazy folder tree/filter/exclusions, cancellable regex
   search, replacement preview/full diff, persisted originals and recovery,
@@ -80,7 +85,7 @@ delete it (keeps the history legible instead of silently vanishing).
    `package.json`, `manifest.json`, and a hardcoded `v. <version>` string in
    `sidepanel.html`. Still a manual step, but a
    repository-integrity test now fails CI if the three drift, so a mismatch
-   is caught instead of shipping silently. Currently all three are `1.7.0`.
+   is caught instead of shipping silently. Currently all three are `1.8.0`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 
 ## Resolved
