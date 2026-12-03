@@ -114,7 +114,7 @@
 
 ## Daily navigation and external files
 
-- [ ] Run all three Chromium suites, including the full-profile browser restart.
+- [ ] Run all four Chromium suites, including the full-profile browser restart.
 - [ ] Check Quick Open/Commands keyboard selection and native picker activation.
 - [ ] Cancel filename indexing; switch/refresh folders and confirm stale results stop.
 - [ ] Reopen recent folders, deny/regrant access and forget history without file changes.
@@ -127,6 +127,13 @@
 - [ ] Native Mac/Windows dialogs, hardware shortcuts, IME and accessibility remain
   pending until real-device verification is available; automated checks do not
   require the user to test now.
+
+## Editor interface
+
+- [ ] Check File/Edit/View/Tools by keyboard, Escape focus restoration and menu
+  dismissal; mirrors must retain disabled/pressed state and picker activation.
+- [ ] Inspect light/dark and 375–2048px layouts, active-tab visibility and explorer
+  collapse without changing open documents. See `docs/specs/editor-interface.md`.
 
 ## Privacy And Permissions
 

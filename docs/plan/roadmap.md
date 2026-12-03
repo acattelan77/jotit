@@ -10,6 +10,8 @@ change.
 ## Now
 
 CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
+The 1.8.1 editor redesign adds compact menus/icons, status controls and a
+collapsible explorer; see [editor-interface.md](../specs/editor-interface.md).
 See [editor-workspace.md](../specs/editor-workspace.md) and
 [ADR-0011](../decisions/0011-codemirror-workspace.md). Release validation and
 Chrome Web Store publication remain separate from implementation.
@@ -85,7 +87,7 @@ delete it (keeps the history legible instead of silently vanishing).
    `package.json`, `manifest.json`, and a hardcoded `v. <version>` string in
    `sidepanel.html`. Still a manual step, but a
    repository-integrity test now fails CI if the three drift, so a mismatch
-   is caught instead of shipping silently. Currently all three are `1.8.0`.
+   is caught instead of shipping silently. Currently all three are `1.8.1`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 
 ## Resolved

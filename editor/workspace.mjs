@@ -24,6 +24,7 @@ import { transformText } from "./text-tools.mjs";
 import { createPalette } from "./palette.mjs";
 import { bookmarks as bookmarkField, bookmarkGutter, toggleBookmark, nextBookmark, normalizeBookmarks } from "./bookmarks.mjs";
 import { createDiskMonitor, inspectDisk } from "./disk-changes.mjs";
+import { createIcon, initializeInterface, revealActiveTab } from "./interface.mjs";
 
 const $ = id => document.getElementById(id);
 const store = createEditorStore();
@@ -160,6 +161,7 @@ function updateStatus() {
   if (!doc) return;
   document.title = `${isDirty(doc) ? "● " : ""}${doc.name} — Jot it!`;
   $("fileStatus").textContent = doc.handle ? (isDirty(doc) ? "Unsaved file changes" : "Saved to file") : "Not saved to a file";
+  $("fileStatus").dataset.state = isDirty(doc) ? "dirty" : doc.handle ? "saved" : "scratch";
   $("encoding").textContent = `UTF-8${doc.bom ? " BOM" : ""} · ${doc.eol}`;
   $("language").value = doc.language;
   $("indent").value = doc.indent;
@@ -171,7 +173,11 @@ function updateStatus() {
   $("createNote").disabled = busy || view.state.selection.ranges.every(range => range.empty);
   for (const item of documents) {
     const tab = document.getElementById(`tab-${item.id}`);
-    if (tab) tab.textContent = `${isDirty(item) ? "● " : ""}${item.name}`;
+    if (tab) {
+      tab.textContent = item.name;
+      tab.setAttribute("aria-description", isDirty(item) ? "Unsaved changes" : "Saved to file");
+      tab.closest(".document-tab").classList.toggle("is-dirty", isDirty(item));
+    }
   }
   updateDiskBanner();
 }
@@ -216,21 +222,26 @@ function renderTabs() {
       document.getElementById(`tab-${activeId}`).focus();
     };
     const close = document.createElement("button");
-    close.textContent = "×";
+    close.append(createIcon("close"));
     close.className = "close";
     close.setAttribute("aria-label", `Close ${doc.name}`);
     close.disabled = busy || mutating;
     close.onclick = () => run(() => closeDocument(doc));
-    wrapper.append(tab, close);
+    const fileIcon = createIcon("file"); fileIcon.classList.add("tab-icon");
+    const dirty = document.createElement("span"); dirty.className = "tab-dirty"; dirty.setAttribute("aria-hidden", "true");
+    wrapper.append(fileIcon, tab, dirty, close);
     return wrapper;
   }));
   $("editor").setAttribute("aria-labelledby", `tab-${primaryId}`);
   if (secondaryId) $("secondaryEditor").setAttribute("aria-labelledby", `tab-${secondaryId}`);
-  $("primaryLabel").textContent = `${secondaryId ? "Left pane · " : ""}${documents.find(doc => doc.id === primaryId)?.name || ""}`;
+  const primary = documents.find(doc => doc.id === primaryId);
+  $("primaryLabel").textContent = `${secondaryId ? "Left pane · " : ""}${primary?.relativePath || primary?.name || ""}`;
+  $("primaryLabel").hidden = !secondaryId && !primary?.relativePath;
   $("secondaryDocument").replaceChildren(...documents.filter(doc => doc.id !== primaryId).map(doc => new Option(doc.name, doc.id, false, doc.id === secondaryId)));
   $("secondaryPane").hidden = !secondaryId;
   $("toggleSplit").setAttribute("aria-pressed", String(Boolean(secondaryId)));
   updateStatus();
+  revealActiveTab();
 }
 function paneState(doc) {
   const saved = states.get(doc.id);
@@ -611,18 +622,19 @@ async function withMutation(action) {
   return run(async () => {
     capture(); mutating = true;
     $("tabs").inert = true;
-    document.querySelectorAll(".actions button,.actions select").forEach(element => element.disabled = true);
+    document.querySelectorAll(".editor-controls button,.editor-controls select").forEach(element => element.disabled = true);
     for (const candidate of [primaryView, secondaryView].filter(Boolean)) candidate.dispatch({ effects: editability.reconfigure([EditorState.readOnly.of(true), EditorView.editable.of(false)]) });
     try { return await action(); }
     finally {
       mutating = false; $("tabs").inert = false;
-      document.querySelectorAll(".actions button,.actions select").forEach(element => element.disabled = false);
+      document.querySelectorAll(".editor-controls button,.editor-controls select").forEach(element => element.disabled = false);
       for (const candidate of [primaryView, secondaryView].filter(Boolean)) candidate.dispatch({ effects: editability.reconfigure([]) });
       await persist();
     }
   }, true);
 }
 async function initialize() {
+  initializeInterface();
   const session = await store.load();
   if (session && (session.version !== 1 || !Array.isArray(session.documents))) {
     throw new Error("This saved workspace has an unsupported format. Recovery data was left untouched.");

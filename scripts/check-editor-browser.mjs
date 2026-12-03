@@ -1,3 +1,4 @@
+import { clickControl, selectControl } from "./editor-browser-controls.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
@@ -32,11 +33,11 @@ try {
   await page.waitForSelector(".cm-content");
   const content = page.locator(".cm-content");
   await content.fill("const answer = 42;\n");
-  await page.selectOption("#language", "javascript");
+  await selectControl(page, "#language", "javascript");
   await page.waitForFunction(() => document.querySelector(".cm-line span"));
-  await page.click("#wrap");
-  await page.selectOption("#indent", "4");
-  await page.click("#newDocument");
+  await clickControl(page, "#wrap");
+  await selectControl(page, "#indent", "4");
+  await clickControl(page, "#newDocument");
   await content.fill("second document");
   await page.getByRole("tab").first().click();
   assert.match(await content.innerText(), /const answer/);
@@ -44,7 +45,7 @@ try {
   await page.keyboard.type("// comment");
   await content.press("Control+z");
   assert.doesNotMatch(await content.innerText(), /comment/);
-  await page.click("#find");
+  await clickControl(page, "#find");
   await page.waitForSelector(".cm-search");
   await page.locator(".cm-search input[name=search]").fill("ans[a-z]+");
   await page.locator(".cm-search input[name=re]").check();
@@ -77,12 +78,12 @@ try {
     await writer.close();
     window.showOpenFilePicker = async () => [window.testFile];
   });
-  await page.click("#openFile");
+  await clickControl(page, "#openFile");
   await expectText(page.locator("#fileStatus"), "Saved to file");
   assert.match(await page.textContent("#encoding"), /BOM · CRLF/);
   await content.press("Control+End");
   await page.keyboard.type("gamma");
-  await page.click("#saveFile");
+  await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Saved fidelity.txt");
   assert.deepEqual(await page.evaluate(async () => Array.from(new Uint8Array(await (await testFile.getFile()).arrayBuffer()))), Array.from(new TextEncoder().encode("\uFEFFalpha\r\nbeta\r\ngamma")));
   await content.press("Control+End");
@@ -90,7 +91,7 @@ try {
   await page.evaluate(async () => {
     const writer = await testFile.createWritable(); await writer.write("externally changed"); await writer.close();
   });
-  await page.click("#saveFile");
+  await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "changed on disk");
   assert.equal(await page.evaluate(async () => (await testFile.getFile()).text()), "externally changed");
   assert.match(await content.innerText(), /mine/);
@@ -99,14 +100,14 @@ try {
     window.copyFile = await directory.getFileHandle("copy.txt", { create: true });
     window.showSaveFilePicker = async () => window.copyFile;
   });
-  await page.click("#saveAs");
+  await clickControl(page, "#saveAs");
   await expectText(page.locator("#message"), "Saved copy.txt");
   await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
   await page.reload();
   await page.waitForSelector(".cm-content");
   await content.press("Control+End");
   await page.keyboard.type(" restored");
-  await page.click("#saveFile");
+  await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Saved copy.txt");
   // Restored handles write through the real filesystem API. Denial/failure is
   // injected at the browser API boundary to exercise the actual UI error path.
@@ -118,7 +119,7 @@ try {
   });
   await content.press("Control+End");
   await page.keyboard.type(" unsaved");
-  await page.click("#saveFile");
+  await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "denied");
   assert.match(await page.textContent("#fileStatus"), /Unsaved/);
   assert.deepEqual(await page.evaluate(async () => {
@@ -131,14 +132,14 @@ try {
     window.originalWrite = FileSystemFileHandle.prototype.createWritable;
     FileSystemFileHandle.prototype.createWritable = async () => { throw new DOMException("Disk full", "QuotaExceededError"); };
   });
-  await page.click("#saveFile");
+  await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Disk full");
   assert.match(await page.textContent("#fileStatus"), /Unsaved/);
   await page.evaluate(() => { FileSystemFileHandle.prototype.createWritable = window.originalWrite; });
-  await page.click("#saveFile");
+  await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Saved copy.txt");
   await content.press("Control+a");
-  await page.click("#createNote");
+  await clickControl(page, "#createNote");
   await expectText(page.locator("#message"), "note library");
   assert.match(await page.evaluate(async () => (await NoteLibrary.listEntries())[0].notes), /gamma mine/);
 
@@ -163,9 +164,9 @@ try {
   await page.getByRole("tab").first().click();
   await page.emulateMedia({ colorScheme: "dark" });
   await mkdir(path.join(root, "artifacts"), { recursive: true });
-  await page.screenshot({ path: path.join(root, "artifacts/editor-dark.png"), fullPage: true });
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-dark.png"), fullPage: true });
   await page.emulateMedia({ colorScheme: "light" });
-  await page.screenshot({ path: path.join(root, "artifacts/editor-light.png"), fullPage: true });
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-light.png"), fullPage: true });
   await page.setViewportSize({ width: 480, height: 800 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await panel.setViewportSize({ width: 380, height: 850 });
@@ -179,7 +180,7 @@ try {
     await writer.write("large file line\n".repeat(50_000)); await writer.close();
     window.showOpenFilePicker = async () => [largeFile];
   });
-  await page.click("#openFile");
+  await clickControl(page, "#openFile");
   await page.waitForFunction(() => document.querySelector("[role=tab][aria-selected=true]")?.textContent === "large.txt");
   assert.ok(await page.locator(".cm-line").count() < 500, "Large file renders a bounded viewport");
   await content.press("Control+End");
@@ -196,7 +197,7 @@ try {
   await page.waitForFunction(() => document.querySelector(".cm-scroller").scrollTop > 100_000);
   await expectText(page.locator("#position"), "Ln 50001");
   // Selection replacement applies at both cursors, including non-Latin text.
-  await page.click("#newDocument");
+  await clickControl(page, "#newDocument");
   await content.fill("one\ntwo");
   await content.press("Control+Home");
   await content.press("Control+Alt+ArrowDown");

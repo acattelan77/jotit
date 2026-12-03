@@ -392,6 +392,7 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | Module | Responsibility |
 |---|---|
 | `editor/workspace.mjs` | CodeMirror state per document, workspace UI, file/recovery orchestration, lifetime Web Lock, and editor-local keymaps |
+| `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility and active-tab scrolling |
 | `editor/documents.mjs` | Document model, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
 | `editor/storage.mjs` | IndexedDB session/inbox transactions and ordered snapshot writer |
 | `editor/launch.mjs` | Durable inbound copies and serialized workspace tab activation/creation, imported by the panel |
@@ -479,3 +480,15 @@ not added to recovery snapshots. `workspace.mjs` owns the banner and explicit
 compare/reload actions. Before dirty reload, the session writer commits an
 independent scratch copy. The backing buffer is replaced only after that write
 succeeds; regular disk saves still compare the original saved byte baseline.
+
+### Editor presentation
+
+[ADR-0014](decisions/0014-compact-editor-interface.md) groups actions into native
+disclosure menus. `interface.mjs` forwards menu mirrors synchronously to existing
+button handlers and observes disabled/pressed attributes to keep them aligned.
+Header, menu, toolbar and status controls share the batch mutation lock. Explorer
+collapse uses an in-memory CSS class; selecting a folder resets it. A resize
+observer keeps the active tab within its scroll strip. Authored SVGs are created
+with namespace DOM APIs and bundled with the workspace. The editor stylesheet
+uses the existing packaged Inter font; no external assets or storage changes.
+See [editor-interface.md](specs/editor-interface.md) for interaction behavior.

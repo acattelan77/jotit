@@ -131,6 +131,8 @@ to the module that owns it. Avoid circular imports and one-function files.
 
 - **Quick Open** — a ranked palette of open documents and selected-folder filenames.
 - **Command palette** — editor-local actions invoked from a searchable keyboard dialog.
+- **Action menu** — File/Edit/View/Tools disclosure grouping existing editor commands.
+- **Explorer toggle** — temporary visibility of the selected folder's sidebar.
 - **Recent folder** — a locally remembered handle plus exclusions and last-opened time.
 - **Bookmark** — a line-start position that follows text edits and survives recovery.
 - **Disk observation** — a read-only byte comparison of a visible backing file.

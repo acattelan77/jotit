@@ -85,6 +85,11 @@ replacement/recovery behavior and platform release checks.
 
 ## Daily navigation
 
+The editor uses compact **File**, **Edit**, **View** and **Tools** menus, with
+icon shortcuts for frequent actions. The folder icon opens or hides the file
+explorer. Language, indentation and wrapping live in the status bar. On narrow
+windows, the menus keep every action available without a crowded toolbar.
+
 **Quick Open** finds open documents and filenames in the selected folder;
 **Commands** finds editor actions. Use Arrow Up/Down and Enter to choose, Escape
 to close. Inside the editor, Ctrl/⌘+P opens Quick Open and Ctrl/⌘+Shift+P opens

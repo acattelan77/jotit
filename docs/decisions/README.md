@@ -48,3 +48,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0011](0011-codemirror-workspace.md) | CodeMirror in a separate full tab workspace | Accepted |
 | [0012](0012-folder-search-and-replacement-recovery.md) | Worker folder search and journaled replacement recovery | Accepted |
 | [0013](0013-daily-navigation-and-external-file-checks.md) | Daily navigation metadata and explicit external-file reloads | Accepted |
+| [0014](0014-compact-editor-interface.md) | Compact editor menus, local icons and presentation controller | Accepted |

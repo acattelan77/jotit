@@ -8,43 +8,65 @@
     <link rel="stylesheet" href="editor/editor.css">
   </head>
   <body>
-    <header class="workspace-header">
-      <a class="brand" href="editor.html"><img src="icons/icon_48.png" width="28" height="28" alt="">Jot it! <span>Editor</span></a>
-      <span class="local-label">On your device · Offline ready</span>
-    </header>
     <main id="workspace" hidden>
-      <nav class="actions" aria-label="File and editing actions">
-        <button id="quickOpen" title="Quick Open (Ctrl/⌘+P in editor)">Quick Open…</button>
-        <button id="commandPalette" title="Commands (Ctrl/⌘+Shift+P in editor)">Commands…</button>
-        <button id="newDocument">+ New</button>
-        <button id="openFile">Open file…</button>
-        <button id="openFolder">Open folder…</button>
-        <button id="recentFolders">Recent folders…</button>
-        <button id="openRecovery">Recover replacements…</button>
-        <button id="saveFile" class="primary">Save</button>
-        <button id="saveAs">Save as…</button>
-        <button id="find">Find / replace</button>
-        <button id="goToLine">Go to line</button>
-        <button id="toggleBookmark" aria-pressed="false" title="Toggle bookmark on current line">Bookmark line</button>
-        <button id="showBookmarks">Bookmarks…</button>
-        <button id="toggleSplit" aria-pressed="false">Split view</button>
-        <button id="compareDocuments">Compare</button>
-        <label>Text tools <select id="textTool"><option value="">Choose…</option><option value="sort">Sort lines</option><option value="deduplicate">Remove duplicate lines</option><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="trim">Trim trailing whitespace</option><option value="json">Format JSON</option></select></label>
-        <button id="applyTextTool">Apply tool</button>
-        <button id="createNote">Selection → note</button>
-        <button id="openNotes">Notes</button>
+      <header class="workspace-header editor-controls">
+        <a class="brand" href="editor.html" aria-label="Jot it! Editor"><img src="icons/icon_48.png" width="30" height="30" alt=""><span>Jot it!<small>Editor</small></span></a>
+        <button id="quickOpen" class="quick-open" data-icon="search" title="Quick Open — search files (Ctrl/⌘+P)"><span>Search files…</span><kbd data-shortcut="P">Ctrl P</kbd></button>
+        <div class="header-actions"><span class="local-label"><span class="local-dot"></span>Local &amp; offline</span><button id="commandPalette" class="icon-button" data-icon="command" aria-label="Commands" title="Command palette (Ctrl/⌘+Shift+P)"></button><button id="openNotes" class="notes-button" data-icon="notes" title="Open Jot it! notes"><span>Notes</span></button></div>
+      </header>
+      <nav class="actions editor-controls" aria-label="File and editing actions">
+        <button id="toggleExplorer" class="icon-button" data-icon="folder" aria-label="Show or hide files" aria-pressed="false" title="Files — open folder or toggle sidebar"></button>
+        <div class="app-menus">
+          <details class="action-menu" id="fileMenu"><summary>File<span data-icon="chevron"></span></summary><div class="menu-panel">
+            <button data-command="newDocument" data-icon="filePlus">New document</button>
+            <button data-command="openFile" data-icon="file">Open file…</button>
+            <button id="openFolder" data-icon="folder">Open folder…</button>
+            <button id="recentFolders" data-icon="history">Recent folders…</button><hr>
+            <button data-command="saveFile" data-icon="save">Save<kbd data-shortcut="S">Ctrl S</kbd></button>
+            <button id="saveAs" data-icon="saveAs">Save as…</button><hr>
+            <button id="openRecovery" data-icon="restore">Recover replacements…</button>
+          </div></details>
+          <details class="action-menu" id="editMenu"><summary>Edit<span data-icon="chevron"></span></summary><div class="menu-panel">
+            <button data-command="find" data-icon="search">Find and replace<kbd data-shortcut="F">Ctrl F</kbd></button>
+            <button id="goToLine" data-icon="line">Go to line…</button><hr>
+            <button data-command="toggleBookmark" data-icon="bookmark">Bookmark line</button>
+            <button id="showBookmarks" data-icon="bookmarks">Browse bookmarks…</button><hr>
+            <button id="createNote" data-icon="notePlus">Copy selection to a note</button>
+          </div></details>
+          <details class="action-menu" id="viewMenu"><summary>View<span data-icon="chevron"></span></summary><div class="menu-panel">
+            <button data-command="toggleExplorer" data-icon="folder">Files sidebar</button>
+            <button data-command="toggleSplit" data-icon="split">Split editor</button>
+            <button id="compareDocuments" data-icon="compare">Compare documents…</button>
+            <button data-command="wrap" data-icon="wrap">Word wrap</button>
+            <button data-command="checkDiskChanges" data-icon="refresh">Check files for changes</button>
+          </div></details>
+          <details class="action-menu" id="toolsMenu"><summary>Tools<span data-icon="chevron"></span></summary><div class="menu-panel tools-panel">
+            <p class="menu-eyebrow">Text transformations</p>
+            <label for="textTool" class="sr-only">Text tool</label><select id="textTool"><option value="">Choose a transformation…</option><option value="sort">Sort lines</option><option value="deduplicate">Remove duplicate lines</option><option value="upper">Convert to UPPERCASE</option><option value="lower">Convert to lowercase</option><option value="trim">Trim trailing whitespace</option><option value="json">Format JSON</option></select>
+            <p class="menu-help">Use the selection, or the whole document. Changes can be undone.</p>
+            <button id="applyTextTool" class="primary" data-icon="wand">Apply transformation</button>
+          </div></details>
+        </div>
+        <span class="toolbar-divider"></span>
+        <div class="toolbar-group">
+          <button id="newDocument" class="icon-button" data-icon="filePlus" aria-label="New document" title="New document"></button>
+          <button id="openFile" class="icon-button secondary-action" data-icon="file" aria-label="Open file" title="Open file"></button>
+          <button id="saveFile" class="primary save-button" data-icon="save" aria-label="Save file" title="Save to file (Ctrl/⌘+S)"><span>Save</span></button>
+        </div>
         <span class="spacer"></span>
-        <label>Language <select id="language"></select></label>
-        <label>Indent <select id="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tabs</option></select></label>
-        <button id="wrap" aria-pressed="false">Wrap</button>
+        <div class="toolbar-group document-actions">
+          <button id="find" class="icon-button" data-icon="search" aria-label="Find and replace" title="Find and replace (Ctrl/⌘+F)"></button>
+          <button id="toggleBookmark" class="icon-button secondary-action" data-icon="bookmark" aria-pressed="false" aria-label="Bookmark line" title="Bookmark current line (Ctrl/⌘+F2)"></button>
+          <button id="toggleSplit" class="icon-button" data-icon="split" aria-pressed="false" aria-label="Split editor" title="Toggle split editor"></button>
+        </div>
       </nav>
       <div class="workspace-body">
         <aside id="folderSidebar" hidden aria-label="Folder workspace">
-          <div class="folder-heading"><strong id="folderName">Folder</strong><button id="refreshFolder" title="Refresh files">↻</button><button id="closeFolder" title="Close folder">×</button></div>
+          <div class="folder-heading"><strong id="folderName">Folder</strong><button id="refreshFolder" class="icon-button" data-icon="refresh" aria-label="Refresh files" title="Refresh files"></button><button id="closeFolder" class="icon-button" data-icon="close" aria-label="Close folder" title="Close folder"></button></div>
           <button id="reconnectFolder" hidden>Reconnect folder</button>
           <label>Filter filenames <input id="filenameFilter" placeholder="src/ or .json" type="search"></label>
           <details class="folder-options"><summary>Excluded folders</summary><label>Folder names, separated by commas <input id="excludedFolders" value=".git,node_modules,.venv,venv,dist,build,coverage"></label></details>
-          <div class="folder-modes"><button id="showFiles" aria-pressed="true">Files</button><button id="showSearch" aria-pressed="false">Search</button></div>
+          <div class="folder-modes"><button id="showFiles" data-icon="folder" aria-pressed="true">Files</button><button id="showSearch" data-icon="search" aria-pressed="false">Search</button></div>
           <div id="fileTree" aria-label="Folder files"></div>
           <section id="folderSearch" hidden aria-label="Search folder">
             <label>Find <input id="folderQuery" type="search" placeholder="Text or regular expression"></label>
@@ -55,7 +77,7 @@
             <p id="folderProgress" role="status" aria-live="polite"></p>
             <div id="folderResults"></div>
           </section>
-          <button id="recoverReplacements">Recover replacements…</button>
+          <button id="recoverReplacements" data-icon="restore">Replacement recovery</button>
         </aside>
         <div class="document-area">
           <div id="diskBanner" class="disk-banner" role="status" aria-live="polite" hidden><span id="diskNotice"></span><button id="compareDisk">Compare with disk</button><button id="reloadDisk">Reload from disk</button><button id="allowFileAccess" hidden>Allow file access</button><button id="keepLocalEdits">Keep editing</button></div>
@@ -67,10 +89,13 @@
           <section id="comparison" hidden aria-label="Document comparison"><div class="compare-controls"><label>Left <select id="compareLeft"></select></label><label>Right <select id="compareRight"></select></label><span>Read-only snapshots</span><button id="closeComparison">Close comparison</button></div><div id="mergeView"></div></section>
         </div>
       </div>
-      <footer class="statusbar">
-        <span id="fileStatus"></span><span id="recoveryStatus" role="status" aria-live="polite"></span>
-        <button id="checkDiskChanges" title="Check visible files for external changes">Check disk</button>
-        <span class="spacer"></span><span id="position"></span><span id="encoding"></span>
+      <footer class="statusbar editor-controls">
+        <div class="save-status"><span id="fileStatus"></span><span id="recoveryStatus" role="status" aria-live="polite"></span></div>
+        <button id="checkDiskChanges" class="icon-button" data-icon="refresh" aria-label="Check disk changes" title="Check visible files for external changes"></button>
+        <span class="spacer"></span><span id="position"></span>
+        <label class="status-setting"><span class="sr-only">Language</span><select id="language" aria-label="Document language" title="Document language"></select></label>
+        <label class="status-setting"><span class="sr-only">Indentation</span><select id="indent" aria-label="Indentation" title="Indentation"><option value="2">Spaces: 2</option><option value="4">Spaces: 4</option><option value="tab">Tabs</option></select></label>
+        <span id="encoding"></span><button id="wrap" class="icon-button" data-icon="wrap" aria-pressed="false" aria-label="Word wrap" title="Toggle word wrap"></button>
       </footer>
       <input id="fileInput" type="file" multiple hidden>
     </main>
@@ -91,7 +116,7 @@
     </dialog>
     <dialog id="recoveryDialog" aria-labelledby="recoveryTitle"><h2 id="recoveryTitle">Recover replacements</h2><p>Restore the original files from a replacement batch. Files changed since replacement are kept intact.</p><div id="recoveryBatches"></div><div class="dialog-actions"><button id="closeRecovery">Close</button></div></dialog>
     <dialog id="replacementDiffDialog" aria-labelledby="replacementDiffTitle"><h2 id="replacementDiffTitle"></h2><p>Original on the left · Replacement on the right · Read only</p><div id="replacementDiff"></div><div class="dialog-actions"><button id="closeReplacementDiff">Back to preview</button></div></dialog>
-    <dialog id="navigationDialog" aria-labelledby="navigationTitle"><div class="navigation-heading"><h2 id="navigationTitle"></h2><button id="closeNavigation" aria-label="Close navigation">×</button></div><input id="navigationQuery" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="navigationResults" autocomplete="off" placeholder="Type to filter…"><p id="navigationStatus" role="status" aria-live="polite"></p><div id="navigationResults" role="listbox" aria-label="Navigation results"></div><p class="navigation-help">↑ ↓ to choose · Enter to open · Escape to close</p></dialog>
+    <dialog id="navigationDialog" aria-labelledby="navigationTitle"><div class="navigation-heading"><h2 id="navigationTitle"></h2><button id="closeNavigation" class="icon-button" data-icon="close" aria-label="Close navigation" title="Close navigation"></button></div><input id="navigationQuery" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="navigationResults" autocomplete="off" placeholder="Type to filter…"><p id="navigationStatus" role="status" aria-live="polite"></p><div id="navigationResults" role="listbox" aria-label="Navigation results"></div><p class="navigation-help">↑ ↓ to choose · Enter to open · Escape to close</p></dialog>
     <script src="note-library.js"></script>
     <script type="module" src="editor/dist/workspace.js"></script>
   </body>

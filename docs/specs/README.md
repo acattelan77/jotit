@@ -27,3 +27,4 @@ drift this doc structure exists to prevent (see
 | [editor-workspace.md](editor-workspace.md) | Full-tab text editing, local files, recovery, note copies |
 | [folder-workspace.md](folder-workspace.md) | Folder tree/search, replacement preview/recovery, split/diff, text tools |
 | [daily-editor-workflows.md](daily-editor-workflows.md) | Quick Open, commands, bookmarks, recent folders and external-file checks |
+| [editor-interface.md](editor-interface.md) | Compact menus/icons, status controls, explorer visibility and responsive behavior |

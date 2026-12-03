@@ -1,3 +1,4 @@
+import { clickControl } from "./editor-browser-controls.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
@@ -56,21 +57,21 @@ try {
     }
     window.showDirectoryPicker = () => { window.pickerHadActivation = navigator.userActivation.isActive; return Promise.resolve(one); };
   });
-  await page.click("#commandPalette"); await waitPalette(); await choose("Open folder");
+  await clickControl(page, "#commandPalette"); await waitPalette(); await choose("Open folder");
   await page.waitForFunction(() => document.querySelector("#folderName").textContent === "project-one");
   assert.equal(await page.evaluate(() => pickerHadActivation), true);
   // Open one palette from another; a queued close event must not cancel the new one.
-  await page.click("#commandPalette"); await waitPalette(); await choose("Quick Open"); await waitPalette();
+  await clickControl(page, "#commandPalette"); await waitPalette(); await choose("Quick Open"); await waitPalette();
   await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("src/app-config.json"));
   await choose("apcfg");
   await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "app-config.json" && !document.querySelector("#openFile").disabled);
   assert.equal(await content().innerText(), '{"version":1}');
   const count = await page.getByRole("tab").count();
-  await page.click("#quickOpen"); await waitPalette(); await choose("app-config.json");
+  await clickControl(page, "#quickOpen"); await waitPalette(); await choose("app-config.json");
   await page.waitForFunction(() => !document.querySelector("#openFile").disabled);
   assert.equal(await page.getByRole("tab").count(), count);
   // Hold a filename worker before replying, then close Quick Open and verify cancellation.
-  await page.click("#refreshFolder");
+  await clickControl(page, "#refreshFolder");
   await page.evaluate(() => {
     window.NativeWorker = Worker; window.stoppedIndexes = 0;
     window.Worker = class extends window.NativeWorker {
@@ -78,58 +79,58 @@ try {
       terminate() { window.stoppedIndexes++; super.terminate(); }
     };
   });
-  await page.click("#quickOpen"); await waitPalette(); await page.waitForFunction(() => window.indexStarted);
+  await clickControl(page, "#quickOpen"); await waitPalette(); await page.waitForFunction(() => window.indexStarted);
   await page.locator("#navigationQuery").press("Escape");
   // Native dialog close events run asynchronously after Escape.
   await page.waitForFunction(() => window.stoppedIndexes === 1);
   assert.equal(await page.evaluate(() => stoppedIndexes), 1);
   await page.evaluate(() => { window.Worker = window.NativeWorker; });
-  await page.click("#quickOpen"); await waitPalette();
+  await clickControl(page, "#quickOpen"); await waitPalette();
   await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("src/index.js")); await choose("index.js");
   await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "index.js");
   await content().press("Control+Home"); await content().press("Control+F2");
   assert.equal(await page.getAttribute("#toggleBookmark", "aria-pressed"), "true");
   assert.equal(await page.textContent("#fileStatus"), "Saved to file");
-  await content().press("ArrowDown"); await page.click("#toggleBookmark");
+  await content().press("ArrowDown"); await clickControl(page, "#toggleBookmark");
   await content().press("F2"); assert.match(await page.textContent("#position"), /Ln 1/);
   await content().press("Shift+F2"); assert.match(await page.textContent("#position"), /Ln 2/);
   await content().press("Control+Home"); await content().press("Enter");
-  await page.click("#showBookmarks"); await waitPalette();
+  await clickControl(page, "#showBookmarks"); await waitPalette();
   assert.match(await page.textContent("#navigationResults"), /src\/index.js:2/);
   assert.match(await page.textContent("#navigationResults"), /src\/index.js:3/);
   await page.locator("#navigationQuery").press("Escape"); await waitRecovery(); await page.reload();
   await page.waitForSelector("#editor .cm-content");
-  await page.click("#showBookmarks"); await waitPalette(); await choose("index.js:3");
+  await clickControl(page, "#showBookmarks"); await waitPalette(); await choose("index.js:3");
   assert.match(await page.textContent("#position"), /Ln 3/);
   assert.equal(await page.locator(".cm-bookmark-gutter .bookmark-marker:visible").count(), 2);
   await page.evaluate(async () => {
     const two = await (await navigator.storage.getDirectory()).getDirectoryHandle("project-two");
     window.showDirectoryPicker = async () => two;
   });
-  await page.click("#openFolder"); await page.waitForFunction(() => document.querySelector("#folderName").textContent === "project-two");
-  await page.click("#recentFolders"); await waitPalette(); await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("project-one"));
+  await clickControl(page, "#openFolder"); await page.waitForFunction(() => document.querySelector("#folderName").textContent === "project-two");
+  await clickControl(page, "#recentFolders"); await waitPalette(); await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("project-one"));
   await choose("project-one"); await page.waitForFunction(() => document.querySelector("#folderName").textContent === "project-one");
-  await page.click("#closeFolder");
-  await page.click("#recentFolders"); await waitPalette(); await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("project-one"));
+  await clickControl(page, "#closeFolder");
+  await clickControl(page, "#recentFolders"); await waitPalette(); await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("project-one"));
   await choose("project-one"); await page.waitForSelector("#folderSidebar:not([hidden])");
   // Clean external changes are offered, never reloaded silently.
   await page.getByRole("tab", { name: "app-config.json", exact: true }).click();
-  await writeConfig("disk clean version"); await page.click("#checkDiskChanges");
+  await writeConfig("disk clean version"); await clickControl(page, "#checkDiskChanges");
   await page.waitForSelector("#diskBanner:not([hidden])");
   assert.equal(await content().innerText(), '{"version":1}');
-  await page.click("#compareDisk"); await page.waitForSelector("#mergeView .cm-mergeView");
+  await clickControl(page, "#compareDisk"); await page.waitForSelector("#mergeView .cm-mergeView");
   assert.equal(await page.locator("#mergeView [contenteditable=true]").count(), 0);
   assert.match(await page.textContent("#mergeView"), /disk clean version/);
-  await page.click("#closeComparison");
+  await clickControl(page, "#closeComparison");
   const beforeReload = await page.getByRole("tab").count();
-  await page.click("#reloadDisk"); await waitMessage("Reloaded app-config.json"); await waitRecovery();
+  await clickControl(page, "#reloadDisk"); await waitMessage("Reloaded app-config.json"); await waitRecovery();
   assert.equal(await page.getByRole("tab").count(), beforeReload);
   assert.equal(await content().innerText(), "disk clean version");
   // Dirty reload must preserve edits in a durable independent document first.
   await content().press("Control+a"); await page.keyboard.insertText("local unsaved");
-  await writeConfig("disk next version"); await page.click("#checkDiskChanges");
+  await writeConfig("disk next version"); await clickControl(page, "#checkDiskChanges");
   await page.waitForFunction(() => document.querySelector("#reloadDisk").textContent === "Keep edits & reload");
-  await page.click("#reloadDisk"); await waitMessage("Previous edits are kept"); await waitRecovery();
+  await clickControl(page, "#reloadDisk"); await waitMessage("Previous edits are kept"); await waitRecovery();
   assert.equal(await content().innerText(), "disk next version");
   const copy = await page.evaluate(async () => {
     const { createEditorStore } = await import("./editor/storage.mjs");
@@ -137,7 +138,7 @@ try {
   });
   assert.equal(copy.text, "local unsaved"); assert.equal(copy.handle, null);
   await content().press("Control+a"); await page.keyboard.insertText("local reload blocked");
-  await writeConfig("disk third version"); await page.click("#checkDiskChanges");
+  await writeConfig("disk third version"); await clickControl(page, "#checkDiskChanges");
   await page.waitForSelector("#diskBanner:not([hidden])");
   await page.evaluate(() => {
     window.originalTransaction = IDBDatabase.prototype.transaction;
@@ -146,13 +147,13 @@ try {
       return window.originalTransaction.apply(this, args);
     };
   });
-  await page.click("#reloadDisk"); await waitMessage("Reload canceled");
+  await clickControl(page, "#reloadDisk"); await waitMessage("Reload canceled");
   assert.equal(await content().innerText(), "local reload blocked");
   await page.evaluate(() => { IDBDatabase.prototype.transaction = window.originalTransaction; });
   await content().press("End"); await page.keyboard.type(" kept"); await waitRecovery();
-  await page.click("#keepLocalEdits"); await page.waitForSelector("#diskBanner[hidden]", { state: "attached" });
-  await page.click("#saveFile"); await waitMessage("changed on disk");
-  await page.click("#checkDiskChanges"); await page.waitForSelector("#diskBanner:not([hidden])");
+  await clickControl(page, "#keepLocalEdits"); await page.waitForSelector("#diskBanner[hidden]", { state: "attached" });
+  await clickControl(page, "#saveFile"); await waitMessage("changed on disk");
+  await clickControl(page, "#checkDiskChanges"); await page.waitForSelector("#diskBanner:not([hidden])");
   await page.evaluate(() => {
     window.originalQuery = FileSystemFileHandle.prototype.queryPermission;
     window.originalRequest = FileSystemFileHandle.prototype.requestPermission;
@@ -160,16 +161,16 @@ try {
     FileSystemFileHandle.prototype.queryPermission = async () => "prompt";
     FileSystemFileHandle.prototype.requestPermission = async () => { window.filePrompts++; return "denied"; };
   });
-  await page.click("#checkDiskChanges"); await page.waitForSelector("#allowFileAccess:not([hidden])");
+  await clickControl(page, "#checkDiskChanges"); await page.waitForSelector("#allowFileAccess:not([hidden])");
   assert.equal(await page.evaluate(() => filePrompts), 0);
-  await page.click("#allowFileAccess"); await waitMessage("File access was denied");
+  await clickControl(page, "#allowFileAccess"); await waitMessage("File access was denied");
   assert.equal(await page.evaluate(() => filePrompts), 1);
   await page.evaluate(() => { FileSystemFileHandle.prototype.queryPermission = window.originalQuery; FileSystemFileHandle.prototype.requestPermission = window.originalRequest; });
-  await writeConfig("\0binary"); await page.click("#checkDiskChanges");
+  await writeConfig("\0binary"); await clickControl(page, "#checkDiskChanges");
   await page.waitForFunction(() => document.querySelector("#diskNotice").textContent.includes("Binary"));
   assert.equal(await content().innerText(), "local reload blocked kept");
   await page.evaluate(async () => { const directory = await (await (await navigator.storage.getDirectory()).getDirectoryHandle("project-one")).getDirectoryHandle("src"); await directory.removeEntry("app-config.json"); });
-  await page.click("#checkDiskChanges"); await page.waitForFunction(() => document.querySelector("#diskNotice").textContent.includes("missing"));
+  await clickControl(page, "#checkDiskChanges"); await page.waitForFunction(() => document.querySelector("#diskNotice").textContent.includes("missing"));
   assert.equal(await content().innerText(), "local reload blocked kept");
   await waitRecovery();
   // A real browser shutdown/relaunch, beyond a document reload, retains data.
@@ -177,20 +178,20 @@ try {
   page = context.pages().find(candidate => candidate.url().startsWith(`${origin}/editor.html`)) || await context.newPage();
   await page.goto(`${origin}/editor.html`); await page.waitForSelector("#editor .cm-content");
   assert.equal(await content().innerText(), "local reload blocked kept");
-  await page.click("#recentFolders"); await waitPalette(); await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("project-two"));
+  await clickControl(page, "#recentFolders"); await waitPalette(); await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("project-two"));
   await page.locator("#navigationQuery").press("Escape");
-  await page.click("#showBookmarks"); await waitPalette(); await choose("index.js:3");
+  await clickControl(page, "#showBookmarks"); await waitPalette(); await choose("index.js:3");
   assert.match(await page.textContent("#position"), /Ln 3/);
-  await page.click("#commandPalette"); await waitPalette(); await page.fill("#navigationQuery", "bookmark");
+  await clickControl(page, "#commandPalette"); await waitPalette(); await page.fill("#navigationQuery", "bookmark");
   await mkdir(path.join(root, "artifacts"), { recursive: true });
-  await page.screenshot({ path: path.join(root, "artifacts/daily-workflows-light.png"), fullPage: true });
-  await page.emulateMedia({ colorScheme: "dark" }); await page.screenshot({ path: path.join(root, "artifacts/daily-workflows-dark.png"), fullPage: true });
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/daily-workflows-light.png"), fullPage: true });
+  await page.emulateMedia({ colorScheme: "dark" }); await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/daily-workflows-dark.png"), fullPage: true });
   await page.setViewportSize({ width: 480, height: 900 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.locator("#navigationQuery").press("Escape"); await waitRecovery();
   assert.deepEqual(errors, [], "No console, page or CSP errors"); assert.deepEqual(requests, [], "No HTTP requests");
   console.log("Daily workflows passed: keyboard palettes, picker activation, filename index/cancel, bookmarks and recents, external compare/reload, dirty-copy/quota protection, permissions/missing/binary files, and full browser restart.");
 } catch (error) {
   console.error("Browser errors:", errors);
-  if (page && !page.isClosed()) { await mkdir(path.join(root, "artifacts"), { recursive: true }); await page.screenshot({ path: path.join(root, "artifacts/daily-failure.png"), fullPage: true }).catch(() => {}); }
+  if (page && !page.isClosed()) { await mkdir(path.join(root, "artifacts"), { recursive: true }); await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/daily-failure.png"), fullPage: true }).catch(() => {}); }
   throw error;
 } finally { await context.close(); await rm(profile, { recursive: true, force: true }); }
