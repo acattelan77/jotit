@@ -1,0 +1,93 @@
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+export const LANGUAGES = {
+  text: "Plain text", markdown: "Markdown", javascript: "JavaScript", typescript: "TypeScript",
+  json: "JSON", html: "HTML", css: "CSS", python: "Python", sql: "SQL", yaml: "YAML",
+};
+
+export function detectLanguage(name) {
+  const extension = name.split(".").pop().toLowerCase();
+  return ({ md: "markdown", markdown: "markdown", js: "javascript", mjs: "javascript",
+    cjs: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript", json: "json",
+    html: "html", htm: "html", css: "css", py: "python", sql: "sql", yml: "yaml", yaml: "yaml" })[extension] || "text";
+}
+
+// Text files never pass through the note editor's HTML/Markdown conversion.
+export function decodeFile(bytes) {
+  if (bytes.length > MAX_FILE_BYTES) throw new Error("This file exceeds the 10 MB editing limit.");
+  const bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bom ? bytes.subarray(3) : bytes);
+  } catch {
+    throw new Error("This file is not valid UTF-8. Convert a copy to UTF-8 before opening it.");
+  }
+  if (text.includes("\0")) throw new Error("Binary files cannot be edited as text.");
+  const withoutCRLF = text.replace(/\r\n/g, "");
+  if (withoutCRLF.includes("\r") || (text.includes("\r\n") && withoutCRLF.includes("\n"))) {
+    throw new Error("Mixed or legacy line endings are not supported. Normalize a copy before opening it.");
+  }
+  return { text: text.replace(/\r\n/g, "\n"), eol: text.includes("\r\n") ? "CRLF" : "LF", bom };
+}
+
+export function encodeFile({ text, eol, bom }) {
+  const normalized = text.replace(/\r\n?/g, "\n");
+  return new TextEncoder().encode((bom ? "\uFEFF" : "") + (eol === "CRLF" ? normalized.replace(/\n/g, "\r\n") : normalized));
+}
+
+export function sameBytes(a, b) {
+  return a.length === b.length && a.every((byte, i) => byte === b[i]);
+}
+
+export function createDocument({ name = "Untitled.txt", text = "", ...options } = {}) {
+  return {
+    id: crypto.randomUUID(), name, text, savedText: null, eol: "LF", bom: false,
+    language: detectLanguage(name), wrap: false, indent: "2", selection: null,
+    scrollTop: 0, scrollLeft: 0, handle: null, baseline: null, ...options,
+  };
+}
+
+export function isDirty(doc) {
+  return doc.savedText === null || doc.text !== doc.savedText;
+}
+
+export async function readHandle(handle) {
+  const file = await handle.getFile();
+  if (file.size > MAX_FILE_BYTES) throw new Error("This file exceeds the 10 MB editing limit.");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const decoded = decodeFile(bytes);
+  return createDocument({ name: file.name, ...decoded, handle, baseline: bytes,
+    savedText: decoded.text });
+}
+
+export async function ensureWriteAccess(handle) {
+  const options = { mode: "readwrite" };
+  if (await handle.queryPermission(options) === "granted") return;
+  if (await handle.requestPermission(options) !== "granted") {
+    throw new Error("Write access was denied. Your changes remain in the editor; allow access or use Save as.");
+  }
+}
+
+// Snapshot before I/O: edits made while a write is pending remain dirty afterwards.
+export async function writeDocument(doc, handle, { checkConflict = true } = {}) {
+  const snapshot = { text: doc.text, eol: doc.eol, bom: doc.bom };
+  const bytes = encodeFile(snapshot);
+  if (checkConflict && doc.baseline) {
+    const file = await handle.getFile();
+    if (file.size !== doc.baseline.length || !sameBytes(new Uint8Array(await file.arrayBuffer()), doc.baseline)) {
+      throw new Error("The file changed on disk. Save as a different file to keep both versions, or close and reopen the disk version.");
+    }
+  }
+  const writable = await handle.createWritable();
+  try {
+    await writable.write(bytes);
+    await writable.close();
+  } catch (error) {
+    await writable.abort().catch(() => {});
+    throw error;
+  }
+  doc.handle = handle;
+  doc.name = handle.name;
+  doc.savedText = snapshot.text;
+  doc.baseline = bytes;
+}

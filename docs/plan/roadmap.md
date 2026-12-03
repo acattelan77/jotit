@@ -9,10 +9,10 @@ change.
 
 ## Now
 
-*(Nothing actively in progress. The native side-panel module refactor is
-complete; see Resolved below. Syntax highlighting and the remaining tech-debt
-backlog are on hold per the product owner's direction — don't pick those up
-without being asked.)*
+CodeMirror workspace first release implemented on `feat/codemirror-workspace`.
+See [editor-workspace.md](../specs/editor-workspace.md) and
+[ADR-0011](../decisions/0011-codemirror-workspace.md). Release validation and
+Chrome Web Store publication remain separate from implementation.
 
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)
@@ -45,6 +45,14 @@ ground rules in [`AGENTS.md`](../../AGENTS.md).
    minimal tokenizer) before implementation starts, not a silent
    `npm install`.
 
+## Editor follow ups
+
+- Folder picker, file tree, and cancellable folder search.
+- Previewed multi-file replacement, split views, and document comparison.
+- Line tools, JSON formatting, macros, and additional encodings.
+- Real macOS/Windows OS picker, international input, accessibility and shortcut
+  validation; see the workspace release checklist.
+
 ## Known issues / tech debt backlog
 
 Ordered roughly by how much a change is likely to accidentally interact with
@@ -67,9 +75,9 @@ delete it (keeps the history legible instead of silently vanishing).
    [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
 4. **Version string kept in sync by hand in three places** —
    `package.json`, `manifest.json`, and a hardcoded `v. <version>` string in
-   `sidepanel.html`. Still a manual step (no build step), but a
+   `sidepanel.html`. Still a manual step, but a
    repository-integrity test now fails CI if the three drift, so a mismatch
-   is caught instead of shipping silently. Currently all three are `1.4.0`.
+   is caught instead of shipping silently. Currently all three are `1.6.0`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 
 ## Resolved

@@ -35,6 +35,31 @@ window, and exports clean Markdown files when you are done.
 - Saves note metadata as YAML frontmatter, including title, date, time, and
   pages visited.
 
+## Text and code editor
+
+Click **Open editor** in the side panel to open the full-tab workspace. Use
+**New**, **Open file**, **Save**, and **Save as** for plain text and code files.
+Document tabs keep separate undo histories. Choose a language, indentation,
+wrapping, regex find/replace, or go to line from the toolbar.
+
+Recovery copies save locally and restore open documents after reopening Chrome.
+**Saved locally for recovery** does not mean **Saved to file**. Save explicitly
+to update the file. Changed files on disk trigger a conflict instead of being
+overwritten. Supported files are UTF-8, up to 10 MiB, with uniform LF or CRLF
+endings; BOM, whitespace and final-newline choices are preserved.
+
+**Copy note to editor** creates an independent Markdown-body copy. Pending page
+selections have an **Edit text** action. In the workspace, select text and click
+**Selection → note** to add it to the note library. Copies do not stay linked.
+
+The checked-in bundle works offline with no server. Loading the unpacked
+extension does not require installing Node or running a build. For development,
+run `npm ci`, `npm run build`, and `npm test`; commit updated `editor/dist/`
+files with source changes. For browser checks, install an extension-capable browser with
+`npx playwright-core install chromium`, then run `npm run test:browser`
+(or set `CHROMIUM_PATH` to an existing compatible executable). See
+[workspace specification](docs/specs/editor-workspace.md) for behavior and limits.
+
 ## Install From GitHub
 
 Requires Chrome 116 or newer.

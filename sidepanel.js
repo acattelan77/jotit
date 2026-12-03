@@ -8,6 +8,7 @@ import {
 } from "./panel/save-folder.mjs";
 import { createPanelState, resetTitleTrackingForNewNote } from "./panel/state.mjs";
 import { createStorage, debounce } from "./panel/storage.mjs";
+import { openEditor } from "./editor/launch.mjs";
 
 const STORAGE_KEY = "noteDraft";
 const meetingNameInput = document.getElementById("meetingName");
@@ -2606,6 +2607,21 @@ titleLockButton?.addEventListener("click", () => {
   if (!nextValue) {
     updateTitleFromActiveTab().catch(() => {});
   }
+});
+
+document.getElementById("openEditorBtn").addEventListener("click", () => {
+  openEditor().catch(error => reportError("Couldn't open the text editor.", error));
+});
+document.getElementById("editNoteAsTextBtn").addEventListener("click", () => {
+  const data = getFormData();
+  openEditor({ name: `${sanitizeMeetingName(data.meetingName) || "Note"}.md`, text: data.notes })
+    .catch(error => reportError("Couldn't copy this note to the editor.", error));
+});
+document.getElementById("selectionToEditorBtn").addEventListener("click", () => {
+  const selection = state.editor.pendingSelection;
+  if (!selection?.text) return;
+  openEditor({ name: "Page selection.txt", text: selection.text })
+    .catch(error => reportError("Couldn't copy this selection to the editor.", error));
 });
 
 meetingNameInput.addEventListener("input", handleMeetingNameInput);

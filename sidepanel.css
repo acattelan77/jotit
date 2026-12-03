@@ -1793,3 +1793,25 @@ body:not(.standalone) #attachWindow {
     transition: none !important;
   }
 }
+.editor-launch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 0 12px;
+}
+
+.editor-launch button {
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 6px 12px;
+}
+
+.editor-launch button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

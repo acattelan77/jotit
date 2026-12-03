@@ -107,3 +107,15 @@ to the module that owns it. Avoid circular imports and one-function files.
   and reports selections as `PAGE_SELECTION_CANDIDATE`.
 - Responds to `PING_SELECTION` (liveness check). Panel lifecycle messages stay
   between the panel document and background.
+
+
+## Text workspace terms
+
+- **Workspace** — the singleton full-tab `editor.html` text editor, separate
+  from the rich-text panel document. Its module map is in architecture.md.
+- **Text document** — one workspace tab, backed by a file handle or an untitled
+  scratch document. File contents bypass note HTML/Markdown conversion.
+- **Recovery copy** — local IndexedDB content and view state restored after
+  closing/reloading the workspace; independent of explicit saves to a file.
+- **Backing file** — the user-selected file handle updated only by Save/Save as.
+- **Editor inbox** — durable independent text copies awaiting workspace import.

@@ -7,3 +7,6 @@ npm-debug.log*
 
 # Local tool settings
 .claude/settings.local.json
+
+# Local browser captures and install packages
+artifacts/

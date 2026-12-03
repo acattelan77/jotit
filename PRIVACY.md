@@ -1,6 +1,6 @@
 # Privacy Policy - Jot it!
 
-**Last updated:** 2026-07-10
+**Last updated:** 2026-12-03
 
 ## Summary
 
@@ -34,6 +34,14 @@ data to any server. It does not use analytics, ads, or tracking.
 - Exported notes are saved as `.md` files through Chrome's Downloads flow. When
   a note includes images, supported image attachments are saved in an
   `attachments/` folder next to the exported note.
+
+The full-tab text editor also stores open document contents, recovery copies,
+view preferences, and user-selected file handles in extension-local IndexedDB.
+Files are read/written only through the browser's user-authorized file access.
+Recovery contents are retained until their document is closed/discarded, browser
+storage is cleared, or the extension is uninstalled. Removing a recovery document
+never deletes its backing file. CodeMirror and language support are packaged
+inside the extension and do not make network requests.
 
 ## Network Use
 

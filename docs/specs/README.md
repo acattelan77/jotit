@@ -24,3 +24,4 @@ drift this doc structure exists to prevent (see
 | [date-time-picker.md](date-time-picker.md) | Meeting date/time controls |
 | [export-and-save.md](export-and-save.md) | Save, Save As, Markdown/YAML output, attachments |
 | [note-library.md](note-library.md) | Browsing/searching/reopening/bulk-exporting past saved notes |
+| [editor-workspace.md](editor-workspace.md) | Full-tab text editing, local files, recovery, note copies |

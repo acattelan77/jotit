@@ -1,0 +1,230 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { mkdtemp, rm, mkdir } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+const root = path.resolve(import.meta.dirname, "..");
+const extensionRoot = process.env.JOTIT_EXTENSION_PATH || root;
+const profile = await mkdtemp(path.join(os.tmpdir(), "jotit-browser-"));
+const context = await chromium.launchPersistentContext(profile, {
+  executablePath: process.env.CHROMIUM_PATH || chromium.executablePath(),
+  headless: true,
+  ignoreDefaultArgs: ["--disable-extensions"],
+  args: ["--no-sandbox", `--disable-extensions-except=${extensionRoot}`, `--load-extension=${extensionRoot}`],
+  viewport: { width: 1280, height: 900 },
+});
+const errors = [], requests = [];
+context.on("page", page => {
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", event => { if (event.type() === "error") errors.push(event.text()); });
+});
+context.on("request", request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
+const expectText = async (locator, text) => {
+  await locator.page().waitForFunction(({ selector, text }) => document.querySelector(selector)?.textContent.includes(text), { selector: await locator.evaluate(el => `#${el.id}`), text });
+};
+try {
+  let worker = context.serviceWorkers()[0];
+  if (!worker) worker = await context.waitForEvent("serviceworker");
+  const origin = `chrome-extension://${new URL(worker.url()).hostname}`;
+  const page = await context.newPage();
+  await page.goto(`${origin}/editor.html`);
+  await page.waitForSelector(".cm-content");
+  const content = page.locator(".cm-content");
+  await content.fill("const answer = 42;\n");
+  await page.selectOption("#language", "javascript");
+  await page.waitForFunction(() => document.querySelector(".cm-line span"));
+  await page.click("#wrap");
+  await page.selectOption("#indent", "4");
+  await page.click("#newDocument");
+  await content.fill("second document");
+  await page.getByRole("tab").first().click();
+  assert.match(await content.innerText(), /const answer/);
+  await content.press("Control+End");
+  await page.keyboard.type("// comment");
+  await content.press("Control+z");
+  assert.doesNotMatch(await content.innerText(), /comment/);
+  await page.click("#find");
+  await page.waitForSelector(".cm-search");
+  await page.locator(".cm-search input[name=search]").fill("ans[a-z]+");
+  await page.locator(".cm-search input[name=re]").check();
+  await page.locator(".cm-search input[name=replace]").fill("result");
+  await page.getByRole("button", { name: "replace all", exact: true }).click();
+  assert.match(await content.innerText(), /const result/);
+  await content.press("Escape");
+  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.reload();
+  await page.waitForSelector(".cm-content");
+  assert.match(await content.innerText(), /const result/);
+  assert.equal(await page.getByRole("tab").count(), 2);
+  assert.equal(await page.inputValue("#language"), "javascript");
+  assert.equal(await page.inputValue("#indent"), "4");
+  assert.equal(await page.getAttribute("#wrap", "aria-pressed"), "true");
+  const duplicate = await context.newPage();
+  await duplicate.goto(`${origin}/editor.html`);
+  await expectText(duplicate.locator("#message"), "already open");
+  assert.equal(await duplicate.locator(".cm-content").count(), 0);
+  await duplicate.close();
+  await page.bringToFront();
+
+  // Use real browser FileSystemFileHandles in the origin's private filesystem.
+  // Only the OS picker is substituted; getFile/createWritable/IndexedDB are real.
+  await page.evaluate(async () => {
+    const directory = await navigator.storage.getDirectory();
+    window.testFile = await directory.getFileHandle("fidelity.txt", { create: true });
+    const writer = await window.testFile.createWritable();
+    await writer.write(new TextEncoder().encode("\uFEFFalpha\r\nbeta\r\n"));
+    await writer.close();
+    window.showOpenFilePicker = async () => [window.testFile];
+  });
+  await page.click("#openFile");
+  await expectText(page.locator("#fileStatus"), "Saved to file");
+  assert.match(await page.textContent("#encoding"), /BOM · CRLF/);
+  await content.press("Control+End");
+  await page.keyboard.type("gamma");
+  await page.click("#saveFile");
+  await expectText(page.locator("#message"), "Saved fidelity.txt");
+  assert.deepEqual(await page.evaluate(async () => Array.from(new Uint8Array(await (await testFile.getFile()).arrayBuffer()))), Array.from(new TextEncoder().encode("\uFEFFalpha\r\nbeta\r\ngamma")));
+  await content.press("Control+End");
+  await page.keyboard.type(" mine");
+  await page.evaluate(async () => {
+    const writer = await testFile.createWritable(); await writer.write("externally changed"); await writer.close();
+  });
+  await page.click("#saveFile");
+  await expectText(page.locator("#message"), "changed on disk");
+  assert.equal(await page.evaluate(async () => (await testFile.getFile()).text()), "externally changed");
+  assert.match(await content.innerText(), /mine/);
+  await page.evaluate(async () => {
+    const directory = await navigator.storage.getDirectory();
+    window.copyFile = await directory.getFileHandle("copy.txt", { create: true });
+    window.showSaveFilePicker = async () => window.copyFile;
+  });
+  await page.click("#saveAs");
+  await expectText(page.locator("#message"), "Saved copy.txt");
+  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.reload();
+  await page.waitForSelector(".cm-content");
+  await content.press("Control+End");
+  await page.keyboard.type(" restored");
+  await page.click("#saveFile");
+  await expectText(page.locator("#message"), "Saved copy.txt");
+  // Restored handles write through the real filesystem API. Denial/failure is
+  // injected at the browser API boundary to exercise the actual UI error path.
+  await page.evaluate(() => {
+    window.originalQuery = FileSystemFileHandle.prototype.queryPermission;
+    window.originalRequest = FileSystemFileHandle.prototype.requestPermission;
+    FileSystemFileHandle.prototype.queryPermission = async () => "prompt";
+    FileSystemFileHandle.prototype.requestPermission = async () => "denied";
+  });
+  await content.press("Control+End");
+  await page.keyboard.type(" unsaved");
+  await page.click("#saveFile");
+  await expectText(page.locator("#message"), "denied");
+  assert.match(await page.textContent("#fileStatus"), /Unsaved/);
+  assert.deepEqual(await page.evaluate(async () => {
+    const handle = await (await navigator.storage.getDirectory()).getFileHandle("copy.txt");
+    return Array.from(new Uint8Array(await (await handle.getFile()).arrayBuffer()));
+  }), Array.from(new TextEncoder().encode("\uFEFFalpha\r\nbeta\r\ngamma mine restored")));
+  await page.evaluate(() => {
+    FileSystemFileHandle.prototype.queryPermission = window.originalQuery;
+    FileSystemFileHandle.prototype.requestPermission = window.originalRequest;
+    window.originalWrite = FileSystemFileHandle.prototype.createWritable;
+    FileSystemFileHandle.prototype.createWritable = async () => { throw new DOMException("Disk full", "QuotaExceededError"); };
+  });
+  await page.click("#saveFile");
+  await expectText(page.locator("#message"), "Disk full");
+  assert.match(await page.textContent("#fileStatus"), /Unsaved/);
+  await page.evaluate(() => { FileSystemFileHandle.prototype.createWritable = window.originalWrite; });
+  await page.click("#saveFile");
+  await expectText(page.locator("#message"), "Saved copy.txt");
+  await content.press("Control+a");
+  await page.click("#createNote");
+  await expectText(page.locator("#message"), "note library");
+  assert.match(await page.evaluate(async () => (await NoteLibrary.listEntries())[0].notes), /gamma mine/);
+
+  const panel = await context.newPage();
+  await panel.goto(`${origin}/sidepanel.html`);
+  await panel.waitForSelector("#notes");
+  await panel.locator("#notes").fill("A note copied to the editor");
+  await panel.click("#editNoteAsTextBtn");
+  await page.waitForFunction(() => Array.from(document.querySelectorAll(".cm-line")).some(line => line.textContent.includes("A note copied")));
+  assert.equal(context.pages().filter(item => item.url() === `${origin}/editor.html`).length, 1);
+  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.reload();
+  await page.waitForSelector(".cm-content");
+  assert.match(await content.innerText(), /A note copied/);
+  await page.getByRole("button", { name: /Close .*\.md/ }).click();
+  await page.waitForSelector("#closeDialog[open]");
+  await page.getByRole("button", { name: "Keep open" }).click();
+  assert.match(await content.innerText(), /A note copied/);
+  await page.getByRole("button", { name: /Close .*\.md/ }).click();
+  await page.getByRole("button", { name: "Discard and close" }).click();
+  await page.waitForFunction(() => !document.querySelector("#closeDialog").open && !document.querySelector("#saveFile").disabled);
+  await page.getByRole("tab").first().click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await mkdir(path.join(root, "artifacts"), { recursive: true });
+  await page.screenshot({ path: path.join(root, "artifacts/editor-dark.png"), fullPage: true });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.screenshot({ path: path.join(root, "artifacts/editor-light.png"), fullPage: true });
+  await page.setViewportSize({ width: 480, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await panel.setViewportSize({ width: 380, height: 850 });
+  assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+  // Large-file layout stays virtualized; the recovery copy contains all lines.
+  await page.evaluate(async () => {
+    const directory = await navigator.storage.getDirectory();
+    const largeFile = await directory.getFileHandle("large.txt", { create: true });
+    const writer = await largeFile.createWritable();
+    await writer.write("large file line\n".repeat(50_000)); await writer.close();
+    window.showOpenFilePicker = async () => [largeFile];
+  });
+  await page.click("#openFile");
+  await page.waitForFunction(() => document.querySelector("[role=tab][aria-selected=true]")?.textContent === "large.txt");
+  assert.ok(await page.locator(".cm-line").count() < 500, "Large file renders a bounded viewport");
+  await content.press("Control+End");
+  await page.keyboard.type("end of file");
+  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  const recoveredLargeFile = await page.evaluate(async () => {
+    const { createEditorStore } = await import("./editor/storage.mjs");
+    const session = await createEditorStore().load();
+    return session.documents.find(doc => doc.name === "large.txt").text;
+  });
+  assert.equal(recoveredLargeFile, "large file line\n".repeat(50_000) + "end of file");
+  await page.reload();
+  await page.waitForSelector(".cm-content");
+  await page.waitForFunction(() => document.querySelector(".cm-scroller").scrollTop > 100_000);
+  await expectText(page.locator("#position"), "Ln 50001");
+  // Selection replacement applies at both cursors, including non-Latin text.
+  await page.click("#newDocument");
+  await content.fill("one\ntwo");
+  await content.press("Control+Home");
+  await content.press("Control+Alt+ArrowDown");
+  await page.keyboard.insertText("日本語 ");
+  assert.equal(await content.innerText(), "日本語 one\n日本語 two");
+  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.evaluate(() => {
+    window.originalTransaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      if (this.name === "jotit-editor" && args[1] === "readwrite") throw new DOMException("Quota exceeded", "QuotaExceededError");
+      return window.originalTransaction.apply(this, args);
+    };
+  });
+  await content.press("Escape");
+  await content.press("Control+End");
+  await page.keyboard.type(" kept");
+  await expectText(page.locator("#recoveryStatus"), "failed");
+  assert.match(await content.innerText(), /kept/);
+  await page.evaluate(() => { IDBDatabase.prototype.transaction = window.originalTransaction; });
+  await page.keyboard.type(" safely");
+  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  assert.deepEqual(errors, [], "No page errors or CSP violations");
+  assert.deepEqual(requests, [], "Editor and notes make no HTTP requests");
+  console.log("Chromium extension checks passed: editing, syntax, undo, tabs, search/replace, recovery, single workspace, file fidelity/conflicts/Save as, note bridge, close dialog, responsive layout and offline/CSP.");
+} catch (error) {
+  console.error("Browser errors:", errors);
+  throw error;
+} finally {
+  await context.close();
+  await rm(profile, { recursive: true, force: true });
+}

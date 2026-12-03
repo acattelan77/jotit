@@ -83,6 +83,21 @@
   confirm the resulting library entry's title, date/time, body, and visited
   pages match the original note.
 
+## Text workspace
+
+- [ ] Run `npm ci && npm run build && npm test` and verify committed assets match.
+- [ ] Run `npm run test:browser` against an extension-capable Chromium executable.
+- [ ] Open the editor from the panel; a repeated click activates the same tab.
+- [ ] Open files through the actual OS picker on macOS and Windows; cancel a picker.
+- [ ] Save and Save as; deny/revoke permission and re-grant after restarting Chrome.
+- [ ] Verify conflict reporting after a native application edits the same file.
+- [ ] Reopen Chrome and verify scratch text, file changes, tabs and cursor restore.
+- [ ] Check real keyboard shortcuts, IME/RTL input, screen reader navigation,
+  zoom and light/dark mode on supported platforms.
+- [ ] Copy a note/page selection to the workspace and a workspace selection to notes.
+- [ ] Confirm ordinary note formatting, capture, export and library still work.
+- [ ] Confirm no workspace console errors, CSP violations or network requests.
+
 ## Privacy And Permissions
 
 - [ ] Confirm `PRIVACY.md` matches actual behavior, including the note
@@ -121,6 +136,10 @@
   - `sidepanel.css`
   - `sidepanel.js`
   - `note-library.js`
+  - `panel/`
+  - `editor.html`
+  - `editor/editor.css`, `editor/launch.mjs`, `editor/storage.mjs`
+  - `editor/dist/` (bundle and third party license notices)
   - `lib/`
   - `icons/`
   - `fonts/`

@@ -131,6 +131,11 @@
         </div>
       </header>
 
+      <nav class="editor-launch" aria-label="Text editor">
+        <button id="openEditorBtn" type="button">Open editor ↗</button>
+        <button id="editNoteAsTextBtn" type="button" title="Open an independent Markdown copy; this note stays in your library">Copy note to editor</button>
+      </nav>
+
       <div id="onboardingHint" class="onboarding-hint" role="status" hidden>
         <span class="onboarding-hint__text">
           Notes save automatically as you type — <strong>Save</strong>/<strong>Save as</strong>
@@ -299,6 +304,7 @@
             <button id="addSelectionBtn" class="selection-capture__add" type="button">
               Add selection
             </button>
+            <button id="selectionToEditorBtn" class="selection-capture__add" type="button" title="Open this selection as a separate text document">Edit text ↗</button>
             <button
               id="dismissSelectionBtn"
               class="selection-capture__dismiss"
@@ -529,7 +535,7 @@
           id="versionNumber"
           class="version-number"
           title="What's new in v1.3.1: fixes title capture for new notes and keeps exports aligned with the saved draft"
-          >v. 1.5.0</span
+          >v. 1.6.0</span
         >
       </footer>
     </main>

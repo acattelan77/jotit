@@ -7,8 +7,9 @@ same change (see [`AGENTS.md`](../AGENTS.md) ground rules).
 ## System shape
 
 Jot it! is a static, unbundled Chrome MV3 extension requiring Chrome 116+.
-It uses no framework, bundler, or npm dependencies (see
-[ADR-0001](decisions/0001-static-unbundled-extension.md)). Four distinct
+The side panel uses no framework or bundler; the full-tab CodeMirror workspace
+is bundled locally under [ADR-0011](decisions/0011-codemirror-workspace.md). The
+existing panel architecture has four distinct
 runtime contexts, none of which share memory — they only communicate via
 `chrome.runtime`/`chrome.tabs` message passing and `chrome.storage.local`.
 
@@ -378,3 +379,40 @@ See [`docs/plan/roadmap.md`](plan/roadmap.md) for the full, prioritized list
 Markdown conversion/frontmatter, and manual version synchronization). That
 list is the working backlog —
 don't re-derive it from scratch, extend it.
+
+
+## Full tab text workspace
+
+`editor.html` loads `editor/editor.css`, `note-library.js`, and the committed
+`editor/dist/workspace.js`. `npm run build` bundles `editor/workspace.mjs` and
+its CodeMirror dependencies with esbuild and emits third party license notices.
+The side-panel modules are not bundled. Generated styles use the manifest's
+`jotit-codemirror` style nonce; `script-src` stays self-only.
+
+| Module | Responsibility |
+|---|---|
+| `editor/workspace.mjs` | CodeMirror state per document, workspace UI, file/recovery orchestration, lifetime Web Lock, and editor-local keymaps |
+| `editor/documents.mjs` | Document model, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
+| `editor/storage.mjs` | IndexedDB session/inbox transactions and ordered snapshot writer |
+| `editor/launch.mjs` | Durable inbound copies and serialized workspace tab activation/creation, imported by the panel |
+
+Database `jotit-editor` version 1 has `state` (key `session`) and `inbox`
+(keyPath `id`) stores. Session shape: `{version: 1, documents, activeId}`.
+A document includes `id`, `name`, normalized-LF `text`, `savedText` (null for
+scratch documents), `eol`, `bom`, `language`, `wrap`, `indent`, `selection`,
+`scrollTop`, `scrollLeft`, optional file `handle`, byte `baseline`, and optional
+`sourceId` for inbox deduplication. Handles are stored by structured clone.
+CodeMirror undo state is held in memory per tab and rebuilt on session restore.
+
+`jotit-editor-workspace` is held with Web Locks for the page lifetime to prevent
+competing session writers. `jotit-editor-launch` serializes launcher calls.
+The panel puts `{id,name,text}` into the inbox, activates/creates the workspace,
+and sends `EDITOR_INBOX_READY` as a wake-up hint. The workspace accepts that
+hint only from extension-page senders and also drains on startup/focus. Inbox
+entries are deleted only after a successful recovery transaction. The payload
+ID is kept as `sourceId` to deduplicate a failed acknowledgement.
+
+Text files never pass through NoteUtils or get note frontmatter. Selection to
+note writes a fresh NoteLibrary entry, without replacing the panel's active
+note. Recovery data is separate from backing files and from note storage.
+See [editor-workspace.md](specs/editor-workspace.md) for user-facing behavior.
