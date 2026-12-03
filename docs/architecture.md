@@ -7,8 +7,9 @@ same change (see [`AGENTS.md`](../AGENTS.md) ground rules).
 ## System shape
 
 Jot it! is a static, unbundled Chrome MV3 extension requiring Chrome 116+.
-It uses no framework, bundler, or npm dependencies (see
-[ADR-0001](decisions/0001-static-unbundled-extension.md)). Four distinct
+The side panel uses no framework or bundler; the full-tab CodeMirror workspace
+is bundled locally under [ADR-0011](decisions/0011-codemirror-workspace.md). The
+existing panel architecture has four distinct
 runtime contexts, none of which share memory — they only communicate via
 `chrome.runtime`/`chrome.tabs` message passing and `chrome.storage.local`.
 
@@ -378,3 +379,116 @@ See [`docs/plan/roadmap.md`](plan/roadmap.md) for the full, prioritized list
 Markdown conversion/frontmatter, and manual version synchronization). That
 list is the working backlog —
 don't re-derive it from scratch, extend it.
+
+
+## Full tab text workspace
+
+`editor.html` loads `editor/editor.css`, `note-library.js`, and the committed
+`editor/dist/workspace.js`. `npm run build` bundles `editor/workspace.mjs` and
+its CodeMirror dependencies with esbuild and emits third party license notices.
+The side-panel modules are not bundled. Generated styles use the manifest's
+`jotit-codemirror` style nonce; `script-src` stays self-only.
+
+| Module | Responsibility |
+|---|---|
+| `editor/workspace.mjs` | CodeMirror state per document, workspace UI, file/recovery orchestration, lifetime Web Lock, and editor-local keymaps |
+| `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility and active-tab scrolling |
+| `editor/documents.mjs` | Document model, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
+| `editor/storage.mjs` | IndexedDB session/inbox transactions and ordered snapshot writer |
+| `editor/launch.mjs` | Durable inbound copies and serialized workspace tab activation/creation, imported by the panel |
+
+Database `jotit-editor` version 2 retains `state` and `inbox` and adds `batches` and
+`batchProgress` (keyPath `id`). Session shape: `{version: 1, documents, activeId, primaryId, secondaryId}`.
+A document includes `id`, `name`, normalized-LF `text`, `savedText` (null for
+scratch documents), `eol`, `bom`, `language`, `wrap`, `indent`, `selection`,
+`scrollTop`, `scrollLeft`, `bookmarks` (line-start offsets), optional file `handle`, byte `baseline`, and optional
+`sourceId` for inbox deduplication. Handles are stored by structured clone.
+CodeMirror undo state is held in memory per tab and rebuilt on session restore.
+
+`jotit-editor-workspace` is held with Web Locks for the page lifetime to prevent
+competing session writers. `jotit-editor-launch` serializes launcher calls.
+The panel puts `{id,name,text}` into the inbox, activates/creates the workspace,
+and sends `EDITOR_INBOX_READY` as a wake-up hint. The workspace accepts that
+hint only from extension-page senders and also drains on startup/focus. Inbox
+entries are deleted only after a successful recovery transaction. The payload
+ID is kept as `sourceId` to deduplicate a failed acknowledgement.
+
+Text files never pass through NoteUtils or get note frontmatter. Selection to
+note writes a fresh NoteLibrary entry, without replacing the panel's active
+note. Recovery data is separate from backing files and from note storage.
+See [editor-workspace.md](specs/editor-workspace.md) for user-facing behavior.
+
+
+### Folder workflows and pane ownership
+
+[ADR-0012](decisions/0012-folder-search-and-replacement-recovery.md) extends the
+workspace. `editor/folder-workspace.mjs` owns folder UI, lazy tree rendering,
+worker lifecycle/watchdog, preview and recovery dialogs. It receives open-file,
+unsaved-buffer checks, committed-file refresh and mutation-lock callbacks from
+`workspace.mjs`. `folder-files.mjs` owns pure query/replace helpers, directory
+iteration, bounded scanning and byte previews. The separately bundled
+`editor/dist/folder-worker.js` imports `folder-worker.mjs` and executes scans in
+a dedicated worker, posting results/progress/done/errors. Cancellation terminates
+that worker; no regex executes on the UI thread after compilation.
+
+`state["folder"]` contains `{handle, excluded}` or null. Version 2 upgrades keep
+all existing session/inbox data. `batches` contains `{id,createdAt,root,status,
+entries}`; immutable original/replacement bytes are stored once.
+`batchProgress` holds `{id,status,statuses}` for small per-file progress updates
+without rewriting the byte snapshots. The storage adapter merges both on reads.
+Each entry has `{path,handle,before,after,count,status}` with byte
+arrays and status pending/writing/applied/restored. Batch status is prepared,
+applied,incomplete or restored. `replacements.mjs` owns byte preflight, durable
+original/intent/completion writes, sequential application, and conflict-aware
+restoration. Backups are persisted before the first file write; disk writes
+never occur inside an IndexedDB transaction. Native concurrent writes cannot
+be excluded by these APIs. See the folder spec for limits and behavior.
+
+`workspace.mjs` maps each live pane view to a document ID. `primaryId` and optional
+`secondaryId` must differ; `activeId` and `view` identify the focused pane. Capture
+records both panes; in-memory CodeMirror states retain inactive documents' undo
+histories. During batch mutation all live views are read-only and switching
+is blocked. Committed file bytes update the corresponding open document and
+baseline. MergeView renders read-only comparison snapshots. `text-tools.mjs`
+provides pure transformations, applied as one isolated undo transaction.
+
+
+### Daily navigation and external observations
+
+[ADR-0013](decisions/0013-daily-navigation-and-external-file-checks.md) adds
+editor-local navigation metadata without another database migration.
+`editor/palette.mjs` owns the shared accessible dialog, keyboard selection and
+asynchronous-result generation guards. `navigation.mjs` owns fuzzy ranking and
+identity-based recent-folder ordering. `folder-workspace.mjs` manages a separate
+filename-index worker/cache and cancels it when navigation closes or the source
+folder/exclusions/Refresh changes. The worker's `action: "index"` traverses
+filenames/handles only and returns `{entries,limited}`.
+
+`state["recentFolders"]` is an array of up to ten
+`{id,handle,name,excluded,lastOpened}` entries. Folder selection updates it;
+forgetting it leaves `state["folder"]` and document recovery untouched.
+`bookmarks.mjs` supplies a CodeMirror state field, mapped line-start offsets,
+gutter and wraparound navigation. Capture stores offsets on each document;
+exports/saves still serialize only text bytes. These additions are backwards
+compatible with existing version-1 sessions in database version 2.
+
+`disk-changes.mjs` checks granted read permissions and compares bounded file
+bytes, returning unchanged/changed/permission/missing/unsupported/error results.
+Its in-memory monitor ignores observations invalidated by save/handle/baseline
+changes. It monitors live panes only and skips hidden/busy states; results are
+not added to recovery snapshots. `workspace.mjs` owns the banner and explicit
+compare/reload actions. Before dirty reload, the session writer commits an
+independent scratch copy. The backing buffer is replaced only after that write
+succeeds; regular disk saves still compare the original saved byte baseline.
+
+### Editor presentation
+
+[ADR-0014](decisions/0014-compact-editor-interface.md) groups actions into native
+disclosure menus. `interface.mjs` forwards menu mirrors synchronously to existing
+button handlers and observes disabled/pressed attributes to keep them aligned.
+Header, menu, toolbar and status controls share the batch mutation lock. Explorer
+collapse uses an in-memory CSS class; selecting a folder resets it. A resize
+observer keeps the active tab within its scroll strip. Authored SVGs are created
+with namespace DOM APIs and bundled with the workspace. The editor stylesheet
+uses the existing packaged Inter font; no external assets or storage changes.
+See [editor-interface.md](specs/editor-interface.md) for interaction behavior.

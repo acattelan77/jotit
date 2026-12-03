@@ -1,0 +1,135 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import path from "node:path";
+import os from "node:os";
+import { clickControl } from "./editor-browser-controls.mjs";
+
+const root = path.resolve(import.meta.dirname, ".."), extensionRoot = process.env.JOTIT_EXTENSION_PATH || root;
+const profile = await mkdtemp(path.join(os.tmpdir(), "jotit-interface-"));
+const context = await chromium.launchPersistentContext(profile, {
+  executablePath: process.env.CHROMIUM_PATH || chromium.executablePath(), headless: true,
+  ignoreDefaultArgs: ["--disable-extensions"], args: ["--no-sandbox", `--disable-extensions-except=${extensionRoot}`, `--load-extension=${extensionRoot}`],
+  viewport: { width: 1440, height: 960 },
+});
+const errors = [], requests = [];
+context.on("page", page => {
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", event => { if (event.type() === "error") errors.push(event.text()); });
+});
+context.on("request", request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
+const page = await context.newPage();
+try {
+  const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker");
+  await page.goto(`chrome-extension://${new URL(worker.url()).hostname}/editor.html`);
+  await page.waitForSelector("#editor .cm-content");
+  const content = page.locator("#editor .cm-content");
+  assert.equal(await page.locator("#primaryLabel").isVisible(), false, "Do not repeat a scratch filename below its tab");
+  assert.equal(await page.locator(".icon-button").evaluateAll(buttons => buttons.every(button => button.getAttribute("aria-label") && button.title && button.querySelector('svg[aria-hidden="true"]'))), true);
+  const fileSummary = page.locator("#fileMenu > summary");
+  await fileSummary.focus(); await fileSummary.press("ArrowDown");
+  assert.equal(await page.locator('[data-command="newDocument"]').evaluate(element => element === document.activeElement), true);
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await page.locator('[data-command="openFile"]').evaluate(element => element === document.activeElement), true);
+  await page.keyboard.press("Escape");
+  assert.equal(await fileSummary.evaluate(element => element === document.activeElement && !element.parentElement.open), true);
+  await fileSummary.click(); await page.locator("#editMenu > summary").click();
+  assert.equal(await page.locator(".action-menu[open]").count(), 1);
+  assert.equal(await page.locator("#editMenu").evaluate(element => element.open), true);
+  await content.click(); assert.equal(await page.locator(".action-menu[open]").count(), 0);
+  // Mirrored menu actions must follow the actual operation's disabled state.
+  await page.evaluate(() => { window.showOpenFilePicker = () => new Promise(resolve => { window.finishPicker = resolve; }); });
+  await clickControl(page, "#openFile"); await page.waitForFunction(() => document.getElementById("openFile").disabled);
+  await fileSummary.click();
+  assert.equal(await page.locator('[data-command="openFile"]').isDisabled(), true);
+  assert.equal(await page.locator('[data-command="saveFile"]').isDisabled(), true);
+  await page.evaluate(() => window.finishPicker([]));
+  await page.waitForFunction(() => !document.getElementById("openFile").disabled && !document.querySelector('[data-command="openFile"]').disabled);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { window.showOpenFilePicker = () => { window.menuPickerActivation = navigator.userActivation.isActive; return Promise.resolve([]); }; });
+  await fileSummary.click(); await page.locator('[data-command="openFile"]').click();
+  assert.equal(await page.evaluate(() => window.menuPickerActivation), true, "Menu mirrors retain native picker activation");
+  assert.equal(await page.locator(".action-menu[open]").count(), 0);
+  await page.waitForFunction(() => !document.getElementById("openFile").disabled);
+  await page.evaluate(async () => {
+    const root = await (await navigator.storage.getDirectory()).getDirectoryHandle("jotit-workspace", { create: true });
+    const src = await root.getDirectoryHandle("src", { create: true });
+    const code = `import { createWorkspace } from './workspace.js';
+
+// A little space to think. Everything stays on your device.
+const preferences = {
+  theme: 'system',
+  autosave: true,
+  indentation: 2,
+};
+
+export function startEditor(container) {
+  const workspace = createWorkspace({
+    container,
+    ...preferences,
+  });
+
+  workspace.on('document:change', document => {
+    console.log('Ready to write:', document.name);
+  });
+
+  return workspace;
+}
+`;
+    for (const [directory, name, text] of [[root, "README.md", "# A place for your ideas\n\nNotes, code, and everything in between.\n"], [root, "settings.json", '{\n  "theme": "system",\n  "wordWrap": true\n}\n'], [src, "main.js", code]]) {
+      const handle = await directory.getFileHandle(name, { create: true }), writer = await handle.createWritable();
+      await writer.write(text); await writer.close();
+    }
+    window.showDirectoryPicker = () => { window.folderActivation = navigator.userActivation.isActive; return Promise.resolve(root); };
+  });
+  await clickControl(page, "#toggleExplorer");
+  await page.waitForFunction(() => document.getElementById("folderName").textContent === "jotit-workspace");
+  assert.equal(await page.evaluate(() => window.folderActivation), true);
+  await page.locator("#fileTree button", { hasText: "README.md" }).click();
+  await page.locator("#fileTree button", { hasText: "settings.json" }).click();
+  await page.locator("#fileTree summary").filter({ hasText: /^src$/ }).click();
+  await page.locator("#fileTree button", { hasText: "main.js" }).click();
+  await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "main.js" && !document.getElementById("openFile").disabled);
+  await content.press("Control+Home"); await content.press("ArrowDown"); await content.press("ArrowDown");
+  await clickControl(page, "#toggleBookmark");
+  await page.locator("#editMenu > summary").click();
+  assert.equal(await page.locator('[data-command="toggleBookmark"]').getAttribute("aria-pressed"), "true");
+  await page.locator('[data-command="toggleBookmark"]').click();
+  assert.equal(await page.locator("#toggleBookmark").getAttribute("aria-pressed"), "false");
+  assert.equal(await page.locator(".action-menu[open]").count(), 0);
+  const text = await content.innerText();
+  await clickControl(page, "#toggleExplorer"); assert.equal(await page.locator("#folderSidebar").isVisible(), false);
+  assert.equal(await content.innerText(), text);
+  await clickControl(page, "#toggleExplorer"); assert.equal(await page.locator("#folderSidebar").isVisible(), true);
+  await content.press("Control+End"); await page.keyboard.insertText("\n// Your next idea starts here.\n");
+  await page.waitForFunction(() => document.querySelector('.document-tab:has([aria-selected=true])').classList.contains("is-dirty"));
+  await page.waitForFunction(() => document.getElementById("recoveryStatus").textContent === "Saved locally for recovery");
+  await mkdir(path.join(root, "artifacts"), { recursive: true });
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-light.png"), fullPage: true });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-dark.png"), fullPage: true });
+  for (const width of [375, 480, 768, 1280, 2048]) {
+    await page.setViewportSize({ width, height: 960 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector(".actions").scrollWidth <= document.querySelector(".actions").clientWidth), true, `No toolbar/page overflow at ${width}px`);
+    assert.ok((await content.boundingBox()).height >= 200, `Writing area remains useful at ${width}px`);
+    await page.waitForFunction(() => {
+      const bounds = document.getElementById("tabs").getBoundingClientRect(), selected = document.querySelector('.document-tab:has([aria-selected=true])').getBoundingClientRect();
+      return selected.left >= bounds.left - 1 && selected.right <= bounds.right + 1;
+    });
+    await page.locator("#toolsMenu > summary").click();
+    const bounds = await page.locator("#toolsMenu .menu-panel").boundingBox();
+    assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, `Tools stays on screen at ${width}px`);
+    await page.keyboard.press("Escape");
+    if (width === 480) await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-narrow.png"), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 960 }); await page.emulateMedia({ colorScheme: "light" });
+  await fileSummary.click();
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-menu.png"), fullPage: true });
+  await page.keyboard.press("Escape");
+  assert.deepEqual(errors, [], "No console, page or CSP errors"); assert.deepEqual(requests, [], "No HTTP requests");
+  console.log("Interface flows passed: menu keyboard/focus/dismissal, disabled action mirrors, picker activation, bookmark synchronization, explorer toggle, icons, and 375–2048px layouts.");
+} catch (error) {
+  await mkdir(path.join(root, "artifacts"), { recursive: true });
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/interface-failure.png"), fullPage: true }).catch(() => {});
+  throw error;
+} finally { await context.close(); await rm(profile, { recursive: true, force: true }); }

@@ -1,6 +1,6 @@
 # 0001. Static, unbundled extension — no build step, no dependencies
 
-Status: Accepted
+Status: Accepted (workspace build/dependency constraints amended by [0011](0011-codemirror-workspace.md))
 Date: 2026-07-09 (retroactively documented — reflects the codebase as found)
 
 ## Context

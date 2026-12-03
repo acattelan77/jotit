@@ -1,6 +1,6 @@
 # Privacy Policy - Jot it!
 
-**Last updated:** 2026-07-10
+**Last updated:** 2026-12-03
 
 ## Summary
 
@@ -34,6 +34,30 @@ data to any server. It does not use analytics, ads, or tracking.
 - Exported notes are saved as `.md` files through Chrome's Downloads flow. When
   a note includes images, supported image attachments are saved in an
   `attachments/` folder next to the exported note.
+
+The full-tab text editor also stores open document contents, recovery copies,
+view preferences, and user-selected file handles in extension-local IndexedDB.
+Files are read/written only through the browser's user-authorized file access.
+Recovery contents are retained until their document is closed/discarded, browser
+storage is cleared, or the extension is uninstalled. Removing a recovery document
+never deletes its backing file. CodeMirror and language support are packaged
+inside the extension and do not make network requests.
+
+Folder workflows store the selected directory handle and exclusion preferences
+locally. Folder searches and previews run in a locally packaged worker, only
+when requested. Replacement batches store original and intended replacement
+bytes and file handles in IndexedDB before applying writes. These recovery
+backups stay on your device until a restored backup is explicitly deleted or
+extension storage is cleared/uninstalled. Restoring/deleting a backup never
+sends file contents elsewhere. Text tools and comparisons run locally.
+
+Daily navigation also keeps up to ten recent folder handles with exclusion
+settings/timestamps and per-document bookmark positions locally. Quick Open lists
+filenames in the selected folder, without reading contents until opening a file.
+Visible backing files are read-checked for external changes while the workspace
+is visible and idle. Checks never request permission automatically or send data
+elsewhere. Explicitly reloading a document with unsaved edits first preserves an
+independent local recovery copy. Forgetting recent folders does not delete files.
 
 ## Network Use
 

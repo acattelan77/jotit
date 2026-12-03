@@ -96,7 +96,8 @@ real browser:
   if you add another place that reads code-block text content directly
   (bypassing `htmlToMarkdown`), it needs the same stripping.
 - **Inline style attributes are not valid editor content.** The extension CSP
-  keeps `style-src 'self'` and deliberately does not allow `unsafe-inline`.
+  allows packaged styles plus the CodeMirror style nonce (ADR-0011), and
+  deliberately does not allow `unsafe-inline`.
   Before using browser editing commands, the panel forces `styleWithCSS` off
   so Chrome emits semantic elements (`<b>`, `<i>`, lists, etc.) instead of
   `<span style=...>` wrappers. The editor also strips any transient `style`

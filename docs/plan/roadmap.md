@@ -9,10 +9,12 @@ change.
 
 ## Now
 
-*(Nothing actively in progress. The native side-panel module refactor is
-complete; see Resolved below. Syntax highlighting and the remaining tech-debt
-backlog are on hold per the product owner's direction — don't pick those up
-without being asked.)*
+CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
+The 1.8.1 editor redesign adds compact menus/icons, status controls and a
+collapsible explorer; see [editor-interface.md](../specs/editor-interface.md).
+See [editor-workspace.md](../specs/editor-workspace.md) and
+[ADR-0011](../decisions/0011-codemirror-workspace.md). Release validation and
+Chrome Web Store publication remain separate from implementation.
 
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)
@@ -45,6 +47,22 @@ ground rules in [`AGENTS.md`](../../AGENTS.md).
    minimal tokenizer) before implementation starts, not a silent
    `npm install`.
 
+## Editor follow ups
+
+- Mac/Windows native picker, cross-restart permission, international input,
+  accessibility and hardware shortcut validation remain release checks.
+- Implemented in 1.8.0: Quick Open, command palette, bookmarks, ten recent folders,
+  explicit external-file comparison/reload and preserved local-edit recovery copies.
+  See [daily-editor-workflows.md](../specs/daily-editor-workflows.md).
+- The user cannot test now; continue automated checks and keep native Mac/Windows
+  release validation pending without blocking implementation.
+- Macros and additional encodings remain future work.
+- Implemented in 1.7.0: lazy folder tree/filter/exclusions, cancellable regex
+  search, replacement preview/full diff, persisted originals and recovery,
+  independent split panes, document comparison and undoable text tools. See
+  [folder-workspace.md](../specs/folder-workspace.md) and
+  [ADR-0012](../decisions/0012-folder-search-and-replacement-recovery.md).
+
 ## Known issues / tech debt backlog
 
 Ordered roughly by how much a change is likely to accidentally interact with
@@ -67,9 +85,9 @@ delete it (keeps the history legible instead of silently vanishing).
    [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
 4. **Version string kept in sync by hand in three places** —
    `package.json`, `manifest.json`, and a hardcoded `v. <version>` string in
-   `sidepanel.html`. Still a manual step (no build step), but a
+   `sidepanel.html`. Still a manual step, but a
    repository-integrity test now fails CI if the three drift, so a mismatch
-   is caught instead of shipping silently. Currently all three are `1.4.0`.
+   is caught instead of shipping silently. Currently all three are `1.8.1`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 
 ## Resolved

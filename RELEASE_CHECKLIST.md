@@ -83,6 +83,58 @@
   confirm the resulting library entry's title, date/time, body, and visited
   pages match the original note.
 
+## Text workspace
+
+- [ ] Run `npm ci && npm run build && npm test` and verify committed assets match.
+- [ ] Run `npm run test:browser` against an extension-capable Chromium executable.
+- [ ] Open the editor from the panel; a repeated click activates the same tab.
+- [ ] Open files through the actual OS picker on macOS and Windows; cancel a picker.
+- [ ] Save and Save as; deny/revoke permission and re-grant after restarting Chrome.
+- [ ] Verify conflict reporting after a native application edits the same file.
+- [ ] Reopen Chrome and verify scratch text, file changes, tabs and cursor restore.
+- [ ] Check real keyboard shortcuts, IME/RTL input, screen reader navigation,
+  zoom and light/dark mode on supported platforms.
+- [ ] Copy a note/page selection to the workspace and a workspace selection to notes.
+- [ ] Confirm ordinary note formatting, capture, export and library still work.
+- [ ] Confirm no workspace console errors, CSP violations or network requests.
+
+## Folder workflows
+
+- [ ] Open a real folder on macOS and Windows; deny/regrant access after restart.
+- [ ] Expand nested folders, filter filenames, change exclusions and Refresh.
+- [ ] Search literal/regex text, navigate results, and cancel a slow regex.
+- [ ] Preview replacements, inspect full diffs and select only some files.
+- [ ] Confirm dirty buffers/stale previews prevent writes and failed backup
+  persistence writes no files.
+- [ ] Interrupt a multi-file batch; reopen the editor and restore original bytes.
+- [ ] Confirm recovery refuses later external edits and preserves CRLF/BOM.
+- [ ] Edit/save both split panes, switch documents and restore the arrangement.
+- [ ] Compare buffers read only; apply/undo tools and reject invalid JSON.
+- [ ] Include `editor/dist/folder-worker.js` in the packaged runtime ZIP.
+
+## Daily navigation and external files
+
+- [ ] Run all four Chromium suites, including the full-profile browser restart.
+- [ ] Check Quick Open/Commands keyboard selection and native picker activation.
+- [ ] Cancel filename indexing; switch/refresh folders and confirm stale results stop.
+- [ ] Reopen recent folders, deny/regrant access and forget history without file changes.
+- [ ] Toggle/navigate bookmarks, edit lines before them and restore after restarting.
+- [ ] Modify a backing file outside the editor; compare/reload explicitly.
+- [ ] Reload dirty text and verify its local copy is persisted first; quota failure
+  must cancel reload with the buffer intact.
+- [ ] Dismiss a disk notice and confirm Save still refuses the external conflict.
+- [ ] Deny read access, remove/change encoding of files and confirm edits remain.
+- [ ] Native Mac/Windows dialogs, hardware shortcuts, IME and accessibility remain
+  pending until real-device verification is available; automated checks do not
+  require the user to test now.
+
+## Editor interface
+
+- [ ] Check File/Edit/View/Tools by keyboard, Escape focus restoration and menu
+  dismissal; mirrors must retain disabled/pressed state and picker activation.
+- [ ] Inspect light/dark and 375–2048px layouts, active-tab visibility and explorer
+  collapse without changing open documents. See `docs/specs/editor-interface.md`.
+
 ## Privacy And Permissions
 
 - [ ] Confirm `PRIVACY.md` matches actual behavior, including the note
@@ -121,6 +173,10 @@
   - `sidepanel.css`
   - `sidepanel.js`
   - `note-library.js`
+  - `panel/`
+  - `editor.html`
+  - `editor/editor.css`, `editor/launch.mjs`, `editor/storage.mjs`
+  - `editor/dist/` (bundle and third party license notices)
   - `lib/`
   - `icons/`
   - `fonts/`

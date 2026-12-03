@@ -1,0 +1,56 @@
+# Spec: Editor interface
+
+## Layout and discovery
+
+The app bar contains the brand, Quick Open file search, command palette and
+Notes. A compact action row contains File, Edit, View and Tools menus, explorer
+toggle and frequent file/edit controls. Language, indentation and wrapping are
+per-document controls in the status bar alongside distinct file-save and local
+recovery statuses. Do not combine recovery with an indication of disk saving.
+
+File offers opening, recent folders, saving and replacement recovery. Edit
+offers finding, line navigation, bookmarks and copying selections to notes.
+View offers explorer, split, comparison, wrapping and disk checks. Tools exposes
+undoable transformations with an explanation of selection/document scope.
+The command palette also exposes these operations.
+
+Tab icons and a small dirty indicator distinguish documents without a text
+bullet in the filename. Unsaved status has an accessible description. Keep the
+active tab visible after activation and container resizing. Single scratch
+documents do not repeat their filename in a second row. Folder files may show
+their relative path; split panes retain their identifying labels.
+
+The explorer toggle opens a folder when none is selected, using the original
+click activation. Otherwise it hides/shows the existing explorer without closing
+the folder or documents. Selecting/reconnecting a folder shows its explorer.
+Explorer collapse is temporary, not a persisted folder or document setting.
+
+## Interaction and accessibility
+
+Native disclosure menus use ordinary buttons/selects. Enter/Space and Tab work
+natively. Arrow Up/Down from a summary opens the menu and focuses its first/last
+action. Within button lists, arrows wrap, Home/End reach the first/last control.
+Selects retain their native arrow behavior. Escape closes and returns focus to
+the summary. Opening another menu, clicking outside, or moving focus outside
+closes existing menus. Choosing an action closes its menu before dispatch.
+
+Mirrored menu actions share the source action's disabled/pressed state and
+preserve picker user activation. File-mutation locks include the header and
+status-bar controls. Bookmarks/wrapping/split toggles retain state across their
+toolbar and menu presentations.
+
+Icons are decorative SVGs with accessible button names and hover tooltips.
+Keep visible keyboard focus, light/dark palettes and reduced-motion behavior.
+At narrow widths, menu panels remain within the viewport and infrequent toolbar
+actions remain reachable through their menus. Tabs scroll within their strip;
+the page and action row must not overflow horizontally. Folder/split stacking
+retains a useful writing area.
+
+## Verification
+
+`scripts/check-interface-browser.mjs` verifies menu keyboard/focus behavior,
+single-menu/outside dismissal, disabled/pressed mirrors, picker activation,
+explorer collapse, active-tab visibility and widths from 375 to 2048px. It
+captures light, dark, narrow and menu views and asserts no runtime/CSP errors or
+network requests. Existing file/folder/recovery suites access the real menus
+before interacting with relocated controls.

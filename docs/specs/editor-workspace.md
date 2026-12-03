@@ -1,0 +1,86 @@
+# Spec: Text editor workspace
+
+## Opening and document ownership
+
+The panel provides Open editor and Copy note to editor. Pending page selections
+also offer Edit text. Open editor activates the existing workspace or creates
+`editor.html` in a Chrome tab. A second manually opened workspace cannot edit
+the same session and offers Go to editor. Notes is a separate quick-note page.
+
+Copy note to editor copies the current Markdown body, without export frontmatter,
+into a new independent `.md` document. Edit text copies exactly the offered page
+selection into a scratch `.txt` document. Incoming copies survive a closed
+workspace and are acknowledged only after their recovery session is stored.
+Selection → note copies selected text to a new note-library entry; it does not
+replace the active note or mutate the source file. These copies are not linked.
+
+## Editing
+
+Each document tab retains its own undo history, selections, and scroll while
+the workspace is open. The editor supports line numbers, folding, multiple and
+rectangular selections, bracket matching/closing, autocomplete, regex search
+and replace, go to line, wrapping, and tabs/2/4-space indentation settings.
+Language detection uses the filename; the language selector overrides it.
+Languages: plain text, Markdown, JavaScript, TypeScript, JSON, HTML, CSS,
+Python, SQL, YAML. Autocomplete quality depends on the selected language;
+there are no language servers or project-wide semantic services.
+
+Document tabs support arrow keys, Home, and End. Editor-local CodeMirror
+shortcuts include Mod+S, Mod+F, and undo/redo; visible controls also expose
+save and search. Application-wide note shortcuts are unchanged.
+
+## Files and explicit saves
+
+Open file uses the file picker when available; the input-file fallback opens
+an independent copy. Opening an already-open handle activates its document.
+Open files up to 10 MiB, decode UTF-8 strictly, preserve BOM and uniform
+LF/CRLF endings, and do not trim whitespace or add a final newline. Reject
+binary NUL content, invalid UTF-8, mixed line endings, and legacy CR endings.
+Typing and pasted text follow the document's line-ending convention on save.
+
+Save writes to the backing handle or asks for a filename for scratch documents.
+Save as chooses a destination. Query/request write access from the user action;
+denied/revoked access, a missing/deleted file, and write failures leave changes
+in the editor and display an error. Cancellation changes nothing.
+
+Before writing a backing file, compare its bytes to the last opened/saved
+baseline. If changed externally, refuse the write and suggest Save as or
+reopening the disk version. Saving to another open document's handle is refused.
+Only a completed write updates the saved baseline. Edits made during the write
+remain dirty. Download fallback explicitly saves a copy and never labels the
+document connected to that downloaded file.
+
+## Recovery and closing
+
+Persist document text, baseline, handle, language, indentation, wrapping,
+selection, scroll, tab order, and active tab to IndexedDB after a 200ms debounce.
+Also attempt persistence on page hiding. Session restores do not require file
+permission; a later disk save may need renewed permission. Undo history is
+retained on tab switching but is not restored after browser reload.
+
+Saved locally for recovery and Saved to file are distinct statuses. Storage
+failure displays a persistent error and leaves live documents usable. Startup
+storage/format failure must not overwrite the old session with a blank one.
+An unload prompt is requested while recovery writes are pending or have failed;
+Chrome may suppress it without prior user interaction. Sudden process shutdown
+can still lose edits newer than the last completed recovery write.
+
+Closing a scratch document with content or a file with unsaved changes asks
+whether to keep it open or discard it, including a file edited down to empty. Discard explicitly removes its recovery copy. Closing
+never deletes the original file. Failed session writes keep the document open.
+An empty workspace creates a new scratch document.
+
+## Validation
+
+Folder navigation/search, journaled replacements, split panes, comparison and
+text tools extend this editor; see [folder-workspace.md](folder-workspace.md).
+
+`npm test` covers byte fidelity, external conflicts, failed writes, edits during
+saving, permission denial, session persistence and write ordering.
+`npm run test:browser` checks the unpacked extension with Chromium, using real
+FileSystemFileHandles in origin-private storage in place of OS picker dialogs.
+It also checks note copying, tab switching, undo, syntax, search, restore,
+single-workspace locking, close confirmation, CSP, offline requests, and
+responsive layouts. Actual OS pickers, permission prompts across browser
+restarts, hardware international input, screen readers, and macOS/Windows
+shortcut conflicts require release testing on those platforms.
