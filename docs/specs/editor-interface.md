@@ -4,7 +4,9 @@
 
 The app bar contains the brand, Quick Open file search, command palette and
 Notes. A compact action row contains File, Edit, View and Tools menus, explorer
-toggle and frequent file/edit controls. Language, indentation and wrapping are
+toggle and frequent edit controls. New document, Open file and Save are not
+duplicated on the toolbar; they are reached through the File menu, Mod+S and the
+command palette. Language, indentation and wrapping are
 per-document controls in the status bar alongside distinct file-save and local
 recovery statuses. Do not combine recovery with an indication of disk saving.
 

@@ -89,6 +89,11 @@ delete it (keeps the history legible instead of silently vanishing).
    repository-integrity test now fails CI if the three drift, so a mismatch
    is caught instead of shipping silently. Currently all three are `1.8.1`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
+5. **Three editor browser checks fail on macOS** — `check-editor-browser.mjs`
+   presses `Control+z`, which is not undo on macOS, and
+   `check-folder-browser.mjs` / `check-daily-browser.mjs` hit Playwright
+   timeouts locally. All pass in CI (Linux). Use a platform-aware modifier
+   and investigate the timeouts so `npm run test:browser` is usable on a Mac.
 
 ## Resolved
 

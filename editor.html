@@ -47,8 +47,9 @@
             <button id="applyTextTool" class="primary" data-icon="wand">Apply transformation</button>
           </div></details>
         </div>
-        <span class="toolbar-divider"></span>
-        <div class="toolbar-group">
+        <!-- New/Open/Save live in the File menu; these hidden buttons are the
+             action targets its data-command items and the palette dispatch to. -->
+        <div class="toolbar-group" hidden>
           <button id="newDocument" class="icon-button" data-icon="filePlus" aria-label="New document" title="New document"></button>
           <button id="openFile" class="icon-button secondary-action" data-icon="file" aria-label="Open file" title="Open file"></button>
           <button id="saveFile" class="primary save-button" data-icon="save" aria-label="Save file" title="Save to file (Ctrl/⌘+S)"><span>Save</span></button>

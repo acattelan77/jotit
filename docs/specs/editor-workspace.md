@@ -26,8 +26,8 @@ Python, SQL, YAML. Autocomplete quality depends on the selected language;
 there are no language servers or project-wide semantic services.
 
 Document tabs support arrow keys, Home, and End. Editor-local CodeMirror
-shortcuts include Mod+S, Mod+F, and undo/redo; visible controls also expose
-save and search. Application-wide note shortcuts are unchanged.
+shortcuts include Mod+S, Mod+F, and undo/redo; the File menu exposes save and
+the toolbar exposes search. Application-wide note shortcuts are unchanged.
 
 ## Files and explicit saves
 
