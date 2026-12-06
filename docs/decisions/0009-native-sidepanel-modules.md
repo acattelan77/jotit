@@ -51,3 +51,6 @@ or add a bundler merely because modules now exist.
 - **Guardrails:** keep the module graph shallow and one-directional, retain
   `sidepanel.js` as the obvious entry point, document module responsibility in
   architecture/glossary, and require syntax/import tests for every module.
+
+The full-tab workspace introduced by [ADR-0011](0011-codemirror-workspace.md)
+is bundled separately. This native-module decision continues to govern the panel.

@@ -1,0 +1,14 @@
+// Exercise the actual menu before accessing an action that moved off the toolbar.
+export async function revealControl(page, selector) {
+  let control = page.locator(selector);
+  if (!await control.isVisible() && /^#[\w-]+$/.test(selector)) {
+    const alias = page.locator(`[data-command="${selector.slice(1)}"]`).first();
+    const menu = await control.evaluate(element => element.closest(".action-menu")?.id);
+    if (!menu && await alias.count()) control = alias;
+  }
+  const menu = await control.evaluate(element => element.closest(".action-menu")?.id);
+  if (menu && !await page.locator(`#${menu}`).evaluate(element => element.open)) await page.locator(`#${menu} > summary`).click();
+  return control;
+}
+export async function clickControl(page, selector) { await (await revealControl(page, selector)).click(); }
+export async function selectControl(page, selector, value) { await (await revealControl(page, selector)).selectOption(value); }

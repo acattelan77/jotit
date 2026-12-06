@@ -42,3 +42,7 @@ The user must open Jot it! before using formatting, date controls, and other
 contextual commands. File import and actions whose target is a specific library
 row remain mouse/tap controls. Any new stable command must be added to both the
 manifest and the service worker's forwarding allow-list.
+
+Workspace exception: [ADR-0011](0011-codemirror-workspace.md) permits CodeMirror
+editing keymaps inside the focused full-tab editor. The panel retains the
+Chrome-managed command routing described here.

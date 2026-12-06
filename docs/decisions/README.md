@@ -35,7 +35,7 @@ one of those don't need an ADR — put that context in the relevant
 
 | # | Title | Status |
 |---|---|---|
-| [0001](0001-static-unbundled-extension.md) | Static, unbundled extension — no build step, no dependencies | Accepted |
+| [0001](0001-static-unbundled-extension.md) | Static, unbundled extension — no build step, no dependencies | Accepted (workspace exception in 0011) |
 | [0002](0002-storage-local-shared-state.md) | `chrome.storage.local` as the only cross-context shared state | Accepted |
 | [0003](0003-hand-rolled-markdown-conversion.md) | Hand-rolled Markdown↔HTML conversion and YAML frontmatter serialization | Accepted |
 | [0004](0004-local-first-no-telemetry.md) | Local-first, no telemetry, no external servers | Accepted |
@@ -45,3 +45,7 @@ one of those don't need an ADR — put that context in the relevant
 | [0008](0008-chrome-extension-commands.md) | Chrome extension commands for configurable shortcuts | Accepted |
 | [0009](0009-native-sidepanel-modules.md) | Native modules for cohesive side-panel responsibilities | Accepted |
 | [0010](0010-remembered-save-folder.md) | Save writes to a remembered folder chosen with File System Access | Accepted |
+| [0011](0011-codemirror-workspace.md) | CodeMirror in a separate full tab workspace | Accepted |
+| [0012](0012-folder-search-and-replacement-recovery.md) | Worker folder search and journaled replacement recovery | Accepted |
+| [0013](0013-daily-navigation-and-external-file-checks.md) | Daily navigation metadata and explicit external-file reloads | Accepted |
+| [0014](0014-compact-editor-interface.md) | Compact editor menus, local icons and presentation controller | Accepted |
