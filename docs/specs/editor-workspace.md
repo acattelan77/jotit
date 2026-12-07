@@ -21,10 +21,13 @@ the workspace is open. The editor supports line numbers, folding, multiple and
 rectangular selections, bracket matching/closing, autocomplete, regex search
 and replace, go to line, wrapping, and tabs/2/4-space indentation settings.
 Language detection uses the filename; the language selector overrides it.
-Languages: plain text, Markdown, JavaScript, TypeScript, JSON, HTML, CSS,
-Python, SQL, YAML. Fenced code blocks in Markdown are coloured when their tag
-names one of these languages or its file extension (`js`, `py`, `yml`, ...);
-other tags stay plain. Autocomplete quality depends on the selected language;
+Languages: plain text, Markdown, JavaScript, TypeScript, JSON, HTML, CSS, XML,
+Python, SQL, YAML, Shell (Bash), C/C++, Java, PHP, Go, Rust, TOML,
+INI/Properties and Dockerfile (see
+[ADR-0015](../decisions/0015-additional-editor-languages.md)). Extensionless
+files are detected by name (`Dockerfile`). Fenced code blocks in Markdown are
+coloured when their tag names one of these languages, its file extension or an
+alias (`js`, `bash`, `c++`, `golang`, ...); other tags stay plain. Autocomplete quality depends on the selected language;
 there are no language servers or project-wide semantic services.
 
 Document tabs support arrow keys, Home, and End. Editor-local CodeMirror

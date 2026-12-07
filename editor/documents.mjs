@@ -2,22 +2,36 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export const LANGUAGES = {
   text: "Plain text", markdown: "Markdown", javascript: "JavaScript", typescript: "TypeScript",
-  json: "JSON", html: "HTML", css: "CSS", python: "Python", sql: "SQL", yaml: "YAML",
+  json: "JSON", html: "HTML", css: "CSS", xml: "XML", python: "Python", sql: "SQL", yaml: "YAML",
+  shell: "Shell (Bash)", cpp: "C / C++", java: "Java", php: "PHP", go: "Go", rust: "Rust",
+  toml: "TOML", ini: "INI / Properties", dockerfile: "Dockerfile",
 };
 
+const EXTENSIONS = {
+  md: "markdown", markdown: "markdown", js: "javascript", mjs: "javascript", cjs: "javascript",
+  jsx: "javascript", ts: "typescript", mts: "typescript", cts: "typescript", tsx: "typescript",
+  json: "json", html: "html", htm: "html", css: "css",
+  xml: "xml", svg: "xml", xsd: "xml", xsl: "xml", xslt: "xml", plist: "xml", rss: "xml", atom: "xml",
+  py: "python", sql: "sql", yml: "yaml", yaml: "yaml",
+  sh: "shell", bash: "shell", zsh: "shell", ksh: "shell", bashrc: "shell", zshrc: "shell", bash_profile: "shell",
+  c: "cpp", h: "cpp", cpp: "cpp", cc: "cpp", cxx: "cpp", hpp: "cpp", hh: "cpp", hxx: "cpp",
+  java: "java", php: "php", phtml: "php", go: "go", rs: "rust", toml: "toml",
+  ini: "ini", cfg: "ini", conf: "ini", properties: "ini", env: "ini", editorconfig: "ini",
+  dockerfile: "dockerfile",
+};
+
+// Uses the extension, or the whole name for extensionless files such as Dockerfile.
 export function detectLanguage(name) {
-  const extension = name.split(".").pop().toLowerCase();
-  return ({ md: "markdown", markdown: "markdown", js: "javascript", mjs: "javascript",
-    cjs: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript", json: "json",
-    html: "html", htm: "html", css: "css", py: "python", sql: "sql", yml: "yaml", yaml: "yaml" })[extension] || "text";
+  return EXTENSIONS[name.split(".").pop().toLowerCase()] || "text";
 }
+
+const FENCE_ALIASES = { "c++": "cpp", golang: "go", docker: "dockerfile", console: "shell", shellsession: "shell" };
 
 // Maps a Markdown fence tag (```js, ```python {.x}, ...) to a LANGUAGES key, or null.
 export function fenceLanguage(info) {
   const tag = String(info || "").trim().split(/[\s{,]/)[0].toLowerCase();
   if (!tag) return null;
-  if (tag !== "text" && tag !== "markdown" && LANGUAGES[tag]) return tag;
-  const language = detectLanguage(`x.${tag}`);
+  const language = FENCE_ALIASES[tag] || (LANGUAGES[tag] ? tag : detectLanguage(`x.${tag}`));
   return language === "text" || language === "markdown" ? null : language;
 }
 

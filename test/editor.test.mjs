@@ -44,6 +44,15 @@ describe("text file fidelity", () => {
     assert.equal(detectLanguage("file.TSX"), "typescript");
     assert.equal(detectLanguage("README.md"), "markdown");
     assert.equal(detectLanguage("unknown.xyz"), "text");
+    assert.equal(detectLanguage("deploy.sh"), "shell");
+    assert.equal(detectLanguage(".zshrc"), "shell");
+    assert.equal(detectLanguage("pom.xml"), "xml");
+    assert.equal(detectLanguage("icon.svg"), "xml");
+    assert.equal(detectLanguage("main.c"), "cpp");
+    assert.equal(detectLanguage("Cargo.toml"), "toml");
+    assert.equal(detectLanguage("settings.ini"), "ini");
+    assert.equal(detectLanguage("Dockerfile"), "dockerfile");
+    assert.equal(detectLanguage("README"), "text");
   });
   it("maps Markdown fence tags to bundled languages", () => {
     assert.equal(fenceLanguage("js"), "javascript");
@@ -52,7 +61,14 @@ describe("text file fidelity", () => {
     assert.equal(fenceLanguage("yml"), "yaml");
     assert.equal(fenceLanguage("json {.wide}"), "json");
     assert.equal(fenceLanguage("sql title=query"), "sql");
-    for (const tag of ["", "text", "md", "markdown", "rust", undefined]) assert.equal(fenceLanguage(tag), null);
+    assert.equal(fenceLanguage("bash"), "shell");
+    assert.equal(fenceLanguage("console"), "shell");
+    assert.equal(fenceLanguage("xml"), "xml");
+    assert.equal(fenceLanguage("c++"), "cpp");
+    assert.equal(fenceLanguage("rust"), "rust");
+    assert.equal(fenceLanguage("golang"), "go");
+    assert.equal(fenceLanguage("docker"), "dockerfile");
+    for (const tag of ["", "text", "md", "markdown", "haskell", undefined]) assert.equal(fenceLanguage(tag), null);
   });
 });
 

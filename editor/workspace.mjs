@@ -3,7 +3,7 @@ import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLi
   drawSelection, rectangularSelection, dropCursor } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab, isolateHistory } from "@codemirror/commands";
 import { bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap, indentOnInput,
-  indentUnit, syntaxHighlighting } from "@codemirror/language";
+  indentUnit, LanguageSupport, StreamLanguage, syntaxHighlighting } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap, autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { openSearchPanel, searchKeymap, highlightSelectionMatches, gotoLine } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
@@ -14,6 +14,16 @@ import { markdown } from "@codemirror/lang-markdown";
 import { python } from "@codemirror/lang-python";
 import { sql } from "@codemirror/lang-sql";
 import { yaml } from "@codemirror/lang-yaml";
+import { xml } from "@codemirror/lang-xml";
+import { cpp } from "@codemirror/lang-cpp";
+import { java } from "@codemirror/lang-java";
+import { php } from "@codemirror/lang-php";
+import { go } from "@codemirror/lang-go";
+import { rust } from "@codemirror/lang-rust";
+import { shell } from "@codemirror/legacy-modes/mode/shell";
+import { toml } from "@codemirror/legacy-modes/mode/toml";
+import { properties } from "@codemirror/legacy-modes/mode/properties";
+import { dockerFile } from "@codemirror/legacy-modes/mode/dockerfile";
 import { oneDarkHighlightStyle } from "@codemirror/theme-one-dark";
 import { MergeView } from "@codemirror/merge";
 import { createDocument, decodeFile, encodeFile, ensureWriteAccess, isDirty,
@@ -103,9 +113,14 @@ function scheduleRecovery() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(persist, 200);
 }
+// Legacy stream modes are defined once; LanguageSupport exposes .language for fenced code.
+const legacy = Object.fromEntries(Object.entries({ shell, toml, ini: properties, dockerfile: dockerFile })
+  .map(([key, mode]) => [key, new LanguageSupport(StreamLanguage.define(mode))]));
 function languageExtension(language) {
   return ({ javascript: () => javascript({ jsx: true }), typescript: () => javascript({ typescript: true, jsx: true }),
-    json, html, css, markdown: markdownWithCode, python, sql, yaml })[language]?.() || [];
+    json, html, css, xml, markdown: markdownWithCode, python, sql, yaml, cpp, java, php, go, rust,
+    shell: () => legacy.shell, toml: () => legacy.toml, ini: () => legacy.ini, dockerfile: () => legacy.dockerfile,
+  })[language]?.() || [];
 }
 // Fenced code blocks reuse the bundled language packages; unknown tags stay plain.
 function markdownWithCode() {
