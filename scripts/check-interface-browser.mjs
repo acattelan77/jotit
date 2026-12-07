@@ -90,7 +90,7 @@ export function startEditor(container) {
   await page.locator("#fileTree summary").filter({ hasText: /^src$/ }).click();
   await page.locator("#fileTree button", { hasText: "main.js" }).click();
   await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "main.js" && !document.getElementById("openFile").disabled);
-  await content.press("Control+Home"); await content.press("ArrowDown"); await content.press("ArrowDown");
+  await content.press("ControlOrMeta+Home"); await content.press("ArrowDown"); await content.press("ArrowDown");
   await clickControl(page, "#toggleBookmark");
   await page.locator("#editMenu > summary").click();
   assert.equal(await page.locator('[data-command="toggleBookmark"]').getAttribute("aria-pressed"), "true");
@@ -101,7 +101,7 @@ export function startEditor(container) {
   await clickControl(page, "#toggleExplorer"); assert.equal(await page.locator("#folderSidebar").isVisible(), false);
   assert.equal(await content.innerText(), text);
   await clickControl(page, "#toggleExplorer"); assert.equal(await page.locator("#folderSidebar").isVisible(), true);
-  await content.press("Control+End"); await page.keyboard.insertText("\n// Your next idea starts here.\n");
+  await content.press("ControlOrMeta+End"); await page.keyboard.insertText("\n// Your next idea starts here.\n");
   await page.waitForFunction(() => document.querySelector('.document-tab:has([aria-selected=true])').classList.contains("is-dirty"));
   await page.waitForFunction(() => document.getElementById("recoveryStatus").textContent === "Saved locally for recovery");
   await mkdir(path.join(root, "artifacts"), { recursive: true });

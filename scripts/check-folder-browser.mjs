@@ -69,12 +69,12 @@ try {
   await page.waitForFunction(() => document.querySelector("#position").textContent.includes("Ln 2") && !document.querySelector("#openFile").disabled);
   // Preview refuses to overwrite an open, unsaved buffer.
   await page.getByRole("tab", { name: "alpha.txt", exact: true }).click();
-  await content.press("Control+End"); await page.keyboard.type(" unsaved");
+  await content.press("ControlOrMeta+End"); await page.keyboard.type(" unsaved");
   await page.fill("#folderReplacement", "dog"); await clickControl(page, "#previewReplacement");
   await page.waitForSelector("#replacementDialog[open]");
   await clickControl(page, "#applyReplacement"); await waitMessage("unsaved editor changes");
   assert.equal(await diskText("alpha.txt"), "cat\none\ncat");
-  await content.press("Control+z"); await waitRecovery();
+  await content.press("ControlOrMeta+z"); await waitRecovery();
   await clickControl(page, "#previewReplacement"); await page.waitForSelector("#replacementDialog[open]");
   assert.equal(await page.locator(".replacement-file").count(), 2);
   await page.getByRole("button", { name: "View full diff", exact: true }).first().click();
@@ -149,11 +149,11 @@ try {
   await content.fill("b\na\nb\n");
   await selectControl(page, "#textTool", "deduplicate"); await clickControl(page, "#applyTextTool");
   assert.equal(await visibleText(), "b\na\n");
-  await content.press("Control+z"); assert.equal(await visibleText(), "b\na\nb\n");
+  await content.press("ControlOrMeta+z"); assert.equal(await visibleText(), "b\na\nb\n");
   await content.fill('{"n":9007199254740993,"n":1e100,"a":[1,2]}');
   await selectControl(page, "#textTool", "json"); await clickControl(page, "#applyTextTool");
   assert.match(await content.innerText(), /9007199254740993/); assert.match(await content.innerText(), /1e100/);
-  await content.press("Control+a"); await page.keyboard.insertText("{ invalid");
+  await content.press("ControlOrMeta+a"); await page.keyboard.insertText("{ invalid");
   const invalidBefore = await content.innerText();
   await clickControl(page, "#applyTextTool"); await waitMessage("Invalid JSON"); assert.equal(await content.innerText(), invalidBefore);
   await content.fill("left pane ready");

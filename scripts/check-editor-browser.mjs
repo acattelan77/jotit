@@ -41,9 +41,9 @@ try {
   await content.fill("second document");
   await page.getByRole("tab").first().click();
   assert.match(await content.innerText(), /const answer/);
-  await content.press("Control+End");
+  await content.press("ControlOrMeta+End");
   await page.keyboard.type("// comment");
-  await content.press("Control+z");
+  await content.press("ControlOrMeta+z");
   assert.doesNotMatch(await content.innerText(), /comment/);
   await clickControl(page, "#find");
   await page.waitForSelector(".cm-search");
@@ -81,12 +81,12 @@ try {
   await clickControl(page, "#openFile");
   await expectText(page.locator("#fileStatus"), "Saved to file");
   assert.match(await page.textContent("#encoding"), /BOM · CRLF/);
-  await content.press("Control+End");
+  await content.press("ControlOrMeta+End");
   await page.keyboard.type("gamma");
   await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Saved fidelity.txt");
   assert.deepEqual(await page.evaluate(async () => Array.from(new Uint8Array(await (await testFile.getFile()).arrayBuffer()))), Array.from(new TextEncoder().encode("\uFEFFalpha\r\nbeta\r\ngamma")));
-  await content.press("Control+End");
+  await content.press("ControlOrMeta+End");
   await page.keyboard.type(" mine");
   await page.evaluate(async () => {
     const writer = await testFile.createWritable(); await writer.write("externally changed"); await writer.close();
@@ -105,7 +105,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
   await page.reload();
   await page.waitForSelector(".cm-content");
-  await content.press("Control+End");
+  await content.press("ControlOrMeta+End");
   await page.keyboard.type(" restored");
   await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Saved copy.txt");
@@ -117,7 +117,7 @@ try {
     FileSystemFileHandle.prototype.queryPermission = async () => "prompt";
     FileSystemFileHandle.prototype.requestPermission = async () => "denied";
   });
-  await content.press("Control+End");
+  await content.press("ControlOrMeta+End");
   await page.keyboard.type(" unsaved");
   await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "denied");
@@ -138,7 +138,7 @@ try {
   await page.evaluate(() => { FileSystemFileHandle.prototype.createWritable = window.originalWrite; });
   await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Saved copy.txt");
-  await content.press("Control+a");
+  await content.press("ControlOrMeta+a");
   await clickControl(page, "#createNote");
   await expectText(page.locator("#message"), "note library");
   assert.match(await page.evaluate(async () => (await NoteLibrary.listEntries())[0].notes), /gamma mine/);
@@ -183,7 +183,7 @@ try {
   await clickControl(page, "#openFile");
   await page.waitForFunction(() => document.querySelector("[role=tab][aria-selected=true]")?.textContent === "large.txt");
   assert.ok(await page.locator(".cm-line").count() < 500, "Large file renders a bounded viewport");
-  await content.press("Control+End");
+  await content.press("ControlOrMeta+End");
   await page.keyboard.type("end of file");
   await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
   const recoveredLargeFile = await page.evaluate(async () => {
@@ -199,8 +199,8 @@ try {
   // Selection replacement applies at both cursors, including non-Latin text.
   await clickControl(page, "#newDocument");
   await content.fill("one\ntwo");
-  await content.press("Control+Home");
-  await content.press("Control+Alt+ArrowDown");
+  await content.press("ControlOrMeta+Home");
+  await content.press("ControlOrMeta+Alt+ArrowDown");
   await page.keyboard.insertText("日本語 ");
   assert.equal(await content.innerText(), "日本語 one\n日本語 two");
   await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
@@ -212,7 +212,7 @@ try {
     };
   });
   await content.press("Escape");
-  await content.press("Control+End");
+  await content.press("ControlOrMeta+End");
   await page.keyboard.type(" kept");
   await expectText(page.locator("#recoveryStatus"), "failed");
   assert.match(await content.innerText(), /kept/);

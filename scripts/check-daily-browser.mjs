@@ -39,11 +39,11 @@ try {
     const stream = await (await directory.getFileHandle("app-config.json", { create: true })).createWritable();
     await stream.write(text); await stream.close();
   }, text);
-  await content().press("Control+p"); await waitPalette();
+  await content().press("ControlOrMeta+p"); await waitPalette();
   await page.locator("#navigationQuery").press("Escape");
   assert.equal(await page.locator("#navigationDialog").isVisible(), false);
   const initialTabs = await page.getByRole("tab").count();
-  await content().press("Control+Shift+P"); await waitPalette();
+  await content().press("ControlOrMeta+Shift+P"); await waitPalette();
   assert.equal(await page.textContent("#navigationTitle"), "Commands"); await choose("New document");
   await page.waitForFunction(count => document.querySelectorAll("[role=tab]").length === count + 1, initialTabs);
   await page.evaluate(async () => {
@@ -88,13 +88,13 @@ try {
   await clickControl(page, "#quickOpen"); await waitPalette();
   await page.waitForFunction(() => document.querySelector("#navigationResults").textContent.includes("src/index.js")); await choose("index.js");
   await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "index.js");
-  await content().press("Control+Home"); await content().press("Control+F2");
+  await content().press("ControlOrMeta+Home"); await content().press("ControlOrMeta+F2");
   assert.equal(await page.getAttribute("#toggleBookmark", "aria-pressed"), "true");
   assert.equal(await page.textContent("#fileStatus"), "Saved to file");
   await content().press("ArrowDown"); await clickControl(page, "#toggleBookmark");
   await content().press("F2"); assert.match(await page.textContent("#position"), /Ln 1/);
   await content().press("Shift+F2"); assert.match(await page.textContent("#position"), /Ln 2/);
-  await content().press("Control+Home"); await content().press("Enter");
+  await content().press("ControlOrMeta+Home"); await content().press("Enter");
   await clickControl(page, "#showBookmarks"); await waitPalette();
   assert.match(await page.textContent("#navigationResults"), /src\/index.js:2/);
   assert.match(await page.textContent("#navigationResults"), /src\/index.js:3/);
@@ -127,7 +127,7 @@ try {
   assert.equal(await page.getByRole("tab").count(), beforeReload);
   assert.equal(await content().innerText(), "disk clean version");
   // Dirty reload must preserve edits in a durable independent document first.
-  await content().press("Control+a"); await page.keyboard.insertText("local unsaved");
+  await content().press("ControlOrMeta+a"); await page.keyboard.insertText("local unsaved");
   await writeConfig("disk next version"); await clickControl(page, "#checkDiskChanges");
   await page.waitForFunction(() => document.querySelector("#reloadDisk").textContent === "Keep edits & reload");
   await clickControl(page, "#reloadDisk"); await waitMessage("Previous edits are kept"); await waitRecovery();
@@ -137,7 +137,7 @@ try {
     return (await createEditorStore().load()).documents.find(doc => doc.name.includes("local edits"));
   });
   assert.equal(copy.text, "local unsaved"); assert.equal(copy.handle, null);
-  await content().press("Control+a"); await page.keyboard.insertText("local reload blocked");
+  await content().press("ControlOrMeta+a"); await page.keyboard.insertText("local reload blocked");
   await writeConfig("disk third version"); await clickControl(page, "#checkDiskChanges");
   await page.waitForSelector("#diskBanner:not([hidden])");
   await page.evaluate(() => {

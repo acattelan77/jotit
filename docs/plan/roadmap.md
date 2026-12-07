@@ -89,13 +89,14 @@ delete it (keeps the history legible instead of silently vanishing).
    repository-integrity test now fails CI if the three drift, so a mismatch
    is caught instead of shipping silently. Currently all three are `1.8.1`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
-5. **Three editor browser checks fail on macOS** — `check-editor-browser.mjs`
-   presses `Control+z`, which is not undo on macOS, and
-   `check-folder-browser.mjs` / `check-daily-browser.mjs` hit Playwright
-   timeouts locally. All pass in CI (Linux). Use a platform-aware modifier
-   and investigate the timeouts so `npm run test:browser` is usable on a Mac.
 
 ## Resolved
+
+- **Editor browser checks failed on macOS** — fixed 2026-12-07. The checks
+  pressed `Control+…`, but the app's CodeMirror `Mod-…` shortcuts are Cmd on
+  macOS, so undo, palette and document-end presses did nothing (and the folder
+  and daily checks timed out waiting). They now press Playwright's
+  `ControlOrMeta+…`; all four `npm run test:browser` checks pass on macOS.
 
 - **Save to a remembered folder** — shipped 2026-10-23. A footer control
   chooses the folder Save writes to (default Downloads), with explicit
