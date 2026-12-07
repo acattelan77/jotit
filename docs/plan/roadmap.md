@@ -89,6 +89,12 @@ delete it (keeps the history legible instead of silently vanishing).
    repository-integrity test now fails CI if the three drift, so a mismatch
    is caught instead of shipping silently. Currently all three are `1.8.1`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
+5. **CSP console warning when overwriting coloured code** — replacing a
+   selection of syntax-coloured text makes Chrome's contenteditable try to keep
+   the colour with an inline `style` attribute, which the editor's
+   `style-src` CSP blocks (logged as a console error). Harmless — CodeMirror
+   redraws the line — but it is noise in the console and in browser checks,
+   which switch to plain text before overwriting coloured content.
 
 ## Resolved
 

@@ -17,7 +17,7 @@ import { yaml } from "@codemirror/lang-yaml";
 import { oneDarkHighlightStyle } from "@codemirror/theme-one-dark";
 import { MergeView } from "@codemirror/merge";
 import { createDocument, decodeFile, encodeFile, ensureWriteAccess, isDirty,
-  LANGUAGES, MAX_FILE_BYTES, readHandle, writeDocument } from "./documents.mjs";
+  fenceLanguage, LANGUAGES, MAX_FILE_BYTES, readHandle, writeDocument } from "./documents.mjs";
 import { createEditorStore, createSessionWriter } from "./storage.mjs";
 import { createFolderWorkspace } from "./folder-workspace.mjs";
 import { transformText } from "./text-tools.mjs";
@@ -105,7 +105,14 @@ function scheduleRecovery() {
 }
 function languageExtension(language) {
   return ({ javascript: () => javascript({ jsx: true }), typescript: () => javascript({ typescript: true, jsx: true }),
-    json, html, css, markdown, python, sql, yaml })[language]?.() || [];
+    json, html, css, markdown: markdownWithCode, python, sql, yaml })[language]?.() || [];
+}
+// Fenced code blocks reuse the bundled language packages; unknown tags stay plain.
+function markdownWithCode() {
+  return markdown({ codeLanguages: info => {
+    const language = fenceLanguage(info);
+    return language ? languageExtension(language).language : null;
+  } });
 }
 function newScratch() {
   let number = 1;

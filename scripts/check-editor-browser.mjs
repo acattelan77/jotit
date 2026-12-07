@@ -38,6 +38,14 @@ try {
   await clickControl(page, "#wrap");
   await selectControl(page, "#indent", "4");
   await clickControl(page, "#newDocument");
+  await content.fill("# Notes\n\n```js\nconst fenced = 1;\n```\n\n```rust\nlet plain = 2;\n```\n");
+  await selectControl(page, "#language", "markdown");
+  // Fenced js is tokenised (keyword gets its own coloured span); unknown tags stay plain text.
+  await page.waitForFunction(() => [...document.querySelectorAll(".cm-line span")].some(span => span.textContent === "const"
+    && getComputedStyle(span).color !== getComputedStyle(span.closest(".cm-line")).color));
+  assert.equal(await page.locator(".cm-line span", { hasText: /^let$/ }).count(), 0);
+  // Overwriting coloured text makes Chrome try an inline style, which the CSP check would flag.
+  await selectControl(page, "#language", "text");
   await content.fill("second document");
   await page.getByRole("tab").first().click();
   assert.match(await content.innerText(), /const answer/);

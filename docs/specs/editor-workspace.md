@@ -22,7 +22,9 @@ rectangular selections, bracket matching/closing, autocomplete, regex search
 and replace, go to line, wrapping, and tabs/2/4-space indentation settings.
 Language detection uses the filename; the language selector overrides it.
 Languages: plain text, Markdown, JavaScript, TypeScript, JSON, HTML, CSS,
-Python, SQL, YAML. Autocomplete quality depends on the selected language;
+Python, SQL, YAML. Fenced code blocks in Markdown are coloured when their tag
+names one of these languages or its file extension (`js`, `py`, `yml`, ...);
+other tags stay plain. Autocomplete quality depends on the selected language;
 there are no language servers or project-wide semantic services.
 
 Document tabs support arrow keys, Home, and End. Editor-local CodeMirror

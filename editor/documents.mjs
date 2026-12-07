@@ -12,6 +12,15 @@ export function detectLanguage(name) {
     html: "html", htm: "html", css: "css", py: "python", sql: "sql", yml: "yaml", yaml: "yaml" })[extension] || "text";
 }
 
+// Maps a Markdown fence tag (```js, ```python {.x}, ...) to a LANGUAGES key, or null.
+export function fenceLanguage(info) {
+  const tag = String(info || "").trim().split(/[\s{,]/)[0].toLowerCase();
+  if (!tag) return null;
+  if (tag !== "text" && tag !== "markdown" && LANGUAGES[tag]) return tag;
+  const language = detectLanguage(`x.${tag}`);
+  return language === "text" || language === "markdown" ? null : language;
+}
+
 // Text files never pass through the note editor's HTML/Markdown conversion.
 export function decodeFile(bytes) {
   if (bytes.length > MAX_FILE_BYTES) throw new Error("This file exceeds the 10 MB editing limit.");

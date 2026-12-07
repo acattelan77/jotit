@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { IDBFactory } from "fake-indexeddb";
-import { createDocument, decodeFile, detectLanguage, encodeFile, ensureWriteAccess, isDirty,
+import { createDocument, decodeFile, detectLanguage, encodeFile, fenceLanguage, ensureWriteAccess, isDirty,
   MAX_FILE_BYTES, readHandle, writeDocument } from "../editor/documents.mjs";
 import { createEditorStore, createSessionWriter } from "../editor/storage.mjs";
 
@@ -44,6 +44,15 @@ describe("text file fidelity", () => {
     assert.equal(detectLanguage("file.TSX"), "typescript");
     assert.equal(detectLanguage("README.md"), "markdown");
     assert.equal(detectLanguage("unknown.xyz"), "text");
+  });
+  it("maps Markdown fence tags to bundled languages", () => {
+    assert.equal(fenceLanguage("js"), "javascript");
+    assert.equal(fenceLanguage("Python"), "python");
+    assert.equal(fenceLanguage("tsx"), "typescript");
+    assert.equal(fenceLanguage("yml"), "yaml");
+    assert.equal(fenceLanguage("json {.wide}"), "json");
+    assert.equal(fenceLanguage("sql title=query"), "sql");
+    for (const tag of ["", "text", "md", "markdown", "rust", undefined]) assert.equal(fenceLanguage(tag), null);
   });
 });
 
