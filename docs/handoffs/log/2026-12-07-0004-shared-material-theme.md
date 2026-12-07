@@ -43,8 +43,6 @@ context-title-suggestion), README, roadmap.
 
 ## Left for next time
 
-- Library view and date picker weren't restyled beyond token changes; give
-  them a pass against the shared components.
 - `fonts/Inter.woff2` is unused by runtime CSS now; drop it from packaging.
 - The design-system `.dc.html` mockups still show v3 values.
 - Not checked in a real docked side panel or detached window, only in

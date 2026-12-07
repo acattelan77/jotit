@@ -112,6 +112,22 @@ These look the same on both surfaces; keep `sidepanel.css` and
   11px `--muted-soft` text; status text left, settings right.
 - **Info banner** (panel onboarding hint, editor disk/message bar):
   `--accent-faint`, no border, `--ink` text.
+- **Pressed toggle** (icon button with `aria-pressed="true"`, e.g. Library):
+  `--accent-faint` background, `--accent` icon, as in the editor.
+- **List row** (panel library, like the editor's file tree and Quick Open
+  results): no border, `--radius-sm`, transparent at rest, `--surface-ghost`
+  on hover, `--accent-faint` for the current item; title 14/500, meta
+  12/400 `--muted-soft`, snippet 13/400 `--muted`. Row actions are 32px icon
+  buttons revealed on hover/focus (always shown without hover).
+- **Search field**: 40px pill, `--surface-muted`, no border; on focus
+  `--surface` with a 2px `--border-focus` ring (editor Quick Open uses the
+  same pill).
+- **Filter chip**: 32px pill, 1px `--border`, 13/500 `--muted`; selected =
+  `--accent-soft` fill, no outline, leading ✓. Sort menus are borderless
+  pill selects.
+- **Date picker**: `--surface` popover, `--radius-md`, 36px circular days,
+  selected day `--primary-bg`/`--primary-ink`, today outlined in `--accent`,
+  "Today" text button + "Done" filled button, right-aligned.
 - **Note heading** (panel): the title is a borderless 20px/500 input and the
   date a 13px `--muted-soft` line; focus shows an `--border-focus` underline.
   The note body is the only card.

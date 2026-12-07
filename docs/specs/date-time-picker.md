@@ -11,6 +11,9 @@ raw datetime string, and have that value flow into the exported frontmatter.
   native `<input type="date">` picker — gives consistent cross-platform
   styling.
 - Opens/closes via explicit trigger and click-outside-to-close.
+- Material 3 styling: circular day cells, the selected day filled with the
+  primary colour, today outlined (`is-today`), "Today" as a text button and
+  "Done" as the filled button.
 - Keyboard navigation: arrow keys move within the grid while preserving the
   selected time.
 - Time adjustment via increment/decrement controls for hour and minute

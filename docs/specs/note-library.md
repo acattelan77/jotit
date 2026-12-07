@@ -79,7 +79,11 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
 - Each row shows: title, date, a short plain-text snippet of the body (not
   a rendered-Markdown preview — reuse the existing plain-text handling
   rather than building a second renderer), and two per-row actions — a
-  **Save** button and a **Delete** button (see below).
+  **Save** button and a **Delete** button (see below). On devices with
+  hover, row actions (and the pin of an unpinned row) appear on hover or
+  keyboard focus; touch devices always show them. The note currently open
+  in the editor has an `is-current` tint, and the header's section label
+  reads "Library" while the view is open.
 - **Save** (per row) exports that single note straight to disk without
   opening it into the editor first — same single-note behavior as the main
   Save button (folder only if the note has image attachments, silent

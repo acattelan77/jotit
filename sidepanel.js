@@ -1435,6 +1435,7 @@ const renderLibraryList = (searchTerm) => {
     const row = document.createElement("div");
     row.className = "library-row";
     if (entry.pinned) row.classList.add("is-pinned");
+    if (entry.id === state.library.currentEntryId) row.classList.add("is-current");
     row.dataset.id = entry.id;
 
     if (state.library.multiSelect) {
@@ -1566,6 +1567,8 @@ const setLibraryViewOpen = (open) => {
   if (notesSection) notesSection.hidden = open;
   libraryToggleBtn?.classList.toggle("active", open);
   libraryToggleBtn?.setAttribute("aria-pressed", String(open));
+  const sectionLabel = document.getElementById("panelSectionLabel");
+  if (sectionLabel) sectionLabel.textContent = open ? "Library" : "Notes";
   if (!open && state.library.multiSelect) {
     exitLibraryMultiSelectMode();
   }

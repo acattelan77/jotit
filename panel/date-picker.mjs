@@ -72,6 +72,14 @@ export const createDatePicker = ({
       button.type = "button";
       button.className = "date-picker__day";
       if (current.getMonth() !== month) button.classList.add("is-muted");
+      const today = new Date();
+      if (
+        current.getFullYear() === today.getFullYear() &&
+        current.getMonth() === today.getMonth() &&
+        current.getDate() === today.getDate()
+      ) {
+        button.classList.add("is-today");
+      }
       if (
         current.getFullYear() === selected.getFullYear() &&
         current.getMonth() === selected.getMonth() &&
