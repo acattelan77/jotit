@@ -2,7 +2,9 @@
 
 Jot it! is a Chrome extension for taking quick notes in the browser side panel.
 It keeps a local draft while you write, can detach into a small standalone
-window, and exports clean Markdown files when you are done.
+window, and exports clean Markdown files when you are done. It also includes a
+full-tab text and code editor with syntax colouring for 20 languages, folder
+search and replace, and local recovery copies, all working offline.
 
 ## What It Does
 
@@ -18,7 +20,8 @@ window, and exports clean Markdown files when you are done.
   stable action; four common actions have defaults and the rest can be assigned
   by the user.
 - Detects selected page text while the side panel or detached window is open and
-  offers an explicit **Add selection** action.
+  offers an explicit **Add selection** action. You can also right-click selected
+  text on any page and choose **Send selection to Jot it!**.
 - Supports images explicitly pasted from the clipboard, including images copied
   from the web or from a local source, then exports them as Obsidian-friendly
   attachments.
@@ -34,13 +37,51 @@ window, and exports clean Markdown files when you are done.
   or through Chrome Downloads if the folder picker isn't available.
 - Saves note metadata as YAML frontmatter, including title, date, time, and
   pages visited.
+- Opens a full-tab text and code editor for files on your computer, with syntax
+  colouring, folders, search and replace, split view, and recovery copies. See
+  [Text and code editor](#text-and-code-editor).
 
 ## Text and code editor
 
-Click **Open editor** in the side panel to open the full-tab workspace. Use
-**New**, **Open file**, **Save**, and **Save as** for plain text and code files.
-Document tabs keep separate undo histories. Choose a language, indentation,
-wrapping, regex find/replace, or go to line from the toolbar.
+Click **Open editor** in the side panel to open the full-tab workspace. The
+**File** menu has **New document**, **Open file**, **Open folder**, **Save** and
+**Save as** for plain text and code files; Ctrl/⌘+S also saves. Document tabs
+keep separate undo histories. The editor has line numbers, code folding,
+multiple cursors, bracket matching, autocomplete, regex find/replace and go to
+line. Language, indentation and wrapping are set per document in the status bar.
+
+### Languages
+
+The language is detected from the file name, and you can change it from the
+status bar. Each language gets syntax colouring in the light and dark themes:
+
+| Language | File extensions |
+|---|---|
+| Markdown | `.md` `.markdown` |
+| JavaScript | `.js` `.mjs` `.cjs` `.jsx` |
+| TypeScript | `.ts` `.mts` `.cts` `.tsx` |
+| JSON | `.json` |
+| HTML | `.html` `.htm` |
+| CSS | `.css` |
+| XML | `.xml` `.svg` `.xsd` `.xsl` `.xslt` `.plist` `.rss` `.atom` |
+| Python | `.py` |
+| SQL | `.sql` |
+| YAML | `.yml` `.yaml` |
+| Shell (Bash) | `.sh` `.bash` `.zsh` `.ksh` `.bashrc` `.zshrc` `.bash_profile` |
+| C / C++ | `.c` `.h` `.cpp` `.cc` `.cxx` `.hpp` `.hh` `.hxx` |
+| Java | `.java` |
+| PHP | `.php` `.phtml` |
+| Go | `.go` |
+| Rust | `.rs` |
+| TOML | `.toml` |
+| INI / Properties | `.ini` `.cfg` `.conf` `.properties` `.env` `.editorconfig` |
+| Dockerfile | files named `Dockerfile` |
+
+Other files open as plain text. In Markdown documents, fenced code blocks are
+coloured when their tag names one of these languages or its extension
+(` ```js `, ` ```bash `, ` ```python `, ` ```c++ `, …); other tags stay plain.
+
+### Saving and recovery
 
 Recovery copies save locally and restore open documents after reopening Chrome.
 **Saved locally for recovery** does not mean **Saved to file**. Save explicitly
@@ -48,9 +89,14 @@ to update the file. Changed files on disk trigger a conflict instead of being
 overwritten. Supported files are UTF-8, up to 10 MiB, with uniform LF or CRLF
 endings; BOM, whitespace and final-newline choices are preserved.
 
+### Notes and the editor
+
 **Copy note to editor** creates an independent Markdown-body copy. Pending page
-selections have an **Edit text** action. In the workspace, select text and click
-**Selection → note** to add it to the note library. Copies do not stay linked.
+selections have an **Edit text** action. In the workspace, select text and choose
+**Edit → Copy selection to a note** to add it to the note library. Copies do not
+stay linked.
+
+### Development
 
 The checked-in bundle works offline with no server. Loading the unpacked
 extension does not require installing Node or running a build. For development,
@@ -100,7 +146,7 @@ documents. F2/Shift+F2 navigate the focused document's marks, and Ctrl/⌘+F2 to
 a mark. Marks follow edits and survive recovery without changing file contents.
 
 Visible backing files are checked for outside edits while the workspace is idle.
-**Check disk** refreshes that check. A change offers a read-only comparison or
+**View → Check files for changes** refreshes that check. A change offers a read-only comparison or
 an explicit reload. **Keep edits & reload** first preserves unsaved text as a
 separate local-edit document; if that recovery write fails, reload is canceled.
 **Keep editing** never allows Save to silently overwrite a changed disk file.
@@ -113,6 +159,20 @@ See [daily workflows](docs/specs/daily-editor-workflows.md).
 ## Install From GitHub
 
 Requires Chrome 116 or newer.
+
+### From a release (recommended)
+
+1. Open the [latest release](https://github.com/acattelan77/jotit/releases/latest)
+   and download `jot-it-<version>.zip`.
+2. Unzip it. This creates a folder such as `jot-it-1.9.0` containing only the
+   files the extension needs.
+3. Open Chrome and go to `chrome://extensions`.
+4. Enable **Developer mode** in the top-right corner.
+5. Click **Load unpacked** and select the unzipped folder, the one containing
+   `manifest.json`.
+6. Click the Jot it! toolbar icon to open the side panel.
+
+### From the source code
 
 1. Open the GitHub repository:
    `https://github.com/acattelan77/jotit`
@@ -130,8 +190,11 @@ Requires Chrome 116 or newer.
 Keep the unzipped folder on your computer. Chrome loads the extension from that
 folder, so deleting or moving it can disable the extension.
 
-To update later, download the latest ZIP from GitHub, unzip it, replace the old
-folder, then click **Reload** for Jot it! on `chrome://extensions`.
+To update later, download the latest ZIP, unzip it, replace the **contents** of
+the folder you already load from, then click **Reload** for Jot it! on
+`chrome://extensions`. Chrome identifies an unpacked extension by its folder
+path: loading a different folder installs a separate copy with an empty note
+library.
 
 ## Install For Development
 
@@ -192,6 +255,7 @@ the full policy.
 - `downloads`: exports Markdown files.
 - `tabs`: reads the active tab title and URL for note context.
 - `scripting`: injects the selection helper when needed.
+- `contextMenus`: adds **Send selection to Jot it!** to the right-click menu.
 - `http://*/*`, `https://*/*`: allows selected text from ordinary web pages to
   be inserted into the open note.
 
@@ -210,6 +274,12 @@ the full policy.
 - `note-library.js`: IndexedDB wrapper for the note library (save, list,
   search, delete).
 - `lib/note-utils.js`: shared date, filename, URL, and Markdown helpers.
+- `editor.html`, `editor/`: the full-tab text and code editor (CodeMirror 6
+  source modules and styles).
+- `editor/dist/`: the built editor bundle and third-party license notices,
+  committed so the extension loads without a build step.
+- `scripts/`: the editor build script and Chromium browser checks.
+- `test/`: unit tests (`npm test`).
 - `PRIVACY.md`: user-facing privacy policy.
 - `RELEASE_CHECKLIST.md`: pre-release checks for Chrome Web Store publishing.
 
