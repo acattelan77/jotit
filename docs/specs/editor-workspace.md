@@ -2,13 +2,14 @@
 
 ## Opening and document ownership
 
-The panel provides Open editor and Copy note to editor. Pending page selections
-also offer Edit text. Open editor activates the existing workspace or creates
+The panel header provides Editor (opens the workspace) and its More menu
+provides Copy note to editor. Pending page selections also offer Open in
+editor. Editor activates the existing workspace or creates
 `editor.html` in a Chrome tab. A second manually opened workspace cannot edit
 the same session and offers Go to editor. Notes is a separate quick-note page.
 
 Copy note to editor copies the current Markdown body, without export frontmatter,
-into a new independent `.md` document. Edit text copies exactly the offered page
+into a new independent `.md` document. Open in editor copies exactly the offered page
 selection into a scratch `.txt` document. Incoming copies survive a closed
 workspace and are acknowledged only after their recovery session is stored.
 Selection → note copies selected text to a new note-library entry; it does not

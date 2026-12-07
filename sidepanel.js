@@ -391,6 +391,11 @@ const shouldAutoUpdateTitle = () => {
   return !hasNoteContent() || !meetingNameInput.value.trim();
 };
 
+// Jot it's own pages (the editor tab, a detached panel) are not the page the
+// note is about: don't take their title or record them as a visited page.
+const isOwnExtensionPage = (url) =>
+  typeof url === "string" && url.startsWith(chrome.runtime.getURL(""));
+
 const updateTitleFromActiveTab = async () => {
   if (isStandalone) {
     if (Number.isInteger(sourceTabId)) {
@@ -404,6 +409,7 @@ const updateTitleFromActiveTab = async () => {
             resolve(result || null);
           });
         });
+        if (tab && isOwnExtensionPage(tab.url)) return;
         if (tab) {
           const title = typeof tab.title === "string" ? tab.title.trim() : "";
           state.title.currentPage = title;
@@ -437,7 +443,7 @@ const updateTitleFromActiveTab = async () => {
     }
   }
   const tab = await getActiveTab();
-  if (!tab) return;
+  if (!tab || isOwnExtensionPage(tab.url)) return;
   const title = typeof tab.title === "string" ? tab.title.trim() : "";
   state.title.currentPage = title;
   const tabId = Number.isInteger(tab.id) ? tab.id : null;
@@ -2739,6 +2745,35 @@ onboardingHintDismiss?.addEventListener("click", () => {
 });
 openWindowButton?.addEventListener("click", detachSidebar);
 attachWindowButton?.addEventListener("click", reattachSidebar);
+
+// "More" menu: the same native <details> menu the editor uses. Close it after
+// an item runs, on an outside click, and on Escape (returning focus).
+const moreMenu = document.getElementById("moreMenu");
+const closeMoreMenu = (restoreFocus = false) => {
+  if (!moreMenu?.open) return;
+  moreMenu.open = false;
+  if (restoreFocus) moreMenu.querySelector("summary")?.focus();
+};
+document.addEventListener("click", (event) => {
+  if (!moreMenu?.open) return;
+  if (!moreMenu.contains(event.target)) closeMoreMenu();
+  else if (event.target.closest(".menu-panel button")) setTimeout(() => closeMoreMenu(), 0);
+});
+moreMenu?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.stopPropagation();
+    closeMoreMenu(true);
+    return;
+  }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  const items = [...moreMenu.querySelectorAll(".menu-panel button")].filter((item) => item.offsetParent);
+  if (!items.length) return;
+  event.preventDefault();
+  if (!moreMenu.open) moreMenu.open = true;
+  const index = items.indexOf(document.activeElement);
+  const next = event.key === "ArrowDown" ? index + 1 : index - 1;
+  items[(next + items.length) % items.length].focus();
+});
 
 toolbar?.addEventListener("mousedown", (e) => {
   e.preventDefault();

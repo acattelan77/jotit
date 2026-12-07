@@ -155,7 +155,9 @@ try {
   await panel.goto(`${origin}/sidepanel.html`);
   await panel.waitForSelector("#notes");
   await panel.locator("#notes").fill("A note copied to the editor");
+  await panel.click("#moreMenu > summary");
   await panel.click("#editNoteAsTextBtn");
+  await panel.waitForFunction(() => !document.getElementById("moreMenu").open);
   await page.waitForFunction(() => Array.from(document.querySelectorAll(".cm-line")).some(line => line.textContent.includes("A note copied")));
   assert.equal(context.pages().filter(item => item.url() === `${origin}/editor.html`).length, 1);
   await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");

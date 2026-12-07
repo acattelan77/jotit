@@ -3,6 +3,7 @@
 Status: Accepted
 Date: 2026-12-03
 Extends: [0011](0011-codemirror-workspace.md), [0013](0013-daily-navigation-and-external-file-checks.md)
+Amended by: [0016](0016-shared-generated-material-theme.md) (Roboto and shared theme tokens replace Inter and the editor palette)
 
 ## Context
 

@@ -34,6 +34,9 @@ they're easy to regress:
 
 ## Save vs. Save As
 
+Both live in the panel header's **More** menu (ADR-0016): notes autosave to the
+library, so file export is the secondary action.
+
 Both paths use `exportService.prepareNoteExport()`
 (`panel/export-service.mjs`) to build form data, filename, Markdown,
 frontmatter, and rewritten image attachments once.

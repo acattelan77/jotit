@@ -91,8 +91,9 @@ endings; BOM, whitespace and final-newline choices are preserved.
 
 ### Notes and the editor
 
-**Copy note to editor** creates an independent Markdown-body copy. Pending page
-selections have an **Edit text** action. In the workspace, select text and choose
+The panel header's **Editor** button opens the workspace; **More → Copy note to
+editor** creates an independent Markdown-body copy. Pending page selections have
+an **Open in editor** action. In the workspace, select text and choose
 **Edit → Copy selection to a note** to add it to the note library. Copies do not
 stay linked.
 
@@ -215,7 +216,8 @@ Requires Chrome 116 or newer.
 4. Select text on a webpage while Jot it! is open, then click **Add selection**
    to insert it into the note with its page link.
 5. Paste an image into the editor when you want it included with the note.
-6. Use **Save .md** to export directly to Downloads, or **Save as...** to choose
+6. Open the **More** menu (⋮) and use **Save .md** to export directly to
+   Downloads, or **Save as…** to choose
    a destination folder when Chrome's folder picker is available. Notes with
    images export as a self-contained folder for Obsidian. Saving is
    export-only — the note is already kept in the library automatically as you

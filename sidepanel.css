@@ -1,133 +1,3 @@
-:root {
-  color-scheme: light dark;
-
-  /* Surfaces — cool, faintly blue-tinted neutrals (Material 3 baseline). */
-  --bg: #f8fafd;
-  --panel: #f8fafd;
-  --surface: #ffffff;
-  --surface-muted: #eaf1fb;
-  --surface-ghost: #eaf1fb;
-  --surface-ghost-hover: #d3e3fd;
-  --surface-ghost-active: #c2d7fc;
-
-  /* Text — Google's neutral gray scale. */
-  --ink: #1f1f1f;
-  --muted: #444746;
-  --muted-strong: #303030;
-  --muted-soft: #5f6368;
-  --icon: #444746;
-  --icon-strong: #1f1f1f;
-  --icon-muted: #80868b;
-  --placeholder: rgba(68, 71, 70, 0.62);
-
-  /* Accent — Material 3 baseline blue. */
-  --accent: #0b57d0;
-  --accent-strong: #0842a0;
-  --accent-soft: #d3e3fd;
-
-  /* Borders & focus */
-  --border: #dadce0;
-  --border-soft: #e8eaed;
-  --border-hover: #c4c7c5;
-  --border-focus: #0b57d0;
-
-  --shadow: 0 1px 2px rgba(31, 31, 31, 0.15),
-    0 4px 12px rgba(31, 31, 31, 0.10);
-  --tooltip-bg: #1f1f1f;
-  --tooltip-ink: #f8fafd;
-
-  --link: #0b57d0;
-  --code-bg: #eaf1fb;
-  --code-ink: #0b57d0;
-  --pre-bg: #f1f3f4;
-  --highlight-bg: #fef08a;
-
-  --primary-bg: #0b57d0;
-  --primary-ink: #ffffff;
-  --primary-border: #0b57d0;
-  --primary-shadow: 0 1px 2px rgba(11, 87, 208, 0.30),
-    0 3px 8px rgba(11, 87, 208, 0.18);
-
-  /* Shape — Material 3 shape scale. Icon buttons are circular in CSS. */
-  --radius: 16px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-
-  --font-sans: "Roboto", "Google Sans Text", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1f1f20;
-    --panel: #1f1f20;
-    --surface: #282a2d;
-    --surface-muted: #2d2e31;
-    --surface-ghost: #2d2e31;
-    --surface-ghost-hover: #33415e;
-    --surface-ghost-active: #3d4f75;
-
-    --ink: #e8eaed;
-    --muted: #c4c7c5;
-    --muted-strong: #dadce0;
-    --muted-soft: #9aa0a6;
-    --icon: #9aa0a6;
-    --icon-strong: #e8eaed;
-    --icon-muted: #5f6368;
-    --placeholder: rgba(154, 160, 166, 0.65);
-
-    --accent: #a8c7fa;
-    --accent-strong: #d3e3fd;
-    --accent-soft: #22385c;
-
-    --border: #3c4043;
-    --border-soft: #333438;
-    --border-hover: #5f6368;
-    --border-focus: #a8c7fa;
-
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.55),
-      0 6px 16px rgba(0, 0, 0, 0.35);
-    --tooltip-bg: #e8eaed;
-    --tooltip-ink: #1f1f1f;
-
-    --link: #a8c7fa;
-    --code-bg: #22385c;
-    --code-ink: #a8c7fa;
-    --pre-bg: #2d2e31;
-    --highlight-bg: #4a3c12;
-
-    --primary-bg: #a8c7fa;
-    --primary-ink: #062e6f;
-    --primary-border: #a8c7fa;
-    --primary-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-  }
-}
-
-@font-face {
-  font-family: "Roboto";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("fonts/Roboto-400.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Roboto";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("fonts/Roboto-500.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Roboto";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("fonts/Roboto-700.ttf") format("truetype");
-}
-
 * {
   box-sizing: border-box;
 }
@@ -196,8 +66,8 @@ body {
 }
 
 .toast.is-error {
-  background: #b3413a;
-  color: #fff;
+  background: var(--error-bg);
+  color: var(--error-ink);
 }
 
 .toast.is-ambient {
@@ -207,15 +77,8 @@ body {
   border-radius: 0;
   box-shadow: none;
   font-size: 11px;
-  font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  .toast.is-error {
-    background: #d45a52;
-  }
 }
 
 .panel__header {
@@ -227,7 +90,7 @@ body {
 
 .panel__actions {
   display: flex;
-  gap: 6px;
+  gap: 2px;
   align-items: center;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -241,9 +104,9 @@ body {
 }
 
 .app-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   flex-shrink: 0;
 }
 
@@ -251,12 +114,23 @@ h1 {
   margin: 0;
   flex: 1;
   min-width: 0;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.1px;
+  letter-spacing: -0.3px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Same brand lockup as the editor header: "Jot it! | Notes" / "| Editor". */
+h1 small {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+  color: var(--muted-soft);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .meta,
@@ -327,9 +201,9 @@ h1 {
   align-items: center;
   gap: 10px;
   padding: 10px 8px 10px 14px;
-  border: 1px solid var(--accent);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
+  background: var(--accent-faint);
 }
 
 .onboarding-hint[hidden] {
@@ -339,7 +213,7 @@ h1 {
 .onboarding-hint__text {
   font-size: 12px;
   line-height: 1.5;
-  color: var(--accent-strong);
+  color: var(--ink);
 }
 
 .onboarding-hint__dismiss {
@@ -971,7 +845,7 @@ h1 {
   width: 16px;
   height: 16px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1042,7 +916,7 @@ h1 {
   width: 16px;
   height: 16px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1211,7 +1085,7 @@ h1 {
   width: 14px;
   height: 14px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1419,7 +1293,7 @@ h1 {
   width: 14px;
   height: 14px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1466,15 +1340,20 @@ button:focus-visible {
 }
 
 .panel__actions .icon-button {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+}
+
+.panel__actions .icon-button .icon {
+  width: 18px;
+  height: 18px;
 }
 
 .icon-button .icon {
   width: 16px;
   height: 16px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1484,7 +1363,7 @@ button:focus-visible {
   width: 16px;
   height: 16px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1623,7 +1502,7 @@ body.compact .toolbar button {
   height: 14px;
   flex: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1793,25 +1672,140 @@ body:not(.standalone) #attachWindow {
     transition: none !important;
   }
 }
-.editor-launch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 0 12px;
+
+/* ------------------------------------------------------------------
+   Shared components with the editor (editor/editor.css uses the same
+   values): the header "More" menu, the note heading and the status bar.
+   ------------------------------------------------------------------ */
+
+.action-menu {
+  position: relative;
 }
 
-.editor-launch button {
-  font: inherit;
-  font-size: 12px;
+.action-menu > summary {
+  list-style: none;
   cursor: pointer;
-  color: var(--accent);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 6px 12px;
 }
 
-.editor-launch button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.action-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.action-menu[open] > summary {
+  background: var(--surface-ghost-hover);
+  color: var(--accent-strong);
+}
+
+.action-menu[open] > summary::after {
+  opacity: 0 !important;
+}
+
+.menu-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.menu-panel button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-panel button:hover,
+.menu-panel button:focus-visible {
+  background: var(--surface-ghost-hover);
+  outline: none;
+}
+
+.menu-panel .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--icon);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu-panel hr {
+  width: auto;
+  height: 1px;
+  margin: 6px 4px;
+  border: 0;
+  background: var(--border-soft);
+}
+
+/* The note's title and date read as its heading, not as two form boxes; the
+   note body below is the one card. */
+.meta {
+  gap: 2px;
+}
+
+.meta .field-inline {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.meta .field-inline:focus-within {
+  border-bottom-color: var(--border-focus);
+  box-shadow: none;
+}
+
+.meta .field-inline--text #meetingName {
+  padding: 2px 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.meta .date-display {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted-soft);
+}
+
+/* Footer: a full-width status bar, like the editor's. */
+.panel > .actions {
+  margin: 0 -20px -18px;
+  padding: 6px 12px 6px 16px;
+  min-height: 36px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+
+body.compact .panel > .actions {
+  margin: 0 -14px -14px;
+}
+
+.save-folder__choose.ghost {
+  border-color: transparent;
+  border-radius: var(--radius-full);
 }

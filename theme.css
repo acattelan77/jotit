@@ -1,0 +1,171 @@
+/*
+  Jot it! — shared theme for the side panel (sidepanel.html) and the editor
+  (editor.html). Both pages load this file first, so colour, shape and type
+  come from one place. Colour values between the @generated-tokens markers are
+  written by scripts/design-tokens.mjs (npm run tokens): change the seeds or
+  role table there, never the hex values here. See
+  design-system/design-system/DESIGN_SYSTEM.md.
+*/
+
+:root {
+  color-scheme: light dark;
+
+  /* @generated-tokens light (npm run tokens) */
+  /* Surfaces */
+  --bg: #f8f9fd;
+  --panel: #f8f9fd;
+  --surface: #ffffff;
+  --surface-muted: #e9eef5;
+  --surface-ghost: #e9eef5;
+  --surface-ghost-hover: #d4e4fe;
+  --surface-ghost-active: #c6d5ef;
+
+  /* Text and icons */
+  --ink: #191c1f;
+  --muted: #42474d;
+  --muted-strong: #2d3134;
+  --muted-soft: #595f65;
+  --icon: #42474d;
+  --icon-strong: #191c1f;
+  --icon-muted: #7f848a;
+  --placeholder: rgba(66, 71, 77, 0.62);
+
+  /* Accent */
+  --accent: #0856cf;
+  --accent-strong: #0040a1;
+  --accent-soft: #d4e4fe;
+  --accent-faint: #eaf1ff;
+
+  /* Borders and focus */
+  --border: #d5dae1;
+  --border-soft: #e6e8ec;
+  --border-hover: #c1c7ce;
+  --border-focus: #0856cf;
+
+  /* Inverse, content and status */
+  --tooltip-bg: #2d3134;
+  --tooltip-ink: #eff1f5;
+  --link: #0856cf;
+  --code-bg: #eaf1ff;
+  --code-ink: #0856cf;
+  --pre-bg: #eceef2;
+  --highlight-bg: #f2e580;
+
+  /* Status */
+  --error-bg: #ba1a1a;
+  --error-ink: #ffffff;
+  --error-container: #ffedea;
+  --on-error-container: #93000a;
+  --success: #006c49;
+  --warning: #ab501e;
+
+  /* Primary button */
+  --primary-bg: #0856cf;
+  --primary-ink: #ffffff;
+  --primary-border: #0856cf;
+  /* @end-generated-tokens */
+
+  /* Elevation, shape and type are hand-written. */
+  --shadow: 0 1px 2px rgba(31, 31, 31, 0.15),
+    0 4px 12px rgba(31, 31, 31, 0.10);
+  --primary-shadow: 0 1px 2px rgba(11, 87, 208, 0.30),
+    0 3px 8px rgba(11, 87, 208, 0.18);
+
+  /* Shape — Material 3 shape scale. Icon buttons are circular in CSS. */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  --font-sans: "Roboto", "Google Sans Text", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* @generated-tokens dark (npm run tokens) */
+    /* Surfaces */
+    --bg: #1d2023;
+    --panel: #1d2023;
+    --surface: #272a2d;
+    --surface-muted: #323538;
+    --surface-ghost: #323538;
+    --surface-ghost-hover: #38485d;
+    --surface-ghost-active: #445369;
+
+    /* Text and icons */
+    --ink: #e1e2e6;
+    --muted: #c1c7ce;
+    --muted-strong: #d8dade;
+    --muted-soft: #999ea5;
+    --icon: #999ea5;
+    --icon-strong: #e1e2e6;
+    --icon-muted: #656b71;
+    --placeholder: rgba(153, 158, 165, 0.65);
+
+    /* Accent */
+    --accent: #b2c5ff;
+    --accent-strong: #dae2ff;
+    --accent-soft: #38485d;
+    --accent-faint: #2d3c51;
+
+    /* Borders and focus */
+    --border: #42474d;
+    --border-soft: #2d3134;
+    --border-hover: #656b71;
+    --border-focus: #b2c5ff;
+
+    /* Inverse, content and status */
+    --tooltip-bg: #e1e2e6;
+    --tooltip-ink: #2d3134;
+    --link: #b2c5ff;
+    --code-bg: #2d3c51;
+    --code-ink: #b2c5ff;
+    --pre-bg: #323538;
+    --highlight-bg: #4f4800;
+
+    /* Status */
+    --error-bg: #ffb4ab;
+    --error-ink: #690005;
+    --error-container: #7e0007;
+    --on-error-container: #ffdad6;
+    --success: #6ddba7;
+    --warning: #ffb693;
+
+    /* Primary button */
+    --primary-bg: #b2c5ff;
+    --primary-ink: #002b72;
+    --primary-border: #b2c5ff;
+    /* @end-generated-tokens */
+
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.55),
+      0 6px 16px rgba(0, 0, 0, 0.35);
+    --primary-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/Roboto-400.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/Roboto-500.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/Roboto-700.ttf") format("truetype");
+}

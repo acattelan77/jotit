@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build-editor.mjs",
+    "tokens": "node scripts/design-tokens.mjs",
     "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "@codemirror/view": "6.44.2"
   },
   "devDependencies": {
+    "@material/material-color-utilities": "0.4.0",
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.8",
     "playwright-core": "1.65.2"
