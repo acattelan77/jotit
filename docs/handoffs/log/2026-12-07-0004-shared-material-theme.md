@@ -43,7 +43,5 @@ context-title-suggestion), README, roadmap.
 
 ## Left for next time
 
-- `fonts/Inter.woff2` is unused by runtime CSS now; drop it from packaging.
-- The design-system `.dc.html` mockups still show v3 values.
 - Not checked in a real docked side panel or detached window, only in
   headless page screenshots.

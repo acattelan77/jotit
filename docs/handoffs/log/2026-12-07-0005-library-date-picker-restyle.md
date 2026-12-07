@@ -36,6 +36,4 @@ specs note-library and date-time-picker; removed the item from handoff 0004.
 
 ## Left for next time
 
-- `fonts/Inter.woff2` still packaged though unused.
-- The design-system `.dc.html` mockups still show v3 values.
 - Not checked in a real docked side panel.

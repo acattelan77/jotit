@@ -55,8 +55,7 @@ colours from Material 3 tonal palettes.
 - The generated palette differs slightly from v3's hand-picked values (e.g.
   `#0856cf` instead of `#0b57d0`), since each role is a tone of one palette.
 - `theme.css` is a new runtime file and must be packaged (RELEASE_CHECKLIST).
-- `Inter.woff2` is no longer referenced by runtime CSS; it is kept in `fonts/`
-  for now and can be removed from packaging later.
+- `fonts/Inter.woff2` was removed; Roboto is the only packaged font.
 - Export and Save as now take two clicks (More → Save). That is deliberate:
   notes autosave to the library, and file export is the secondary action.
 - The material-color-utilities ESM build uses extensionless imports that Node

@@ -24,6 +24,12 @@ The design system is live code, not a hand-copied reference:
    markers. `npm test` fails if the generated blocks are stale.
 3. **Components** — icon button, menu, brand lockup, status bar — use the same
    values in `sidepanel.css` and `editor/editor.css` (see "Shared components").
+4. **Mockups** — `Jot it - New Design System.dc.html` (foundations and
+   components) and `Current - Jot it Sidepanel.dc.html` (side panel and
+   editor screens) style themselves with `design-system/mockups.css`, whose
+   colour blocks the same generator writes (class-scoped `.ds-light` /
+   `.ds-dark`). When a product component changes, update its mirror rule in
+   `mockups.css`. The v2 (warm) mockup is kept unchanged as history.
 
 Do not invent new colours outside the generated palette. If a new UI element
 needs a colour, add a role to the table in `scripts/design-tokens.mjs`.

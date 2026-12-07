@@ -1,8 +1,8 @@
 // Generates Jot it's colour tokens from Material 3 tonal palettes.
 //
 // Every colour custom property in theme.css (loaded by both the side panel and
-// the editor) and its design-system reference copy is derived here from a few
-// seeds, so the two surfaces share one palette and can't drift apart.
+// the editor), its design-system reference copy and the mockups' stylesheet is
+// derived here from a few seeds, so nothing can drift from the live palette.
 // See docs/decisions/0016-generated-material-color-tokens.md.
 //
 //   npm run tokens          rewrite the generated blocks
@@ -147,6 +147,7 @@ export async function renderTokenBlocks() {
 export const TARGETS = [
   ["theme.css", ["light", "dark"]],
   ["design-system/design-system/tokens.css", ["light", "dark"]],
+  ["design-system/mockups.css", ["light", "dark"]],
 ];
 
 export function applyBlocks(source, blocks, names, file) {

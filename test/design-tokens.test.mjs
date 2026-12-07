@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { syncTokens, renderTokenBlocks } from "../scripts/design-tokens.mjs";
 
 describe("generated design tokens", () => {
-  it("keeps theme.css and the design-system copy in sync with the generator", async () => {
+  it("keeps theme.css, the design-system copy and the mockup styles in sync with the generator", async () => {
     assert.deepEqual(await syncTokens({ check: true }), [], "Run npm run tokens");
   });
 
