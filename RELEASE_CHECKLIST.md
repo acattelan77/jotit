@@ -3,7 +3,9 @@
 ## Versioning
 
 - [ ] Bump the version in `manifest.json`.
-- [ ] Keep the visible version in `sidepanel.html` in sync.
+- [ ] Keep the visible version in `sidepanel.html` in sync, including its
+  "What's new" tooltip.
+- [ ] Add the release's user-facing changes to `CHANGELOG.md`.
 - [ ] Update store release notes.
 
 ## Behavior
