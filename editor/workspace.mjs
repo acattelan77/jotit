@@ -1,9 +1,8 @@
 import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter,
-  drawSelection, rectangularSelection, dropCursor } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap, indentWithTab, isolateHistory } from "@codemirror/commands";
-import { bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap, indentOnInput,
-  indentUnit, LanguageSupport, StreamLanguage, syntaxHighlighting } from "@codemirror/language";
+import { EditorView, keymap, lineNumbers, rectangularSelection } from "@codemirror/view";
+import { defaultKeymap, historyKeymap, indentWithTab, isolateHistory } from "@codemirror/commands";
+import { bracketMatching, foldGutter, foldKeymap, indentOnInput,
+  indentUnit, LanguageSupport, StreamLanguage } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap, autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { openSearchPanel, searchKeymap, highlightSelectionMatches, gotoLine } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
@@ -24,9 +23,8 @@ import { shell } from "@codemirror/legacy-modes/mode/shell";
 import { toml } from "@codemirror/legacy-modes/mode/toml";
 import { properties } from "@codemirror/legacy-modes/mode/properties";
 import { dockerFile } from "@codemirror/legacy-modes/mode/dockerfile";
-import { oneDarkHighlightStyle } from "@codemirror/theme-one-dark";
 import { MergeView } from "@codemirror/merge";
-import { createDocument, decodeFile, encodeFile, ensureWriteAccess, isDirty,
+import { createDocument, decodeFile, detectLanguage, encodeFile, ensureWriteAccess, isDirty,
   fenceLanguage, LANGUAGES, MAX_FILE_BYTES, readHandle, writeDocument } from "./documents.mjs";
 import { createEditorStore, createSessionWriter } from "./storage.mjs";
 import { createFolderWorkspace } from "./folder-workspace.mjs";
@@ -35,17 +33,15 @@ import { createPalette } from "./palette.mjs";
 import { bookmarks as bookmarkField, bookmarkGutter, toggleBookmark, nextBookmark, normalizeBookmarks } from "./bookmarks.mjs";
 import { createDiskMonitor, inspectDisk } from "./disk-changes.mjs";
 import { createIcon, initializeInterface, revealActiveTab } from "./interface.mjs";
+import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, sourceEditorExtensions } from "./source-editor.mjs";
+import { applyMarkdownFormat } from "./markdown-format.mjs";
+import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
 
 const $ = id => document.getElementById(id);
 const store = createEditorStore();
 const writeSession = createSessionWriter(store);
 const languageConfig = new Compartment(), wrapping = new Compartment(), indentation = new Compartment();
-const appearance = new Compartment();
 const editability = new Compartment();
-const colorScheme = matchMedia("(prefers-color-scheme: dark)");
-const appearanceExtensions = () => colorScheme.matches
-  ? [EditorView.theme({}, { dark: true }), syntaxHighlighting(oneDarkHighlightStyle)]
-  : syntaxHighlighting(defaultHighlightStyle);
 const states = new Map();
 let documents = [], activeId, view, saveTimer, busy = false, inboxQueue = Promise.resolve();
 let revision = 0, persistedRevision = -1;
@@ -129,25 +125,26 @@ function markdownWithCode() {
     return language ? languageExtension(language).language : null;
   } });
 }
-function newScratch() {
+function newScratch(extension = "txt") {
   let number = 1;
-  while (documents.some(doc => doc.name === `Untitled ${number}.txt`)) number++;
-  return createDocument({ name: `Untitled ${number}.txt` });
+  while (documents.some(doc => doc.name === `Untitled ${number}.${extension}`)) number++;
+  return createDocument({ name: `Untitled ${number}.${extension}` });
 }
+
+const supportsFormatting = doc => Boolean(doc && detectLanguage(doc.name) === "markdown");
+const canFormat = () => supportsFormatting(current()) && $("comparison").hidden && !mutating;
 function makeState(doc) {
   const extensions = [
-    EditorView.cspNonce.of("jotit-codemirror"),
-    lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), drawSelection(),
-    rectangularSelection(), dropCursor(), history(), foldGutter(), indentOnInput(),
+    sourceEditorExtensions("Text editor"),
+    rectangularSelection(), foldGutter(), indentOnInput(),
     bookmarkField.init(state => normalizeBookmarks(doc.bookmarks, state.doc)), bookmarkGutter,
     bracketMatching(), closeBrackets(), autocompletion(), highlightSelectionMatches(),
-    appearance.of(appearanceExtensions()),
     editability.of([]),
     EditorState.allowMultipleSelections.of(true),
     languageConfig.of(languageExtension(doc.language)),
     wrapping.of(doc.wrap ? EditorView.lineWrapping : []),
     indentation.of(indentUnit.of(doc.indent === "tab" ? "\t" : " ".repeat(Number(doc.indent) || 2))),
-    EditorView.contentAttributes.of({ "aria-label": "Text editor", spellcheck: "false" }),
+    markdownEditingKeys(() => canFormat() && current().id === doc.id),
     keymap.of([{ key: "Mod-s", run: () => { run(() => saveFile(false)); return true; } },
       { key: "Mod-p", run: () => { showQuickOpen(); return true; } },
       { key: "Mod-Shift-p", run: () => { showCommands(); return true; } },
@@ -162,14 +159,6 @@ function makeState(doc) {
         scheduleRecovery();
       }
     }),
-    EditorView.theme({
-      "&": { color: "var(--ink)", backgroundColor: "var(--surface)" },
-      ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted-soft)", borderColor: "var(--border)" },
-      ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--accent-faint)" },
-      ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--ink)" },
-      "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--accent-faint)" },
-      ".cm-panels, .cm-tooltip": { color: "var(--ink)", backgroundColor: "var(--bg)" },
-    }),
   ];
   let selection;
   try {
@@ -178,9 +167,13 @@ function makeState(doc) {
   } catch { selection = undefined; }
   return EditorState.create({ doc: doc.text, selection, extensions });
 }
+function updateFormattingToolbar() {
+  $("workspaceFormatting").hidden = !canFormat();
+}
 function updateStatus() {
   const doc = current();
   if (!doc) return;
+  updateFormattingToolbar();
   document.title = `${isDirty(doc) ? "● " : ""}${doc.name} — Jot it!`;
   $("fileStatus").textContent = doc.handle ? (isDirty(doc) ? "Unsaved file changes" : "Saved to file") : "Not saved to a file";
   $("fileStatus").dataset.state = isDirty(doc) ? "dirty" : doc.handle ? "saved" : "scratch";
@@ -284,6 +277,7 @@ function closeComparison() {
   diskComparison = null;
   $("compareLeft").disabled = $("compareRight").disabled = false;
   $("comparison").hidden = true; $("editorRow").hidden = false;
+  updateFormattingToolbar();
 }
 function activate(id) {
   if (mutating) return;
@@ -310,14 +304,14 @@ function addDocument(doc) {
 async function run(action, rethrow = false) {
   if (busy) { if (rethrow) throw new Error("Finish the current file operation first."); return; }
   busy = true;
-  for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "createNote", "quickOpen", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
+  for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "newMarkdown", "createNote", "quickOpen", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
   updateDiskBanner();
   document.querySelectorAll(".close").forEach(button => button.disabled = true);
   try { return await action(); }
   catch (error) { if (rethrow) throw error; if (error.name !== "AbortError") message(error.message || "This action failed. Your document is still open.", true); }
   finally {
     busy = false;
-    for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "quickOpen", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
+    for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "newMarkdown", "quickOpen", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
     document.querySelectorAll(".close").forEach(button => button.disabled = false);
     updateStatus();
     drainInbox();
@@ -487,6 +481,7 @@ function renderComparison() {
   if (!left || !right) return;
   mergeView?.destroy();
   $("comparison").hidden = false; $("editorRow").hidden = true;
+  updateFormattingToolbar();
   const config = doc => ({ doc: doc.text, extensions: [EditorView.cspNonce.of("jotit-codemirror"),
     EditorState.readOnly.of(true), EditorView.editable.of(false), lineNumbers(),
     languageExtension(doc.language), ...[appearanceExtensions()].flat(),
@@ -643,12 +638,14 @@ async function refreshDocument(entry) {
 async function withMutation(action) {
   return run(async () => {
     capture(); mutating = true;
+    updateFormattingToolbar();
     $("tabs").inert = true;
     document.querySelectorAll(".editor-controls button,.editor-controls select").forEach(element => element.disabled = true);
     for (const candidate of [primaryView, secondaryView].filter(Boolean)) candidate.dispatch({ effects: editability.reconfigure([EditorState.readOnly.of(true), EditorView.editable.of(false)]) });
     try { return await action(); }
     finally {
       mutating = false; $("tabs").inert = false;
+      updateFormattingToolbar();
       document.querySelectorAll(".editor-controls button,.editor-controls select").forEach(element => element.disabled = false);
       for (const candidate of [primaryView, secondaryView].filter(Boolean)) candidate.dispatch({ effects: editability.reconfigure([]) });
       await persist();
@@ -657,6 +654,9 @@ async function withMutation(action) {
 }
 async function initialize() {
   initializeInterface();
+  mountFormattingToolbar($("workspaceFormatting"), command => {
+    if (canFormat()) applyMarkdownFormat(view, command);
+  });
   const session = await store.load();
   if (session && (session.version !== 1 || !Array.isArray(session.documents))) {
     throw new Error("This saved workspace has an unsupported format. Recovery data was left untouched.");
@@ -677,6 +677,7 @@ async function initialize() {
   message("");
   renderTabs();
   $("newDocument").onclick = () => run(async () => { addDocument(newScratch()); await persist(); });
+  $("newMarkdown").onclick = () => run(async () => { addDocument(newScratch("md")); await persist(); });
   $("quickOpen").onclick = showQuickOpen;
   $("commandPalette").onclick = showCommands;
   $("recentFolders").onclick = showRecentFolders;

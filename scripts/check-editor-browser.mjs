@@ -32,6 +32,7 @@ try {
   await page.goto(`${origin}/editor.html`);
   await page.waitForSelector(".cm-content");
   const content = page.locator(".cm-content");
+  assert.equal(await page.locator("#workspaceFormatting").isVisible(), false);
   await content.fill("const answer = 42;\n");
   await selectControl(page, "#language", "javascript");
   await page.waitForFunction(() => document.querySelector(".cm-line span"));
@@ -153,13 +154,64 @@ try {
 
   const panel = await context.newPage();
   await panel.goto(`${origin}/sidepanel.html`);
-  await panel.waitForSelector("#notes");
-  await panel.locator("#notes").fill("A note copied to the editor");
-  await panel.click("#moreMenu > summary");
+  const note = panel.getByRole("textbox", { name: "Notes" });
+  await panel.setViewportSize({ width: 320, height: 720 });
+  await note.fill("A note copied to the editor");
+  assert.equal(await panel.locator("#noteFormatting button").count(), 9);
+  assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth), 320);
+  await note.press("ControlOrMeta+a");
+  await panel.getByRole("button", { name: "Bold", exact: true }).click();
+  assert.match(await note.innerText(), /\*\*A note copied to the editor\*\*/);
+  await panel.waitForFunction(async () => (await chrome.storage.local.get("noteDraft")).noteDraft?.notes.startsWith("**A note copied"));
+  await panel.reload();
+  await panel.waitForFunction(() => document.querySelector("#notes .cm-content")?.textContent.includes("**A note copied"));
+  await panel.evaluate(() => {
+    chrome.downloads.download = (options, callback) => {
+      fetch(options.url).then(response => response.text()).then(text => {
+        window.noteExport = { filename: options.filename, saveAs: options.saveAs, text };
+        callback(1);
+      });
+    };
+  });
+  const noteMenu = panel.getByLabel("Note menu", { exact: true });
+  await noteMenu.press("ArrowDown");
+  assert.equal(await panel.locator("#clearBtn").evaluate(element => element === document.activeElement), true);
+  const menuBounds = await panel.locator("#moreMenu .menu-panel").boundingBox();
+  assert.ok(menuBounds.x >= 0 && menuBounds.x + menuBounds.width <= 320);
+  await mkdir(path.join(root, "artifacts"), { recursive: true });
+  await panel.screenshot({ animations: "disabled", path: path.join(root, "artifacts/sidebar-menu.png") });
+  await panel.click("#saveBtn");
+  await panel.waitForFunction(() => window.noteExport);
+  const exported = await panel.evaluate(() => window.noteExport);
+  assert.match(exported.filename, /\.md$/);
+  assert.equal(exported.saveAs, false);
+  assert.match(exported.text, /\*\*A note copied to the editor\*\*/);
+  await noteMenu.click();
   await panel.click("#editNoteAsTextBtn");
   await panel.waitForFunction(() => !document.getElementById("moreMenu").open);
   await page.waitForFunction(() => Array.from(document.querySelectorAll(".cm-line")).some(line => line.textContent.includes("A note copied")));
   assert.equal(context.pages().filter(item => item.url() === `${origin}/editor.html`).length, 1);
+  assert.equal(await page.locator("#workspaceFormatting").isVisible(), true);
+  await note.evaluate(async element => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File([blob], "clipboard.png", { type: blob.type }));
+    element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  });
+  await panel.waitForSelector("#notes .note-image img");
+  await panel.waitForFunction(async () => (await chrome.storage.local.get("noteDraft")).noteDraft?.notes.includes("![clipboard.png](data:image/png;base64,"));
+  await note.press("ControlOrMeta+z");
+  await panel.waitForSelector("#notes .note-image img", { state: "detached" });
+  await page.setViewportSize({ width: 375, height: 800 });
+  assert.equal(await page.evaluate(() => document.querySelector(".actions").scrollWidth <= document.querySelector(".actions").clientWidth), true);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await content.press("ControlOrMeta+End");
+  await page.getByRole("button", { name: "Insert timestamp", exact: true }).click();
+  assert.match(await content.innerText(), /\d{2}:\d{2} —/);
+  await content.press("ControlOrMeta+z");
+  assert.doesNotMatch(await content.innerText(), /\d{2}:\d{2} —/);
   await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
   await page.reload();
   await page.waitForSelector(".cm-content");

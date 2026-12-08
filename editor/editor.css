@@ -32,6 +32,8 @@ kbd { font: 10px/1.5 var(--font-sans); color: var(--muted-soft); background: var
 .notes-button { border-color: transparent; padding: 6px 14px 6px 10px; background: transparent; font-size: 13px; color: var(--icon); }
 .actions { display: flex; align-items: center; gap: 10px; padding: 6px 16px; height: 46px; flex-shrink: 0; background: var(--bg); border-bottom: 1px solid var(--border); }
 .app-menus, .toolbar-group { display: flex; align-items: center; gap: 3px; }
+#workspaceFormatting { border-left: 1px solid var(--border); padding-left: 7px; }
+.actions:has(#workspaceFormatting:not([hidden])) { flex-wrap: wrap; height: auto; min-height: 46px; }
 .toolbar-divider { width: 1px; height: 20px; background: var(--border); margin-inline: 5px; }
 .save-button { height: 30px; padding: 5px 12px; font-size: 12px; margin-left: 4px; box-shadow: 0 1px 2px #24357d14; }
 .save-button .ui-icon { width: 15px; height: 15px; }
@@ -105,19 +107,7 @@ kbd { font: 10px/1.5 var(--font-sans); color: var(--muted-soft); background: var
 .compare-controls select { max-width: 180px; }
 .compare-controls span { color: var(--muted-soft); font-size: 11px; }
 #mergeView { flex: 1; min-height: 0; overflow: auto; }
-.cm-mergeView, .cm-mergeView .cm-editor { height: 100%; }
-.disk-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: var(--accent-faint); border-bottom: 1px solid var(--border); font-size: 12px; }
-.disk-banner span { flex: 1 1 260px; }
-.disk-banner button { font-size: 11px; padding: 5px 9px; }
-.cm-bookmark-gutter .cm-gutterElement { cursor: pointer; min-width: 18px; text-align: center; }
-.bookmark-marker { color: var(--accent); font-size: 11px; }
-.cm-editor { height: 100%; font-size: 14px; }
-.cm-scroller { overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.65; }
-.cm-content { padding-block: 20px; }
-.cm-line { padding-left: 12px !important; }
-.cm-gutters { border: 0 !important; font-size: 12px; }
-.cm-activeLineGutter { color: var(--accent); }
-.statusbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 5px 16px; min-height: 34px; border-top: 1px solid var(--border); background: var(--bg); color: var(--muted-soft); font-size: 11px; }
+.cm-mergeView, .cm-mergeView .statusbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 5px 16px; min-height: 34px; border-top: 1px solid var(--border); background: var(--bg); color: var(--muted-soft); font-size: 11px; }
 .statusbar .icon-button { width: 24px; height: 24px; padding: 4px; }
 .statusbar .ui-icon { width: 14px; height: 14px; }
 .save-status { display: flex; gap: 12px; align-items: center; min-width: 0; }

@@ -9,6 +9,10 @@ change.
 
 ## Now
 
+The sidebar and workspace share CodeMirror and Markdown formatting. The
+sidebar opens directly to the draft and groups note actions in one vertical
+menu. See [ADR-0017](../decisions/0017-shared-codemirror-notes.md).
+
 CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
 The 1.8.1 editor redesign adds compact menus/icons, status controls and a
 collapsible explorer; see [editor-interface.md](../specs/editor-interface.md).
@@ -87,7 +91,7 @@ delete it (keeps the history legible instead of silently vanishing).
    `package.json`, `manifest.json`, and a hardcoded `v. <version>` string in
    `sidepanel.html`. Still a manual step, but a
    repository-integrity test now fails CI if the three drift, so a mismatch
-   is caught instead of shipping silently. Currently all three are `1.10.0`.
+   is caught instead of shipping silently. Currently all three are `1.11.0`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 5. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep

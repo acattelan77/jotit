@@ -1,0 +1,60 @@
+import { Compartment, EditorState, Prec } from "@codemirror/state";
+import { EditorView, drawSelection, highlightActiveLine, keymap, lineNumbers,
+  highlightActiveLineGutter, dropCursor, placeholder } from "@codemirror/view";
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { markdown } from "@codemirror/lang-markdown";
+import { oneDarkHighlightStyle } from "@codemirror/theme-one-dark";
+import { applyMarkdownFormat } from "./markdown-format.mjs";
+
+export const colorScheme = matchMedia("(prefers-color-scheme: dark)");
+export const appearance = new Compartment();
+export const appearanceExtensions = () => colorScheme.matches
+  ? [EditorView.theme({}, { dark: true }), syntaxHighlighting(oneDarkHighlightStyle)]
+  : syntaxHighlighting(defaultHighlightStyle);
+
+export function sourceEditorExtensions(label, { spellcheck = false } = {}) {
+  return [
+    EditorView.cspNonce.of("jotit-codemirror"),
+    lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(),
+    drawSelection(), dropCursor(), history(),
+    appearance.of(appearanceExtensions()),
+    EditorView.contentAttributes.of({ "aria-label": label, spellcheck: String(spellcheck) }),
+    EditorView.theme({
+      "&": { color: "var(--ink)", backgroundColor: "var(--surface)" },
+      ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted-soft)", borderColor: "var(--border)" },
+      ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--accent-faint)" },
+      ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--ink)" },
+      "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--accent-faint)" },
+      ".cm-panels, .cm-tooltip": { color: "var(--ink)", backgroundColor: "var(--bg)" },
+    }),
+  ];
+}
+
+export function markdownEditingKeys(enabled) {
+  return Prec.high(keymap.of([
+    { key: "Mod-b", run: view => enabled() && applyMarkdownFormat(view, "bold") },
+    { key: "Mod-i", run: view => enabled() && applyMarkdownFormat(view, "italic") },
+  ]));
+}
+
+export function createMarkdownEditor(parent, { onUpdate, onSave, handlers, extensions = [] }) {
+  const stateExtensions = [
+    sourceEditorExtensions("Notes", { spellcheck: true }),
+    markdown(), markdownEditingKeys(() => true), EditorView.lineWrapping,
+    keymap.of([{ key: "Mod-s", run: () => { onSave(); return true; } }, ...defaultKeymap, ...historyKeymap]),
+    placeholder("Write a note…"),
+    EditorView.domEventHandlers(handlers),
+    EditorView.updateListener.of(onUpdate),
+    extensions,
+  ];
+  const makeState = doc => EditorState.create({ doc, extensions: stateExtensions });
+  const view = new EditorView({ parent, state: makeState("") });
+  colorScheme.addEventListener("change", () => view.dispatch({ effects: appearance.reconfigure(appearanceExtensions()) }));
+  return {
+    view,
+    reset(doc) {
+      view.setState(makeState(doc).update({ effects: appearance.reconfigure(appearanceExtensions()) }).state);
+    },
+  };
+}

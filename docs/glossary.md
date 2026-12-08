@@ -73,7 +73,7 @@ concern. The split is responsibility-based and deliberately shallow; see
 
 | Module | Responsibility |
 |---|---|
-| `sidepanel.js` | Entry point and cross-feature coordination: DOM references, status/toasts, title/page context, caret/editor/toolbar behavior, draft/library orchestration, incoming messages, tab listeners, Chrome commands, and `init()`. |
+| `sidepanel.js` | Entry point and cross-feature coordination: DOM references, status/toasts, title/page context, note editor integration, draft/library orchestration, incoming messages, tab listeners, Chrome commands, and `init()`. |
 | `panel/state.mjs` | `createPanelState()` and the nested mutable state domains: `title`, `page`, `editor`, `library`, plus initialization/debug/queue state. Add state to its owning domain instead of creating an unrelated top-level `let`. |
 | `panel/storage.mjs` | `createStorage()` Promise wrappers around `chrome.storage.local`, plus the cancellable `debounce()` used for autosave/UI work. |
 | `panel/date-time.mjs` | Strict parsing and local date/time conversion with no DOM or Chrome dependency. |
@@ -112,7 +112,7 @@ to the module that owns it. Avoid circular imports and one-function files.
 ## Text workspace terms
 
 - **Workspace** — the singleton full-tab `editor.html` text editor, separate
-  from the rich-text panel document. Its module map is in architecture.md.
+  from the quick-note panel and its draft. Its module map is in architecture.md.
 - **Text document** — one workspace tab, backed by a file handle or an untitled
   scratch document. File contents bypass note HTML/Markdown conversion.
 - **Recovery copy** — local IndexedDB content and view state restored after

@@ -6,17 +6,15 @@ same change (see [`AGENTS.md`](../AGENTS.md) ground rules).
 
 ## System shape
 
-Jot it! is a static, unbundled Chrome MV3 extension requiring Chrome 116+.
-The side panel uses no framework or bundler; the full-tab CodeMirror workspace
-is bundled locally under [ADR-0011](decisions/0011-codemirror-workspace.md). The
-existing panel architecture has four distinct
-runtime contexts, none of which share memory — they only communicate via
-`chrome.runtime`/`chrome.tabs` message passing and `chrome.storage.local`.
+Jot it! is a static Chrome MV3 extension requiring Chrome 116+.
+Panel controllers use native modules. The workspace and note editors share
+CodeMirror and ship as separate local bundles under
+[ADR-0017](decisions/0017-shared-codemirror-notes.md).
 
 | Context | File(s) | Lifecycle |
 |---|---|---|
 | Service worker (background) | `background.js` | Event-driven; Chrome can kill and respawn it at any time. Only `debugEnabled` survives respawn (reloaded from storage); `detachedWindows`, `openPanelTabs`, `debugLogs` are in-memory and lost. See [Known fragility](#known-fragility). |
-| Side panel document | `sidepanel.html`, `sidepanel.js`, `panel/*.mjs`, `lib/note-utils.js`, `note-library.js` | Loaded either docked (`chrome.sidePanel`) or as a standalone popup window (`chrome.windows.create`) pointed at the same `sidepanel.html?standalone=1&...`. `NoteUtils` and `NoteLibrary` are classic-script globals loaded before the module entry point; `sidepanel.js` and `panel/*.mjs` are native ES modules. The two presentation modes branch via `isStandalone` (URL search param). |
+| Side panel document | `sidepanel.html`, `sidepanel.js`, `panel/*.mjs`, `lib/note-utils.js`, `note-library.js` | Loaded either docked (`chrome.sidePanel`) or as a standalone popup window (`chrome.windows.create`) pointed at the same `sidepanel.html?standalone=1&...`. `NoteUtils` and `NoteLibrary` are classic-script globals loaded before the module entry point; `sidepanel.js` and `panel/*.mjs` are native ES modules. The two presentation modes branch via `isStandalone` (URL search param). The document imports `editor/dist/note-editor.js` for its writing surface. |
 | Content script | `content-selection.js` | Declared in `manifest.json` to run on all `http(s)` pages, `all_frames: true`, `document_idle`. Also injected on-demand by background via `chrome.scripting.executeScript` when a `PING_SELECTION` probe gets no response (handles pages loaded before install/update). |
 | Standalone window | (no separate file) | Not a traditional `default_popup` — the manifest declares none. The "standalone window" is a `chrome.windows.create({type:"popup"})` loading `sidepanel.html`, functionally a second presentation of the side panel document. |
 
@@ -166,7 +164,7 @@ the remaining panel-local commands require it to already be open. See
 [keyboard-shortcuts.md](specs/keyboard-shortcuts.md) and
 [ADR-0008](decisions/0008-chrome-extension-commands.md).
 
-Bold and Italic also retain their normal contenteditable Cmd/Ctrl+B/I behavior.
+CodeMirror handles Cmd/Ctrl+B/I inside Markdown editors and Cmd/Ctrl+S inside either editing surface.
 Escape closes the date picker if open. The earlier page-level shortcut attempts
 remain historical context in the 2026-07-10 handoff entries; do not add new
 page-level shortcut handling.
@@ -179,23 +177,23 @@ page-level shortcut handling.
 {
   meetingName: string,       // raw #meetingName input value
   meetingDate: string,       // "YYYY-MM-DDTHH:MM", local time, no timezone
-  notes: string,              // Markdown, converted from editor HTML via htmlToMarkdown()
+  notes: string,              // Markdown source from CodeMirror
   pageUrl: string,
   pageHistory: Array<{        // visited source pages for this draft, max 100
     url: string,
     title: string,
     visitedAt: number,
   }>,
-  cursorOffset: number|null,  // caret offset in flattened editor text, for restore
+  cursorOffset: number|null,  // caret offset in the Markdown source
   editorFocused: boolean,
 }
 ```
 
-The editor's contenteditable HTML is round-tripped through
-`htmlToMarkdown`/`markdownToHtml` (`lib/note-utils.js`) on every save/load —
-storage always holds Markdown, never raw HTML. Pasted images become
-`![alt](src)`; on reload, data-URI images become real `<img>` tags, remote-URL
-images become a non-editable `<figure class="image-attachment">` placeholder.
+The panel reads and writes Markdown directly. Existing drafts and library
+entries already use that format. Legacy caret offsets were measured in
+display text and restore approximately. Pasted images stay in Markdown as
+`![alt](src)` references. CodeMirror shows local data images as thumbnails
+and keeps remote URLs for explicit export.
 `pageHistory` is saved with the draft so one note can accumulate source pages
 across tab switches and still export the same `pages_visited` list after a
 panel reload.
@@ -280,9 +278,7 @@ Normal autosaves preserve the existing `pinned` field.
   panel on any page.
 - **Read/updated by:** `openLibraryEntry()` (flushes the current note first,
   then loads the target entry back into the editor via
-  `setFormData`/`markdownToHtml` — no special reconstruction needed, see the
-  `notes` field note above, and no confirmation prompt — nothing is
-  discarded, see ADR-0007), `renderLibraryList()` / `loadLibraryList()` (the
+  `setFormData`, see the `notes` field above and ADR-0007), `renderLibraryList()` / `loadLibraryList()` (the
   list/search UI), `exportAllNotes()` (bulk export, reuses the normal
   per-note export path in a loop).
 - **`state.library.currentEntryId`** (`panel/state.mjs`) tracks which
@@ -394,6 +390,10 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | Module | Responsibility |
 |---|---|
 | `editor/workspace.mjs` | CodeMirror state per document, workspace UI, file/recovery orchestration, lifetime Web Lock, and editor-local keymaps |
+| `editor/source-editor.mjs`, `editor/markdown-format.mjs` | Shared CodeMirror configuration and Markdown commands |
+| `editor/note-editor.mjs` | Panel editor lifecycle, image thumbnails, Markdown link clicks and note insertion |
+| `lib/formatting-toolbar.mjs`, `lib/editor-surface.css` | Shared formatting controls and editor surface styles |
+| `lib/editor-menus.mjs` | Shared keyboard and pointer interaction for disclosure menus |
 | `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility and active-tab scrolling |
 | `editor/documents.mjs` | Document model, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
 | `editor/storage.mjs` | IndexedDB session/inbox transactions and ordered snapshot writer |
@@ -490,7 +490,6 @@ disclosure menus. `interface.mjs` forwards menu mirrors synchronously to existin
 button handlers and observes disabled/pressed attributes to keep them aligned.
 Header, menu, toolbar and status controls share the batch mutation lock. Explorer
 collapse uses an in-memory CSS class; selecting a folder resets it. A resize
-observer keeps the active tab within its scroll strip. Authored SVGs are created
-with namespace DOM APIs and bundled with the workspace. The editor stylesheet
+observer keeps the active tab within its scroll strip. The two editing surfaces use the same disclosure-menu interaction and formatting controls. The editor stylesheet
 uses the shared `theme.css` (Roboto, generated tokens); no external assets or storage changes.
 See [editor-interface.md](specs/editor-interface.md) for interaction behavior.

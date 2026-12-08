@@ -17,11 +17,9 @@ export const createPanelState = () => ({
     history: [],
   },
   editor: {
-    lastRange: null,
     lastInsertedSelection: { text: "", url: "" },
     lastInsertedAt: 0,
     pendingSelection: null,
-    lastCaretOffset: null,
   },
   library: {
     currentEntryId: null,

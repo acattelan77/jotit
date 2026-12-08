@@ -9,9 +9,9 @@ tech debt from scratch every time.
 ## What this project is
 
 Jot it! is a Chrome (MV3) side-panel extension for taking quick notes while
-browsing — meetings, video calls, reading. It's a small, static, unbundled
-JS panel codebase with a separately bundled CodeMirror workspace (see
-[ADR-0011](docs/decisions/0011-codemirror-workspace.md)). See
+browsing — meetings, video calls, reading. The native-module panel uses
+CodeMirror, with local bundles for the notes editor and full workspace (see
+[ADR-0017](docs/decisions/0017-shared-codemirror-notes.md)). See
 [`docs/architecture.md`](docs/architecture.md) for what it actually does.
 
 ## Read in this order
@@ -62,10 +62,10 @@ JS panel codebase with a separately bundled CodeMirror workspace (see
   vanilla-JS, native-module, no-build codebase on purpose (see
   [ADR-0001](docs/decisions/0001-static-unbundled-extension.md) and
   [ADR-0009](docs/decisions/0009-native-sidepanel-modules.md)). Don't add a
-  framework or dependency without an ADR justifying the change. The editor
-  workspace is the documented build/dependency exception (ADR-0011): run
-  `npm ci && npm run build` after workspace source changes and commit the
-  generated `editor/dist/` bundle and license notices.
+  framework or dependency without an ADR justifying the change. The CodeMirror
+  editors are the documented build/dependency exception (ADR-0011 and ADR-0017). Run `npm ci && npm run build` after editor source
+  changes and commit the generated `editor/dist/` bundles and license
+  notices with the source change.
 - **Local-first, no telemetry, no external calls beyond what's needed for the
   feature.** See [ADR-0004](docs/decisions/0004-local-first-no-telemetry.md).
   Any new feature that would phone home to a non-user-specified server is out

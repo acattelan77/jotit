@@ -99,17 +99,12 @@ describe("extension package integrity", () => {
     );
   });
 
-  it("keeps rich-text editing compatible with the extension CSP", () => {
-    const source = read("sidepanel.js");
-    assert.doesNotMatch(
-      manifest.content_security_policy.extension_pages,
-      /'unsafe-inline'/
-    );
-    assert.match(
-      source,
-      /document\.execCommand\("styleWithCSS", false, false\)/
-    );
-    assert.match(source, /querySelectorAll\("\[style\]"\)/);
-    assert.match(source, /removeAttribute\("style"\)/);
+  it("keeps both CodeMirror editors compatible with the extension CSP", () => {
+    const policy = manifest.content_security_policy.extension_pages;
+    const source = read("editor/source-editor.mjs");
+    assert.doesNotMatch(policy, /'unsafe-inline'/);
+    const nonce = /EditorView\.cspNonce\.of\("([^"]+)"\)/.exec(source)?.[1];
+    assert.ok(nonce, "CodeMirror must set the nonce for generated styles");
+    assert.ok(policy.split(";").find(part => part.trim().startsWith("style-src ")).includes(`'nonce-${nonce}'`));
   });
 });

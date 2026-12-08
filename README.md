@@ -14,7 +14,7 @@ search and replace, and local recovery copies, all working offline.
 - Prefills the note context from the active page title and lets you lock or edit
   that title.
 - Includes date and time controls for the note.
-- Supports basic rich-text formatting: bold, italic, heading, bullet list,
+- Shares CodeMirror and Markdown formatting between the sidebar and workspace: bold, italic, heading, bullet list,
   numbered list, inline code, code block, highlight, and a one-click
   timestamp insert. Chrome-managed keyboard shortcuts are available for every
   stable action; four common actions have defaults and the rest can be assigned
@@ -91,8 +91,8 @@ endings; BOM, whitespace and final-newline choices are preserved.
 
 ### Notes and the editor
 
-The panel header's **Editor** button opens the workspace; **More → Copy note to
-editor** creates an independent Markdown-body copy. Pending page selections have
+Use **Open editor in tab** in the note menu to open the workspace. **Copy note to
+editor** creates an independent Markdown copy. Pending page selections have
 an **Open in editor** action. In the workspace, select text and choose
 **Edit → Copy selection to a note** to add it to the note library. Copies do not
 stay linked.
@@ -216,14 +216,14 @@ Requires Chrome 116 or newer.
 4. Select text on a webpage while Jot it! is open, then click **Add selection**
    to insert it into the note with its page link.
 5. Paste an image into the editor when you want it included with the note.
-6. Open the **More** menu (⋮) and use **Save .md** to export directly to
+6. Open the **note menu** and use **Save .md** to export directly to
    Downloads, or **Save as…** to choose
    a destination folder when Chrome's folder picker is available. Notes with
    images export as a self-contained folder for Obsidian. Saving is
    export-only — the note is already kept in the library automatically as you
    type, whether or not you ever click Save.
 7. Use **New note** to clear the current draft and start fresh.
-8. Click the library icon in the header to browse every note you've
+8. Choose **Note library** from the note menu to browse every note you've
    written. Search by title, body, or visited page; sort by
    recently updated, recently created, or title; filter to notes with a
    visited page on the site you're currently on; pin the notes you return to
