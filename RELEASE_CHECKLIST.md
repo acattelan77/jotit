@@ -167,25 +167,16 @@
 
 ## Packaging
 
-- [ ] Package runtime files only:
-  - `manifest.json`
-  - `background.js`
-  - `content-selection.js`
-  - `theme.css`
-  - `sidepanel.html`
-  - `sidepanel.css`
-  - `sidepanel.js`
-  - `note-library.js`
-  - `panel/`
-  - `editor.html`
-  - `editor/editor.css`, `editor/launch.mjs`, `editor/storage.mjs`
-  - `editor/dist/` (bundle and third party license notices)
-  - `lib/`
-  - `icons/`
-  - `fonts/`
-- [ ] Exclude design notes, local settings, screenshots, and other non-runtime
-  files from the upload ZIP.
-- [ ] Verify the ZIP contents before upload.
+- [ ] Commit everything first (including a fresh `editor/dist/`), then run
+  `npm run package`. It writes `artifacts/jot-it-<version>.zip` from the
+  committed runtime files at `HEAD` and refuses to run if any of them has
+  uncommitted changes or the versions disagree.
+- [ ] The runtime file list lives in `RUNTIME_PATHS` in
+  `scripts/package-release.mjs`. When you add a runtime file, add it there;
+  `test/package-release.test.mjs` fails if the manifest, an HTML page or a
+  module references a file the package would miss, or if development files
+  (docs, tests, scripts, design notes) would be included.
+- [ ] Check the contents with `npm run package -- --list` before upload.
 
 ## Final Review
 
