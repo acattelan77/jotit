@@ -1,3 +1,5 @@
+import { initializeMenus } from "../lib/editor-menus.mjs";
+
 // Small, local outline icons. No font, external asset or runtime dependency.
 const paths = {
   search: ["m21 21-4.5-4.5", "M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0"],
@@ -45,36 +47,7 @@ export function initializeInterface() {
   for (const element of document.querySelectorAll("[data-icon]")) element.prepend(createIcon(element.dataset.icon));
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   for (const key of document.querySelectorAll("[data-shortcut]")) key.textContent = `${mac ? "⌘" : "Ctrl"} ${key.dataset.shortcut}`;
-  const menus = [...document.querySelectorAll(".action-menu")];
-  const closeMenus = (except, focus = false) => {
-    for (const menu of menus) if (menu !== except && menu.open) {
-      menu.open = false;
-      if (focus) menu.querySelector("summary").focus();
-    }
-  };
-  document.addEventListener("click", event => {
-    const menu = event.target.closest(".action-menu");
-    closeMenus(menu);
-    if (event.target.closest(".menu-panel button")) closeMenus(null, true);
-  }, true);
-  document.addEventListener("keydown", event => {
-    const menu = event.target.closest(".action-menu");
-    if (event.key === "Escape" && menus.some(item => item.open)) {
-      event.preventDefault(); closeMenus(null, true); return;
-    }
-    if (!menu || event.target.matches("select, input")) return;
-    if (event.target.matches("summary") && ["ArrowDown", "ArrowUp"].includes(event.key)) {
-      event.preventDefault(); closeMenus(menu); menu.open = true;
-      const options = [...menu.querySelectorAll("button:not(:disabled), select:not(:disabled)")];
-      options[event.key === "ArrowUp" ? options.length - 1 : 0]?.focus(); return;
-    }
-    if (menu.open && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-      const options = [...menu.querySelectorAll("button:not(:disabled), select:not(:disabled)")], index = options.indexOf(event.target);
-      event.preventDefault();
-      options[event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length]?.focus();
-    }
-  });
-  document.addEventListener("focusin", event => { if (!event.target.closest(".action-menu")) closeMenus(); });
+  initializeMenus();
   const proxies = [...document.querySelectorAll("[data-command]")];
   for (const proxy of proxies) proxy.onclick = () => document.getElementById(proxy.dataset.command)?.click();
   function syncCommands() {

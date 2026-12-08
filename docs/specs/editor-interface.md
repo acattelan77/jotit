@@ -10,11 +10,17 @@ command palette. Language, indentation and wrapping are
 per-document controls in the status bar alongside distinct file-save and local
 recovery statuses. Do not combine recovery with an indication of disk saving.
 
-File offers opening, recent folders, saving and replacement recovery. Edit
+File offers new plain text and Markdown documents, opening, recent folders,
+saving and replacement recovery. Edit
 offers finding, line navigation, bookmarks and copying selections to notes.
 View offers explorer, split, comparison, wrapping and disk checks. Tools exposes
 undoable transformations with an explanation of selection/document scope.
-The command palette also exposes these operations.
+The command palette also exposes the standard workspace operations.
+A vertical divider after Tools separates the shared Markdown formatting
+controls. The toolbar follows the active document in split view and appears
+for `.md` and `.markdown` files. Changing syntax highlighting alone leaves
+the toolbar availability tied to the file format. At narrow widths the
+formatting controls can wrap to another row.
 
 Tab icons and a small dirty indicator distinguish documents without a text
 bullet in the filename. Unsaved status has an accessible description. Keep the

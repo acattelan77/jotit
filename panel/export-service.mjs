@@ -166,7 +166,7 @@ export const createExportService = ({
 
   const buildMarkdown = ({ meetingName, meetingDate, notes, pageHistory }) => {
     const title = sanitizeMeetingName(meetingName);
-    const body = notes.trim() ? `${notes.trim()}\n` : "";
+    const body = notes && !notes.endsWith("\n") ? `${notes}\n` : notes;
     return `${buildYamlFrontmatter({
       title,
       meetingDate,

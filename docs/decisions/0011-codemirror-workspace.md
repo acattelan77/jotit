@@ -15,7 +15,8 @@ search, and accessibility behavior without rebuilding those facilities.
 
 - Add a separate `editor.html` workspace using CodeMirror 6. Keep the existing
   note editor and its storage formats. Copies between these document types are
-  explicit and independent.
+  explicit and independent. [ADR-0017](0017-shared-codemirror-notes.md) extends
+  CodeMirror to the panel while retaining the separate document types.
 - Permit pinned npm dependencies and an esbuild step for the workspace only.
   Commit the generated bundle and third party license notices so loading the
   unpacked extension still needs no build. Panel modules remain native modules.

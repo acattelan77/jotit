@@ -30,6 +30,8 @@ try {
   await fileSummary.focus(); await fileSummary.press("ArrowDown");
   assert.equal(await page.locator('[data-command="newDocument"]').evaluate(element => element === document.activeElement), true);
   await page.keyboard.press("ArrowDown");
+  assert.equal(await page.locator("#newMarkdown").evaluate(element => element === document.activeElement), true);
+  await page.keyboard.press("ArrowDown");
   assert.equal(await page.locator('[data-command="openFile"]').evaluate(element => element === document.activeElement), true);
   await page.keyboard.press("Escape");
   assert.equal(await fileSummary.evaluate(element => element === document.activeElement && !element.parentElement.open), true);
@@ -126,6 +128,10 @@ export function startEditor(container) {
   await fileSummary.click();
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-menu.png"), fullPage: true });
   await page.keyboard.press("Escape");
+  await fileSummary.click();
+  await page.locator("#newMarkdown").click();
+  await page.waitForFunction(() => /Untitled \d+\.md$/.test(document.querySelector('[role="tab"][aria-selected="true"]')?.textContent));
+  assert.equal(await page.locator("#workspaceFormatting").isVisible(), true);
   assert.deepEqual(errors, [], "No console, page or CSP errors"); assert.deepEqual(requests, [], "No HTTP requests");
   console.log("Interface flows passed: menu keyboard/focus/dismissal, disabled action mirrors, picker activation, bookmark synchronization, explorer toggle, icons, and 375–2048px layouts.");
 } catch (error) {

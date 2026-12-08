@@ -51,3 +51,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0014](0014-compact-editor-interface.md) | Compact editor menus, local icons and presentation controller | Accepted |
 | [0015](0015-additional-editor-languages.md) | Additional editor languages from CodeMirror packages and legacy modes | Accepted |
 | [0016](0016-shared-generated-material-theme.md) | One shared, generated Material 3 theme for the panel and the editor | Accepted |
+| [0017](0017-shared-codemirror-notes.md) | Share the CodeMirror editor between notes and the workspace | Accepted |

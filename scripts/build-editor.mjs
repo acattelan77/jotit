@@ -5,7 +5,7 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
 await mkdir(path.join(root, "editor/dist"), { recursive: true });
 const result = await build({
-  absWorkingDir: root, entryPoints: ["editor/workspace.mjs", "editor/folder-worker.mjs"],
+  absWorkingDir: root, entryPoints: ["editor/workspace.mjs", "editor/note-editor.mjs", "editor/folder-worker.mjs"],
   outdir: "editor/dist", bundle: true, format: "esm", target: "chrome116",
   minify: true, legalComments: "eof", metafile: true,
 });

@@ -62,8 +62,7 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
 
 ### Browsing
 
-- A list view, separate from the editor, reachable via a toggle in the
-  panel UI (`setLibraryViewOpen`). Reverse-chronological by default (most
+- A list view, separate from the editor, reachable via Note library in the note menu (`setLibraryViewOpen`). Reverse-chronological by default (most
   recently saved/updated first) — matches the Evernote/Apple Notes mental
   model of "what did I just work on."
 - **Every action that changes which note is in the editor must also switch

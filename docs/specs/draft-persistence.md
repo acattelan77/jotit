@@ -23,8 +23,7 @@ trigger for that.
   other).
 - The draft shape is documented in
   [`../architecture.md`](../architecture.md#note-draft--chromestoragelocalnotedraft).
-  It stores the editor content as **Markdown**, not HTML — every save/load
-  round-trips through `htmlToMarkdown`/`markdownToHtml`.
+  It stores the **Markdown** source directly from CodeMirror.
 - On panel load (`init()`), the last saved draft is restored: title, date,
   editor content, visited-page history, and caret position (`cursorOffset`)
   if the editor previously had focus (`editorFocused`).

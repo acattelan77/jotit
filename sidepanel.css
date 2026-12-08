@@ -15,11 +15,11 @@ body {
 
 .panel {
   margin: 0;
-  padding: 20px 20px 18px;
+  padding: 12px;
   background: var(--panel);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
   min-height: 100vh;
   height: 100vh;
   border: none;
@@ -373,280 +373,47 @@ h1 small {
   overflow: auto;
 }
 
-/* Formatting toolbar */
-.toolbar {
-  display: flex;
-  gap: 2px;
-  padding: 6px 10px;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-bottom: none;
-  border-radius: var(--radius) var(--radius) 0 0;
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.03);
-  justify-content: flex-start;
-}
-
-.toolbar button {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 0;
-  font-size: 12px;
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  color: var(--icon);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-
-.toolbar button:last-child {
-  margin-right: 0;
-}
-
-.toolbar button:hover {
-  background: var(--accent-soft);
-  border-color: transparent;
-  color: var(--accent-strong);
-}
-
-.toolbar button:active {
-  background: var(--surface-ghost-active);
-  color: var(--accent-strong);
-}
-
-.toolbar button.active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-strong);
+#noteFormatting {
+  padding: 3px 0;
+  border-block: 1px solid var(--border);
 }
 
 .editor-stack {
   display: flex;
   flex-direction: column;
-  gap: 0;
   flex: 1;
   min-height: 0;
-  border-radius: var(--radius);
-  position: relative;
-  transition: box-shadow 160ms ease;
-}
-
-.editor-stack.is-focused {
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-.editor-stack.is-focused::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--border-focus);
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-/* Contenteditable editor */
-.editor {
-  --editor-bottom-padding: 10px;
-  font-family: var(--font-sans);
-  font-weight: 400;
   border: 1px solid var(--border);
-  border-top: none;
-  border-bottom: none;
-  border-radius: 0;
-  padding: 10px 12px var(--editor-bottom-padding);
   background: var(--surface);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.7;
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.03);
-  transition: border 160ms ease, box-shadow 160ms ease;
+}
+
+.editor {
   flex: 1;
-  overflow: auto;
-  scroll-padding-bottom: var(--editor-bottom-padding);
   min-height: 0;
-  outline: none;
 }
 
-.editor:hover {
-  border-color: var(--border-hover);
-}
+.editor .cm-content { padding-block: 12px; }
 
-.editor-stack.is-focused .editor,
-.editor-stack.is-focused .editor:hover {
-  --editor-bottom-padding: 10px;
-}
+.note-image { display: inline-block; vertical-align: middle; }
+.note-image img { display: block; max-width: 180px; max-height: 96px; }
 
 .editor-stats {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 6px;
   min-height: 30px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-top: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  background: var(--surface-muted);
+  padding: 6px 9px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
   color: var(--muted-soft);
   font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0;
 }
 
-.editor-stack.is-focused .editor-stats {
-  border-color: var(--border-focus);
-}
+.note-format { margin-right: auto; }
+.editor-stats__separator { color: var(--icon-muted); }
 
-.editor-stats__separator {
-  color: var(--icon-muted);
-}
-
-.editor:empty::before {
-  content: attr(data-placeholder);
-  color: var(--placeholder);
-  pointer-events: none;
-}
-
-/* Markdown styles in editor */
-.editor h1,
-.editor h2,
-.editor h3 {
-  margin: 0.5em 0 0.3em;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.editor h1 { font-size: 1.4em; }
-.editor h2 { font-size: 1.2em; }
-.editor h3 { font-size: 1.1em; }
-
-.editor p {
-  margin: 0 0 0.5em;
-}
-
-.editor .source-snippet {
-  color: var(--muted);
-  font-size: 0.9em;
-}
-
-.editor strong {
-  font-weight: 600;
-}
-
-.editor em {
-  font-style: italic;
-}
-
-.editor code {
-  font-family: "SF Mono", "Menlo", "Monaco", monospace;
-  font-size: 0.9em;
-  background: var(--code-bg);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  color: var(--code-ink);
-}
-
-.editor mark {
-  background: var(--highlight-bg);
-  color: inherit;
-  padding: 0 2px;
-  border-radius: 2px;
-}
-
-.editor img {
-  display: block;
-  max-width: 100%;
-  max-height: 260px;
-  height: auto;
-  margin: 8px 0;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  object-fit: contain;
-}
-
-.image-attachment {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  margin: 8px 0;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-  color: var(--muted);
-}
-
-.image-attachment__badge {
-  flex: 0 0 auto;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.image-attachment figcaption {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.editor pre {
-  font-family: "SF Mono", "Menlo", "Monaco", monospace;
-  font-size: 0.9em;
-  background: var(--pre-bg);
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 0.5em 0;
-}
-
-.editor pre code {
-  background: none;
-  padding: 0;
-  color: inherit;
-}
-
-.editor ul,
-.editor ol {
-  margin: 0.5em 0;
-  padding-left: 1.5em;
-}
-
-.editor li {
-  margin: 0.25em 0;
-}
-
-.editor blockquote {
-  margin: 0.5em 0;
-  padding-left: 1em;
-  border-left: 3px solid var(--accent-soft);
-  color: var(--muted);
-}
-
-.editor a {
-  color: var(--link);
-  text-decoration: underline;
-}
-
-.editor hr {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 1em 0;
-}
-
-/* Note library */
 .library-view {
   display: flex;
   flex-direction: column;
@@ -1432,18 +1199,8 @@ button:focus-visible {
   stroke-linejoin: round;
 }
 
-.toolbar .icon {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 body.compact .panel {
-  padding: 14px;
+  padding: 12px;
   gap: 8px;
 }
 
@@ -1475,15 +1232,6 @@ body.compact .panel__actions {
 body.compact .icon-button {
   min-width: 30px;
   min-height: 30px;
-}
-
-body.compact .toolbar {
-  padding: 4px 8px;
-}
-
-body.compact .toolbar button {
-  min-width: 32px;
-  min-height: 32px;
 }
 
 .primary {
@@ -1622,8 +1370,7 @@ body:not(.standalone) #attachWindow {
   display: none;
 }
 
-.icon-button[data-label]::after,
-.toolbar button[data-label]::after {
+.icon-button[data-label]::after {
   content: attr(data-label);
   position: absolute;
   padding: 4px 6px;
@@ -1647,44 +1394,15 @@ body:not(.standalone) #attachWindow {
   right: 0;
 }
 
-.toolbar button[data-label]::after {
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translate(-50%, -4px);
-}
-
 .icon-button[data-label]:hover::after,
 .icon-button[data-label]:focus-visible::after {
   opacity: 1;
   transform: translateY(0);
 }
 
-.toolbar button[data-label]:hover::after,
-.toolbar button[data-label]:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-/* The last toolbar button's centered tooltip pill can extend past the
-   panel's right edge at the actual ~380px side-panel width (worst case:
-   the Timestamp button's "Time (Cmd+Shift+;)" label) — anchor it to the
-   button's right edge instead of centering, same fix already used for the
-   header's .icon-button tooltips. */
-.toolbar button:last-child[data-label]::after {
-  left: auto;
-  right: 0;
-  transform: translateY(-4px);
-}
-
-.toolbar button:last-child[data-label]:hover::after,
-.toolbar button:last-child[data-label]:focus-visible::after {
-  transform: translateY(0);
-}
-
-
 @media (max-width: 520px) {
   .panel {
-    padding: 14px;
+    padding: 12px;
     min-height: 100vh;
     height: 100vh;
   }
@@ -1734,10 +1452,6 @@ body:not(.standalone) #attachWindow {
     transform: translateY(0);
   }
 
-  .toolbar button[data-label]:active::after {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1748,7 +1462,7 @@ body:not(.standalone) #attachWindow {
 
 /* ------------------------------------------------------------------
    Shared components with the editor (editor/editor.css uses the same
-   values): the header "More" menu, the note heading and the status bar.
+   values): the note menu, the note heading and the status bar.
    ------------------------------------------------------------------ */
 
 .action-menu {
@@ -1784,7 +1498,10 @@ body:not(.standalone) #attachWindow {
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 66px);
+  overflow: auto;
+  border-radius: 4px;
   box-shadow: var(--shadow);
 }
 
@@ -1804,6 +1521,8 @@ body:not(.standalone) #attachWindow {
   text-align: left;
   cursor: pointer;
 }
+
+.menu-panel button[aria-pressed="true"]::after { content: "✓"; margin-left: auto; }
 
 .menu-panel button:hover,
 .menu-panel button:focus-visible {
@@ -1867,15 +1586,11 @@ body:not(.standalone) #attachWindow {
 
 /* Footer: a full-width status bar, like the editor's. */
 .panel > .actions {
-  margin: 0 -20px -18px;
+  margin: 0 -12px -12px;
   padding: 6px 12px 6px 16px;
   min-height: 36px;
   border-top: 1px solid var(--border-soft);
   background: var(--bg);
-}
-
-body.compact .panel > .actions {
-  margin: 0 -14px -14px;
 }
 
 .save-folder__choose.ghost {

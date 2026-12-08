@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Jot it!</title>
     <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="lib/editor-surface.css" />
     <link rel="stylesheet" href="sidepanel.css" />
   </head>
   <body>
@@ -15,20 +16,21 @@
           <h1>Jot it!<small id="panelSectionLabel">Notes</small></h1>
         </div>
         <div class="panel__actions">
-          <button id="clearBtn" class="ghost icon-button" type="button" aria-label="New note" title="New note" data-label="New note">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-          </button>
-          <button id="libraryToggleBtn" class="ghost icon-button" type="button" aria-label="Note library" title="Note library" data-label="Library" aria-pressed="false">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="3" y="4" width="18" height="4" rx="1" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" /><line x1="10" y1="12" x2="14" y2="12" /></svg>
-          </button>
-          <button id="openEditorBtn" class="ghost icon-button" type="button" aria-label="Open the text editor" title="Open the text editor in a tab" data-label="Editor">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M10 12l-2 2 2 2m4-4 2 2-2 2"/></svg>
-          </button>
           <details id="moreMenu" class="action-menu">
-            <summary class="ghost icon-button" aria-label="More actions" title="More actions" data-label="More">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+            <summary class="ghost icon-button" aria-label="Note menu" title="Note menu">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </summary>
-            <div class="menu-panel" role="group" aria-label="More actions">
+            <div class="menu-panel" role="group" aria-label="Note actions">
+              <button id="clearBtn" type="button" aria-label="New note" title="New note" data-label="New note">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg><span>New note</span>
+              </button>
+              <button id="libraryToggleBtn" type="button" aria-label="Note library" title="Note library" data-label="Library" aria-pressed="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="3" y="4" width="18" height="4" rx="1" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" /><line x1="10" y1="12" x2="14" y2="12" /></svg><span>Note library</span>
+              </button>
+              <button id="openEditorBtn" type="button" aria-label="Open the text editor" title="Open the text editor in a tab" data-label="Editor">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M10 12l-2 2 2 2m4-4 2 2-2 2"/></svg><span>Open editor in tab</span>
+              </button>
+              <hr />
               <button id="saveBtn" type="button" title="Export this note as a Markdown file">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Save .md</span>
               </button>
@@ -49,10 +51,10 @@
           </details>
         </div>
       </header>
+      <div id="noteFormatting" class="formatting-toolbar" inert role="group" aria-label="Markdown formatting"></div>
       <div id="onboardingHint" class="onboarding-hint" role="status" hidden>
         <span class="onboarding-hint__text">
-          Notes save automatically as you type. Find them all in <strong>Library</strong>;
-          use <strong>More</strong> to export a file or copy a note to the editor.
+          Notes save automatically as you type. Open the note menu to browse the library or save a <strong>.md</strong> file.
         </span>
         <button
           id="onboardingHintDismiss"
@@ -231,84 +233,9 @@
             </button>
           </div>
           <div class="editor-stack">
-          <div class="toolbar" role="toolbar" aria-label="Formatting options">
-            <button type="button" data-format="bold" title="Bold (Cmd+B)" data-label="Bold (Cmd+B)" aria-label="Bold (Cmd+B)">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M6 4h8a4 4 0 0 1 0 8H6z" />
-                <path d="M6 12h9a4 4 0 0 1 0 8H6z" />
-              </svg>
-            </button>
-            <button type="button" data-format="italic" title="Italic (Cmd+I)" data-label="Italic (Cmd+I)" aria-label="Italic (Cmd+I)">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <line x1="19" y1="4" x2="10" y2="4" />
-                <line x1="14" y1="20" x2="5" y2="20" />
-                <line x1="15" y1="4" x2="9" y2="20" />
-              </svg>
-            </button>
-            <button type="button" data-format="heading" title="Heading" data-label="Heading" aria-label="Heading">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <line x1="6" y1="4" x2="6" y2="20" />
-                <line x1="18" y1="4" x2="18" y2="20" />
-                <line x1="6" y1="12" x2="18" y2="12" />
-              </svg>
-            </button>
-            <button type="button" data-format="ul" title="Bullet list" data-label="Bullets" aria-label="Bullet list">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <line x1="9" y1="6" x2="21" y2="6" />
-                <line x1="9" y1="12" x2="21" y2="12" />
-                <line x1="9" y1="18" x2="21" y2="18" />
-                <circle cx="4" cy="6" r="1" />
-                <circle cx="4" cy="12" r="1" />
-                <circle cx="4" cy="18" r="1" />
-              </svg>
-            </button>
-            <button type="button" data-format="ol" title="Numbered list" data-label="Numbered" aria-label="Numbered list">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <line x1="10" y1="6" x2="21" y2="6" />
-                <line x1="10" y1="12" x2="21" y2="12" />
-                <line x1="10" y1="18" x2="21" y2="18" />
-                <path d="M4 6h2v4" />
-                <path d="M4 10h2" />
-                <path d="M4 14h2" />
-              </svg>
-            </button>
-            <button type="button" data-format="code" title="Inline code" data-label="Code" aria-label="Inline code">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <polyline points="16 18 22 12 16 6" />
-                <polyline points="8 6 2 12 8 18" />
-              </svg>
-            </button>
-            <button type="button" data-format="codeblock" title="Code block" data-label="Code block" aria-label="Code block">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <polyline points="9 9 6.5 12 9 15" />
-                <polyline points="15 9 17.5 12 15 15" />
-              </svg>
-            </button>
-            <button type="button" data-format="highlight" title="Highlight" data-label="Highlight" aria-label="Highlight">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M14 4l6 6-8.5 8.5H5v-5.5z" />
-                <line x1="4" y1="21" x2="9" y2="21" />
-              </svg>
-            </button>
-            <button type="button" data-format="timestamp" title="Insert timestamp" data-label="Time" aria-label="Insert timestamp">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 3" />
-              </svg>
-            </button>
-          </div>
-            <div
-              id="notes"
-              class="editor"
-              contenteditable="true"
-              data-placeholder="Highlights, decisions, follow-ups..."
-              role="textbox"
-              aria-multiline="true"
-              aria-label="Notes"
-              spellcheck="true"
-            ></div>
-            <div class="editor-stats">
+
+            <div id="notes" class="editor" inert></div>
+            <div class="editor-stats"><span class="note-format">Markdown</span>
               <span id="wordCount">0 words</span>
               <span class="editor-stats__separator" aria-hidden="true">·</span>
               <span id="characterCount">0 characters</span>

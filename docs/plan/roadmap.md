@@ -9,6 +9,10 @@ change.
 
 ## Now
 
+The sidebar and workspace share CodeMirror and Markdown formatting. The
+sidebar opens directly to the draft and groups note actions in one vertical
+menu. See [ADR-0017](../decisions/0017-shared-codemirror-notes.md).
+
 CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
 The 1.8.1 editor redesign adds compact menus/icons, status controls and a
 collapsible explorer; see [editor-interface.md](../specs/editor-interface.md).

@@ -2,11 +2,11 @@
 
 ## Opening and document ownership
 
-The panel header provides Editor (opens the workspace) and its More menu
-provides Copy note to editor. Pending page selections also offer Open in
-editor. Editor activates the existing workspace or creates
-`editor.html` in a Chrome tab. A second manually opened workspace cannot edit
-the same session and offers Go to editor. Notes is a separate quick-note page.
+The note menu provides **Open editor in tab** and **Copy note to editor**.
+Pending page selections also offer **Open in editor**. Opening the editor
+activates the existing workspace or creates `editor.html` in a Chrome tab.
+A second manually opened workspace offers **Go to editor**. **Notes** opens
+the quick-note panel page, which shares the CodeMirror writing surface.
 
 Copy note to editor copies the current Markdown body, without export frontmatter,
 into a new independent `.md` document. Open in editor copies exactly the offered page

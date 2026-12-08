@@ -3,6 +3,9 @@
 Status: Accepted (workspace build/dependency constraints amended by [0011](0011-codemirror-workspace.md))
 Date: 2026-07-09 (retroactively documented — reflects the codebase as found)
 
+The local editor build exception also covers the CodeMirror note bundle under
+[ADR-0017](0017-shared-codemirror-notes.md).
+
 ## Context
 
 Jot it! is a small Chrome MV3 extension. `sidepanel.html` loads

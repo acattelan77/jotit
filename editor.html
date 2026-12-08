@@ -6,6 +6,7 @@
     <title>Jot it! Editor</title>
     <link rel="icon" href="icons/icon_48.png">
     <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="lib/editor-surface.css">
     <link rel="stylesheet" href="editor/editor.css">
   </head>
   <body>
@@ -20,6 +21,7 @@
         <div class="app-menus">
           <details class="action-menu" id="fileMenu"><summary>File<span data-icon="chevron"></span></summary><div class="menu-panel">
             <button data-command="newDocument" data-icon="filePlus">New document</button>
+            <button id="newMarkdown" data-icon="notePlus">New Markdown document</button>
             <button data-command="openFile" data-icon="file">Open file…</button>
             <button id="openFolder" data-icon="folder">Open folder…</button>
             <button id="recentFolders" data-icon="history">Recent folders…</button><hr>
@@ -48,6 +50,7 @@
             <button id="applyTextTool" class="primary" data-icon="wand">Apply transformation</button>
           </div></details>
         </div>
+        <div id="workspaceFormatting" class="formatting-toolbar" role="group" aria-label="Markdown formatting" hidden></div>
         <!-- New/Open/Save live in the File menu; these hidden buttons are the
              action targets its data-command items and the palette dispatch to. -->
         <div class="toolbar-group" hidden>

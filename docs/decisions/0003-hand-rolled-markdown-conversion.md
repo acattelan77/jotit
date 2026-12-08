@@ -3,6 +3,8 @@
 Status: Accepted
 Date: 2026-07-09 (retroactively documented)
 
+[ADR-0017](0017-shared-codemirror-notes.md) replaced the live panel HTML round-trip with direct Markdown editing. The YAML frontmatter decision still applies.
+
 ## Context
 
 Notes are edited as contenteditable HTML but stored/exported as Markdown.

@@ -1,5 +1,5 @@
 import { createDatePicker } from "./panel/date-picker.mjs";
-import { pad2, toLocalDateTimeValue } from "./panel/date-time.mjs";
+import { toLocalDateTimeValue } from "./panel/date-time.mjs";
 import { createExportService } from "./panel/export-service.mjs";
 import {
   createSaveFolderStore,
@@ -9,6 +9,9 @@ import {
 import { createPanelState, resetTitleTrackingForNewNote } from "./panel/state.mjs";
 import { createStorage, debounce } from "./panel/storage.mjs";
 import { openEditor } from "./editor/launch.mjs";
+import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
+import { initializeMenus } from "./lib/editor-menus.mjs";
+import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
 
 const STORAGE_KEY = "noteDraft";
 const meetingNameInput = document.getElementById("meetingName");
@@ -36,8 +39,7 @@ const attachWindowButton = document.getElementById("attachWindow");
 const saveButton = document.getElementById("saveBtn");
 const clearButton = document.getElementById("clearBtn");
 const saveAsBtn = document.getElementById("saveAsBtn");
-const toolbar = document.querySelector(".toolbar");
-const editorStack = document.querySelector(".editor-stack");
+const toolbar = document.getElementById("noteFormatting");
 const statusMessage = document.getElementById("statusMessage");
 const saveFolderBtn = document.getElementById("saveFolderBtn");
 const saveFolderLabel = document.getElementById("saveFolderLabel");
@@ -85,8 +87,6 @@ const {
   normalizeImageSrc,
   SUPPORTED_IMAGE_TYPES,
   buildLibraryEntry,
-  htmlToMarkdown,
-  markdownToHtml,
   getActiveTab,
 } = NoteUtils;
 
@@ -298,94 +298,6 @@ const {
   normalizePageHistory,
 });
 
-const removeLegacySourceLines = () => {
-  const candidates = notesInput.querySelectorAll("p");
-  let removed = false;
-  candidates.forEach((node) => {
-    const text = node.textContent.trim();
-    if (/^Source:\s+.+https?:\/\//i.test(text)) {
-      node.remove();
-      removed = true;
-    }
-  });
-  if (removed) {
-    debouncedSaveDraft();
-  }
-};
-
-const getCaretOffset = () => {
-  const selection = window.getSelection();
-  if (!selection || selection.rangeCount === 0) return null;
-  const range = selection.getRangeAt(0);
-  if (!notesInput.contains(range.startContainer)) return null;
-  const preRange = range.cloneRange();
-  preRange.selectNodeContents(notesInput);
-  preRange.setEnd(range.endContainer, range.endOffset);
-  return preRange.toString().length;
-};
-
-const restoreCaretOffset = (targetOffset) => {
-  if (!Number.isInteger(targetOffset)) return;
-  const walker = document.createTreeWalker(
-    notesInput,
-    NodeFilter.SHOW_TEXT,
-    null
-  );
-  let currentOffset = 0;
-  let node = walker.nextNode();
-  while (node) {
-    const nextOffset = currentOffset + node.textContent.length;
-    if (targetOffset <= nextOffset) {
-      const range = document.createRange();
-      range.setStart(node, Math.max(0, targetOffset - currentOffset));
-      range.collapse(true);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      state.editor.lastRange = range.cloneRange();
-      return;
-    }
-    currentOffset = nextOffset;
-    node = walker.nextNode();
-  }
-  const range = document.createRange();
-  range.selectNodeContents(notesInput);
-  range.collapse(false);
-  const selection = window.getSelection();
-  selection.removeAllRanges();
-  selection.addRange(range);
-  state.editor.lastRange = range.cloneRange();
-  if (Number.isInteger(targetOffset)) {
-    state.editor.lastCaretOffset = targetOffset;
-  }
-};
-
-const ensureSelectionInNotes = () => {
-  const selection = window.getSelection();
-  if (!selection) return null;
-  const hasRange = selection.rangeCount > 0;
-  const inNotes = selection.anchorNode && notesInput.contains(selection.anchorNode);
-  if (hasRange && inNotes) {
-    return selection;
-  }
-
-  const range = document.createRange();
-  range.selectNodeContents(notesInput);
-  range.collapse(false);
-  selection.removeAllRanges();
-  selection.addRange(range);
-  return selection;
-};
-
-const updateEditorStackFocus = () => {
-  if (!editorStack) return;
-  if (document.hasFocus() && editorStack.contains(document.activeElement)) {
-    editorStack.classList.add("is-focused");
-  } else {
-    editorStack.classList.remove("is-focused");
-  }
-};
-
 const shouldAutoUpdateTitle = () => {
   if (state.title.locked || state.title.userEdited) return false;
   return !hasNoteContent() || !meetingNameInput.value.trim();
@@ -509,380 +421,6 @@ const syncPanelOpenState = () => {
 };
 
 
-// contenteditable suppresses a link's default click-to-navigate behavior
-// (so users can click into link text to edit it), so opening a link is an
-// explicit Cmd/Ctrl+Click instead of a plain click — see the notesInput
-// click listener below.
-const openLinkInNewTab = (url) => {
-  if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-    chrome.tabs.create({ url });
-  } else {
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
-};
-
-// Inserts a block-level element (heading, code block, ...) at `range`. If
-// that lands it inside an existing <p>/<div>, splits that parent around the
-// new block instead of leaving invalid block-inside-<p> nesting.
-const insertBlockElement = (range, blockEl) => {
-  range.insertNode(blockEl);
-  const parent = blockEl.parentElement;
-  if (!parent || parent === notesInput) return;
-  const tag = parent.tagName.toLowerCase();
-  if (tag !== "p" && tag !== "div") return;
-
-  const rest = document.createRange();
-  rest.setStartAfter(blockEl);
-  rest.setEndAfter(parent.lastChild || parent);
-  const restFragment = rest.extractContents();
-  const afterP = document.createElement("p");
-  if (restFragment.textContent?.trim()) {
-    afterP.appendChild(restFragment);
-  }
-
-  const beforeP = document.createElement("p");
-  const beforeRange = document.createRange();
-  beforeRange.selectNodeContents(parent);
-  beforeRange.setEndBefore(blockEl);
-  const beforeFragment = beforeRange.extractContents();
-  if (beforeFragment.textContent?.trim()) {
-    beforeP.appendChild(beforeFragment);
-  }
-
-  parent.parentNode?.insertBefore(beforeP, parent);
-  parent.parentNode?.insertBefore(blockEl, parent);
-  if (afterP.textContent?.trim()) {
-    parent.parentNode?.insertBefore(afterP, parent);
-  }
-  parent.remove();
-};
-
-// Plain-text paste inserts as ordinary prose (text + <br> per line), matching
-// what every other notes/document editor does by default. Earlier versions
-// of this app wrapped every paste in a code block on the theory that pasted
-// text is usually a snippet copied from the page being read — in practice
-// that made pasting an agenda, a paragraph to annotate, or any other normal
-// prose look broken (unexpectedly monospaced) the first time a user did it,
-// with no visible explanation or way to opt out. Captured page selections
-// (see insertSelectionWithLink) still go into a code block — that's a
-// deliberate "quoted external source, with a link back to it" affordance,
-// not a generic paste default, so it's unaffected by this change. See
-// docs/specs/rich-text-editor.md.
-const insertPastedTextAsPlainText = (text) => {
-  const selection = ensureSelectionInNotes();
-  if (!selection || selection.rangeCount === 0) return;
-  const normalized = text.replace(/\r\n?/g, "\n");
-  const range = selection.getRangeAt(0);
-  range.deleteContents();
-  const lines = normalized.split("\n");
-  const fragment = document.createDocumentFragment();
-  let lastNode = null;
-  lines.forEach((line, index) => {
-    if (index > 0) {
-      fragment.appendChild(document.createElement("br"));
-    }
-    if (line) {
-      lastNode = document.createTextNode(line);
-      fragment.appendChild(lastNode);
-    }
-  });
-  if (!fragment.childNodes.length) return;
-  range.insertNode(fragment);
-  const caretRange = document.createRange();
-  if (lastNode) {
-    caretRange.setStartAfter(lastNode);
-  } else {
-    caretRange.selectNodeContents(notesInput);
-    caretRange.collapse(false);
-  }
-  caretRange.collapse(true);
-  selection.removeAllRanges();
-  selection.addRange(caretRange);
-  state.editor.lastRange = caretRange.cloneRange();
-};
-
-const forceSemanticEditorFormatting = () => {
-  try {
-    document.execCommand("styleWithCSS", false, false);
-  } catch (error) {
-    // Some browser contexts do not expose this command; semantic cleanup
-    // still runs after edits.
-  }
-};
-
-const stripInlineEditorStyles = (root = notesInput) => {
-  if (!root?.querySelectorAll) return false;
-  let changed = false;
-  if (root.nodeType === Node.ELEMENT_NODE && root.hasAttribute?.("style")) {
-    root.removeAttribute("style");
-    changed = true;
-  }
-  root.querySelectorAll("[style]").forEach((element) => {
-    element.removeAttribute("style");
-    changed = true;
-  });
-  return changed;
-};
-
-const installInlineStyleSanitizer = () => {
-  if (typeof MutationObserver === "undefined" || !notesInput) return;
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      if (mutation.type === "attributes") {
-        stripInlineEditorStyles(mutation.target);
-        return;
-      }
-      mutation.addedNodes.forEach((node) => {
-        stripInlineEditorStyles(node);
-      });
-    });
-  });
-  observer.observe(notesInput, {
-    attributes: true,
-    attributeFilter: ["style"],
-    childList: true,
-    subtree: true,
-  });
-};
-
-const applyFormat = (format) => {
-  notesInput.focus();
-  forceSemanticEditorFormatting();
-  const selection = ensureSelectionInNotes();
-
-  switch (format) {
-    case "bold":
-      document.execCommand("bold", false, null);
-      break;
-    case "italic":
-      document.execCommand("italic", false, null);
-      break;
-    case "heading": {
-      if (!selection || selection.rangeCount === 0) return;
-      const headingRange = selection.getRangeAt(0);
-      const anchorNode = selection.anchorNode || selection.focusNode;
-      const existingHeading = anchorNode
-        ? findClosestTag(anchorNode, ["h1", "h2", "h3"])
-        : null;
-      if (existingHeading) {
-        const el = anchorNode?.nodeType === Node.ELEMENT_NODE
-          ? anchorNode
-          : anchorNode?.parentElement;
-        const headingEl = el?.closest?.(existingHeading);
-        if (headingEl) {
-          const parent = headingEl.parentNode;
-          while (headingEl.firstChild) {
-            parent.insertBefore(headingEl.firstChild, headingEl);
-          }
-          parent.removeChild(headingEl);
-          if (parent !== notesInput && !parent.textContent?.trim()) {
-            parent.remove();
-          }
-        }
-      } else {
-        const h2 = document.createElement("h2");
-        const fragment = headingRange.extractContents();
-        if (!fragment.textContent.trim()) {
-          h2.textContent = "Heading";
-        } else {
-          h2.appendChild(fragment);
-        }
-        insertBlockElement(headingRange, h2);
-      }
-      break;
-    }
-    case "ul":
-      document.execCommand("insertUnorderedList", false, null);
-      break;
-    case "ol":
-      document.execCommand("insertOrderedList", false, null);
-      break;
-    case "code":
-      if (!selection || selection.rangeCount === 0) return;
-      const codeRange = selection.getRangeAt(0);
-      const codeText = codeRange.toString() || "code";
-      const code = document.createElement("code");
-      code.textContent = codeText;
-      codeRange.deleteContents();
-      codeRange.insertNode(code);
-      break;
-    case "codeblock": {
-      if (!selection || selection.rangeCount === 0) return;
-      const codeBlockRange = selection.getRangeAt(0);
-      const anchorNode = selection.anchorNode || selection.focusNode;
-      const existingPre = anchorNode ? findClosestTag(anchorNode, ["pre"]) : null;
-      if (existingPre) {
-        const el = anchorNode?.nodeType === Node.ELEMENT_NODE
-          ? anchorNode
-          : anchorNode?.parentElement;
-        const preEl = el?.closest?.(existingPre);
-        if (preEl) {
-          const p = document.createElement("p");
-          const codeEl = preEl.querySelector("code") || preEl;
-          while (codeEl.firstChild) {
-            p.appendChild(codeEl.firstChild);
-          }
-          preEl.parentNode?.insertBefore(p, preEl);
-          preEl.remove();
-        }
-      } else {
-        const fragment = codeBlockRange.extractContents();
-        const pre = document.createElement("pre");
-        const codeBlock = document.createElement("code");
-        const isEmpty = !fragment.textContent?.trim();
-        if (isEmpty) {
-          // A literal placeholder text node here (e.g. "code") would let the
-          // browser replace the whole <code> with a styled <span> the moment
-          // the user selects-and-types over it, silently losing the code
-          // tag. An empty element anchored by a <br> is the standard
-          // contenteditable idiom for "focusable empty line" and keeps
-          // typing inside the actual <code> element.
-          codeBlock.appendChild(document.createElement("br"));
-        } else {
-          codeBlock.appendChild(fragment);
-        }
-        pre.appendChild(codeBlock);
-        insertBlockElement(codeBlockRange, pre);
-        if (!pre.nextSibling) {
-          pre.parentNode?.insertBefore(document.createElement("p"), null);
-        }
-        if (isEmpty) {
-          const caretRange = document.createRange();
-          caretRange.setStart(codeBlock, 0);
-          caretRange.collapse(true);
-          selection.removeAllRanges();
-          selection.addRange(caretRange);
-        }
-      }
-      break;
-    }
-    case "highlight": {
-      if (!selection || selection.rangeCount === 0) return;
-      const highlightRange = selection.getRangeAt(0);
-      const highlightAnchor = selection.anchorNode || selection.focusNode;
-      const existingMark = highlightAnchor
-        ? findClosestTag(highlightAnchor, ["mark"])
-        : null;
-      if (existingMark) {
-        const el = highlightAnchor?.nodeType === Node.ELEMENT_NODE
-          ? highlightAnchor
-          : highlightAnchor?.parentElement;
-        const markEl = el?.closest?.(existingMark);
-        if (markEl) {
-          const parent = markEl.parentNode;
-          while (markEl.firstChild) {
-            parent.insertBefore(markEl.firstChild, markEl);
-          }
-          parent.removeChild(markEl);
-        }
-      } else {
-        const fragment = highlightRange.extractContents();
-        const mark = document.createElement("mark");
-        if (!fragment.textContent?.trim()) {
-          mark.textContent = "highlight";
-        } else {
-          mark.appendChild(fragment);
-        }
-        highlightRange.insertNode(mark);
-      }
-      break;
-    }
-    case "timestamp": {
-      if (!selection || selection.rangeCount === 0) return;
-      const stampRange = selection.getRangeAt(0);
-      const now = new Date();
-      const stampNode = document.createTextNode(
-        `${pad2(now.getHours())}:${pad2(now.getMinutes())} — `
-      );
-      stampRange.deleteContents();
-      stampRange.insertNode(stampNode);
-      const caretRange = document.createRange();
-      caretRange.setStartAfter(stampNode);
-      caretRange.collapse(true);
-      selection.removeAllRanges();
-      selection.addRange(caretRange);
-      state.editor.lastRange = caretRange.cloneRange();
-      break;
-    }
-  }
-
-  stripInlineEditorStyles();
-  updateEditorStats();
-  debouncedSaveDraft();
-  updateToolbarState();
-};
-
-const isSelectionInNotes = () => {
-  const selection = window.getSelection();
-  if (!selection || !selection.anchorNode) return false;
-  return notesInput.contains(selection.anchorNode);
-};
-
-const findClosestTag = (node, tags) => {
-  let current = node;
-  while (current && current !== notesInput) {
-    if (current.nodeType === Node.ELEMENT_NODE) {
-      const tag = current.tagName.toLowerCase();
-      if (tags.includes(tag)) {
-        return tag;
-      }
-    }
-    current = current.parentNode;
-  }
-  return null;
-};
-
-const updateToolbarState = () => {
-  if (!toolbar) return;
-  const buttons = {
-    bold: toolbar.querySelector('[data-format="bold"]'),
-    italic: toolbar.querySelector('[data-format="italic"]'),
-    heading: toolbar.querySelector('[data-format="heading"]'),
-    ul: toolbar.querySelector('[data-format="ul"]'),
-    ol: toolbar.querySelector('[data-format="ol"]'),
-    codeblock: toolbar.querySelector('[data-format="codeblock"]'),
-    highlight: toolbar.querySelector('[data-format="highlight"]'),
-  };
-
-  if (!isSelectionInNotes()) {
-    Object.values(buttons).forEach((button) =>
-      button?.classList.remove("active")
-    );
-    return;
-  }
-
-  const safeQueryState = (command) => {
-    try {
-      return document.queryCommandState(command);
-    } catch (error) {
-      return false;
-    }
-  };
-
-  const selection = window.getSelection();
-  const anchorNode = selection?.anchorNode || selection?.focusNode;
-  const headingTag = anchorNode
-    ? findClosestTag(anchorNode, ["h1", "h2", "h3"])
-    : null;
-  const unorderedActive =
-    safeQueryState("insertUnorderedList") ||
-    Boolean(anchorNode && findClosestTag(anchorNode, ["ul"]));
-  const orderedActive =
-    safeQueryState("insertOrderedList") ||
-    Boolean(anchorNode && findClosestTag(anchorNode, ["ol"]));
-
-  const codeblockActive = Boolean(anchorNode && findClosestTag(anchorNode, ["pre"]));
-  const highlightActive = Boolean(anchorNode && findClosestTag(anchorNode, ["mark"]));
-
-  buttons.bold?.classList.toggle("active", safeQueryState("bold"));
-  buttons.italic?.classList.toggle("active", safeQueryState("italic"));
-  buttons.heading?.classList.toggle("active", Boolean(headingTag));
-  buttons.ul?.classList.toggle("active", unorderedActive);
-  buttons.ol?.classList.toggle("active", orderedActive);
-  buttons.codeblock?.classList.toggle("active", codeblockActive);
-  buttons.highlight?.classList.toggle("active", highlightActive);
-};
-
 const pluralize = (count, singular, plural = `${singular}s`) =>
   `${count} ${count === 1 ? singular : plural}`;
 
@@ -902,34 +440,13 @@ const countWords = (text) => {
   return normalized.split(/\s+/).filter(Boolean).length;
 };
 
-const getEditorSelectionText = () => {
-  const selection = window.getSelection();
-  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
-    return "";
-  }
-  if (
-    !notesInput.contains(selection.anchorNode) ||
-    !notesInput.contains(selection.focusNode)
-  ) {
-    return "";
-  }
-  return selection.toString();
-};
-
 const updateEditorStats = () => {
-  if (!wordCount || !characterCount) return;
-  const selectedText = getEditorSelectionText();
-  const text = selectedText || notesInput.textContent || "";
-  const words = countWords(text);
-  const characters = text.length;
-  wordCount.textContent = pluralize(words, "word");
-  characterCount.textContent = pluralize(characters, "character");
+  const text = (noteEditor.selectedText || noteEditor.text).replace(/(!\[[^\]\n]*\]\()data:image\/[^)\s]+\)/gi, "$1)");
+  wordCount.textContent = pluralize(countWords(text), "word");
+  characterCount.textContent = pluralize(text.length, "character");
 };
 
-const hasNoteContent = () => {
-  if ((notesInput.textContent || "").trim()) return true;
-  return Boolean(notesInput.querySelector("img, figure.image-attachment, pre"));
-};
+const hasNoteContent = () => Boolean(noteEditor.text.trim());
 
 const readFileAsDataUrl = (file) =>
   new Promise((resolve, reject) => {
@@ -939,60 +456,14 @@ const readFileAsDataUrl = (file) =>
     reader.readAsDataURL(file);
   });
 
-const createRemoteImagePlaceholder = ({ src, alt }) => {
-  const figure = document.createElement("figure");
-  figure.className = "image-attachment";
-  figure.contentEditable = "false";
-  figure.dataset.jotImageSrc = src;
-  figure.dataset.jotImageAlt = alt || "Image";
-  const badge = document.createElement("span");
-  badge.className = "image-attachment__badge";
-  badge.textContent = "Image";
-  const caption = document.createElement("figcaption");
-  caption.textContent = alt || "Web image";
-  figure.append(badge, caption);
-  return figure;
-};
-
-const createEditorImageNode = ({ src, alt = "Image" }) => {
+const markdownImage = ({ src, alt = "Image" }) => {
   const safeSrc = normalizeImageSrc(src);
-  if (!safeSrc) return null;
-  if (/^data:/i.test(safeSrc)) {
-    const img = document.createElement("img");
-    img.src = safeSrc;
-    img.alt = alt;
-    return img;
-  }
-  return createRemoteImagePlaceholder({ src: safeSrc, alt });
+  if (!safeSrc) return "";
+  const label = alt.replace(/[\r\n\[\]]/g, " ").trim() || "Image";
+  return `![${label}](${encodeMarkdownDestination(safeSrc)})`;
 };
 
-const insertImageIntoEditor = ({ src, alt = "Image" }) => {
-  const imageNode = createEditorImageNode({ src, alt });
-  if (!imageNode) return false;
-  notesInput.focus();
-  const block = document.createElement("p");
-  block.appendChild(imageNode);
-  const spacer = document.createElement("p");
-  spacer.appendChild(document.createElement("br"));
-  const fragment = document.createDocumentFragment();
-  fragment.append(block, spacer);
-  const range = getInsertRange();
-  if (!range) {
-    notesInput.appendChild(fragment);
-  } else {
-    range.deleteContents();
-    range.insertNode(fragment);
-    range.setStartAfter(spacer);
-    range.collapse(true);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    state.editor.lastRange = range.cloneRange();
-  }
-  updateEditorStats();
-  debouncedSaveDraft();
-  return true;
-};
+const encodeMarkdownDestination = (url) => url.replaceAll("(", "%28").replaceAll(")", "%29");
 
 const getClipboardImageFiles = (clipboard) => {
   const items = Array.from(clipboard?.items || []);
@@ -1021,50 +492,54 @@ const getClipboardHtmlImages = (clipboard) => {
 };
 
 const insertPastedImageFiles = async (files) => {
-  let inserted = 0;
+  const revision = noteEditor.revision;
+  const images = [];
   for (const file of files) {
-    const mimeType = (file.type || "").toLowerCase();
-    if (!SUPPORTED_IMAGE_TYPES.has(mimeType)) continue;
     if (file.size > MAX_PASTED_IMAGE_BYTES) {
-      showToast("Image is too large to paste.", {
-        timeoutMs: 2600,
-        variant: "error",
-      });
+      showToast("Image is too large to paste.", { timeoutMs: 2600, variant: "error" });
       continue;
     }
     try {
-      const dataUrl = await readFileAsDataUrl(file);
-      if (insertImageIntoEditor({ src: dataUrl, alt: file.name || "Pasted image" })) {
-        inserted += 1;
-      }
+      const src = await readFileAsDataUrl(file);
+      const image = markdownImage({ src, alt: file.name || "Pasted image" });
+      if (image) images.push(image);
     } catch (error) {
       reportError("Couldn't paste image.", error);
     }
   }
-  if (inserted) {
+  if (images.length && revision === noteEditor.revision) {
+    noteEditor.insert(images.join("\n\n"), { block: true });
     showToast("Image added.", { timeoutMs: 1600 });
   }
 };
 
-const insertRemoteImages = (images) => {
-  const inserted = images.filter((image) => insertImageIntoEditor(image)).length;
-  if (inserted) {
-    showToast("Image reference added.", { timeoutMs: 1600 });
+const handleNotePaste = (event) => {
+  const clipboard = event.clipboardData;
+  if (!clipboard) return false;
+  const files = getClipboardImageFiles(clipboard);
+  if (files.length) {
+    void insertPastedImageFiles(files);
+    return true;
   }
+  const images = getClipboardHtmlImages(clipboard).map(markdownImage).filter(Boolean);
+  if (!images.length) return false;
+  noteEditor.insert(images.join("\n\n"), { block: true });
+  showToast("Image reference added.", { timeoutMs: 1600 });
+  return true;
 };
 
 const getFormData = () => ({
   meetingName: meetingNameInput.value,
   meetingDate: meetingDateInput.value,
-  notes: htmlToMarkdown(notesInput.innerHTML),
+  notes: noteEditor.text,
   pageUrl: state.page.currentUrl,
   pageHistory: normalizePageHistory(state.page.history),
 });
 
 const getDraftData = (formData = getFormData()) => ({
   ...formData,
-  cursorOffset: state.editor.lastCaretOffset,
-  editorFocused: document.activeElement === notesInput,
+  cursorOffset: noteEditor.selection.head,
+  editorFocused: noteEditor.hasFocus,
   libraryEntryId: state.library.currentEntryId,
 });
 
@@ -1082,9 +557,7 @@ const setFormData = ({
   state.page.currentUrl = pageUrl || state.page.currentUrl;
   state.page.history = normalizePageHistory(savedPageHistory);
   state.library.currentEntryId = libraryEntryId || null;
-  notesInput.innerHTML = markdownToHtml(notes || "");
-  stripInlineEditorStyles();
-  removeLegacySourceLines();
+  noteEditor.setText(notes || "");
   updateEditorStats();
 };
 
@@ -1159,30 +632,12 @@ const datePickerController = createDatePicker({
   onChange: debouncedSaveDraft,
 });
 
-const resetEditorFormatting = () => {
-  notesInput.focus();
-  forceSemanticEditorFormatting();
-  document.execCommand("removeFormat", false, null);
-  try {
-    if (document.queryCommandState("bold")) {
-      document.execCommand("bold", false, null);
-    }
-    if (document.queryCommandState("italic")) {
-      document.execCommand("italic", false, null);
-    }
-  } catch (error) {
-    // Ignore if the browser doesn't support queryCommandState here.
-  }
-  stripInlineEditorStyles();
-  notesInput.blur();
-};
-
 // Library side effect of autosave, never of Save/Save As — see ADR-0007 and
 // docs/specs/note-library.md. `data` is the same pre-export
 // shape getFormData() already builds (Markdown with data-URI/remote image
 // references intact, not the attachments/-rewritten export form), so a
 // library entry can be reloaded straight back into the editor via
-// markdownToHtml with no extra reconstruction step. A failure here must
+// Markdown with no conversion step. A failure here must
 // never prevent the draft-storage write in persistDraft, so it only ever
 // reports softly (no window.alert, no throw).
 const persistNoteToLibrary = async (data) => {
@@ -1276,10 +731,8 @@ const openLibraryEntry = async (id) => {
     pageHistory: entry.pageHistory,
     libraryEntryId: entry.id,
   });
-  resetEditorFormatting();
   debouncedSaveDraft();
   setLibraryViewOpen(false);
-  notesInput.focus();
 };
 
 const deleteLibraryEntryPrompt = async (entry) => {
@@ -1565,6 +1018,7 @@ const setLibraryViewOpen = (open) => {
   if (libraryView) libraryView.hidden = !open;
   if (metaSection) metaSection.hidden = open;
   if (notesSection) notesSection.hidden = open;
+  toolbar.hidden = open;
   libraryToggleBtn?.classList.toggle("active", open);
   libraryToggleBtn?.setAttribute("aria-pressed", String(open));
   const sectionLabel = document.getElementById("panelSectionLabel");
@@ -1575,6 +1029,8 @@ const setLibraryViewOpen = (open) => {
   if (open) {
     loadLibraryList();
     librarySearchInput?.focus();
+  } else {
+    noteEditor.focus();
   }
 };
 
@@ -1971,7 +1427,7 @@ const handleSave = async () => {
       return;
     }
     showToast(`Exported to "${saveFolder.name}"`, { timeoutMs: 1800 });
-    notesInput.focus();
+    noteEditor.focus();
     return;
   }
 
@@ -2005,7 +1461,7 @@ const handleSave = async () => {
     hasAttachments ? "Exported note folder to Downloads" : "Exported to Downloads",
     { timeoutMs: 1800 }
   );
-  notesInput.focus();
+  noteEditor.focus();
 };
 
 const handleSaveAs = async ({ preferDirectoryPicker = true } = {}) => {
@@ -2056,7 +1512,7 @@ const handleSaveAs = async ({ preferDirectoryPicker = true } = {}) => {
         hasAttachments ? "Saved note and attachments." : "File saved.",
         { timeoutMs: 1800 }
       );
-      notesInput.focus();
+      noteEditor.focus();
       return;
     } catch (error) {
       reportError("Save failed. Please try another folder.", error);
@@ -2076,7 +1532,7 @@ const handleSaveAs = async ({ preferDirectoryPicker = true } = {}) => {
       hasAttachments ? "Exported note folder to Downloads" : "File saved.",
       { timeoutMs: 1800 }
     );
-    notesInput.focus();
+    noteEditor.focus();
   } catch (error) {
     reportError("Save failed. Please try again.", error);
     window.alert("Save failed. Please try again.");
@@ -2103,11 +1559,8 @@ const handleClear = async () => {
   } catch (error) {
     reportError("Couldn't clear the saved draft.", error);
   }
-  resetEditorFormatting();
-  notesInput.innerHTML = "";
   updateEditorStats();
   setLibraryViewOpen(false);
-  notesInput.focus();
 };
 
 const CONTEXT_MENU_DEDUPE_MS = 5000;
@@ -2254,82 +1707,12 @@ const handleMeetingNameInput = () => {
   debouncedSaveDraft();
 };
 
-const storeNotesSelection = () => {
-  const selection = window.getSelection();
-  if (!selection || selection.rangeCount === 0) return;
-  const range = selection.getRangeAt(0);
-  if (!notesInput.contains(range.startContainer)) return;
-  state.editor.lastRange = range.cloneRange();
-  const offset = getCaretOffset();
-  if (Number.isInteger(offset)) {
-    state.editor.lastCaretOffset = offset;
-  }
-};
-
-const getInsertRange = () => {
-  if (state.editor.lastRange && notesInput.contains(state.editor.lastRange.startContainer)) {
-    return state.editor.lastRange;
-  }
-  const selection = ensureSelectionInNotes();
-  if (selection && selection.rangeCount) {
-    const range = selection.getRangeAt(0);
-    state.editor.lastRange = range.cloneRange();
-    return range;
-  }
-  return null;
-};
-
 const insertSelectionWithLink = (text, url) => {
   if (!text) return;
   const normalizedUrl = normalizeUrl(url);
-  notesInput.focus();
-
-  // A captured page selection is a quoted external source with a link back
-  // to it, not generic prose — deliberately still goes in a code block (see
-  // insertPastedTextAsPlainText's comment for why a generic clipboard paste
-  // no longer does), with the clickable source link as its own paragraph
-  // directly below the block rather than inline with the text.
-  const pre = document.createElement("pre");
-  const code = document.createElement("code");
-  code.textContent = text.replace(/\r\n?/g, "\n");
-  pre.appendChild(code);
-
-  let linkP = null;
-  if (normalizedUrl) {
-    linkP = document.createElement("p");
-    const anchor = document.createElement("a");
-    anchor.href = normalizedUrl;
-    anchor.textContent = normalizedUrl;
-    anchor.target = "_blank";
-    anchor.rel = "noopener noreferrer";
-    anchor.title = `${normalizedUrl} — ⌘/Ctrl+Click to open`;
-    linkP.appendChild(anchor);
-  }
-
-  const spacer = document.createElement("p");
-  spacer.appendChild(document.createElement("br"));
-
-  const range = getInsertRange();
-  if (!range) {
-    notesInput.appendChild(pre);
-    if (linkP) notesInput.appendChild(linkP);
-    notesInput.appendChild(spacer);
-  } else {
-    range.deleteContents();
-    insertBlockElement(range, pre);
-    const afterPre = linkP || pre;
-    if (linkP) pre.parentNode?.insertBefore(linkP, pre.nextSibling);
-    afterPre.parentNode?.insertBefore(spacer, afterPre.nextSibling);
-  }
-
-  const caretRange = document.createRange();
-  caretRange.setStartAfter(spacer);
-  caretRange.collapse(true);
-  const selection = window.getSelection();
-  selection.removeAllRanges();
-  selection.addRange(caretRange);
-  state.editor.lastRange = caretRange.cloneRange();
-  updateEditorStats();
+  const block = fencedMarkdown(text.replace(/\r\n?/g, "\n"));
+  const source = normalizedUrl ? `\n\n<${normalizedUrl}>` : "";
+  noteEditor.insert(block + source, { block: true });
 };
 
 const attachTabListeners = () => {
@@ -2484,31 +1867,31 @@ const runPanelCommand = async (command) => {
       clearPendingPageSelection();
       return;
     case "format-bold":
-      applyFormat("bold");
+      noteEditor.format("bold");
       return;
     case "format-italic":
-      applyFormat("italic");
+      noteEditor.format("italic");
       return;
     case "format-heading":
-      applyFormat("heading");
+      noteEditor.format("heading");
       return;
     case "format-bullet-list":
-      applyFormat("ul");
+      noteEditor.format("ul");
       return;
     case "format-numbered-list":
-      applyFormat("ol");
+      noteEditor.format("ol");
       return;
     case "format-inline-code":
-      applyFormat("code");
+      noteEditor.format("code");
       return;
     case "format-code-block":
-      applyFormat("codeblock");
+      noteEditor.format("codeblock");
       return;
     case "format-highlight":
-      applyFormat("highlight");
+      noteEditor.format("highlight");
       return;
     case "insert-timestamp":
-      applyFormat("timestamp");
+      noteEditor.format("timestamp");
       return;
     case "focus-library-search":
       setLibraryViewOpen(true);
@@ -2538,8 +1921,6 @@ const runPanelCommand = async (command) => {
 const init = async () => {
   loadSaveFolder();
   // Time controls are rendered dynamically in the date picker.
-  forceSemanticEditorFormatting();
-  installInlineStyleSanitizer();
   let draft = null;
   try {
     const result = await storageGetMultiple([
@@ -2571,12 +1952,10 @@ const init = async () => {
   updateTitleLockButton();
   state.title.userEdited = Boolean(meetingNameInput.value.trim());
   state.initialized = true;
-  if (draft && Number.isInteger(draft.cursorOffset)) {
-    state.editor.lastCaretOffset = draft.cursorOffset;
-    if (draft.editorFocused) {
-      notesInput.focus();
-      requestAnimationFrame(() => restoreCaretOffset(draft.cursorOffset));
-    }
+  notesInput.inert = false;
+  toolbar.inert = false;
+  if (Number.isInteger(draft?.cursorOffset)) {
+    noteEditor.restoreCaret(draft.cursorOffset, draft.editorFocused);
   }
   updateTitleFromActiveTab().catch(() => {});
   if (isStandalone && Number.isInteger(sourceTabId)) {
@@ -2587,10 +1966,6 @@ const init = async () => {
       setPanelTabId(tab.id);
     }
   }
-  if (!notesInput.innerHTML.trim()) {
-    resetEditorFormatting();
-  }
-  updateToolbarState();
   updateEditorStats();
   syncPanelOpenState();
   consumeQueuedContextMenuSelections();
@@ -2636,74 +2011,23 @@ document.getElementById("selectionToEditorBtn").addEventListener("click", () => 
 meetingNameInput.addEventListener("input", handleMeetingNameInput);
 addSelectionBtn?.addEventListener("click", addPendingPageSelection);
 dismissSelectionBtn?.addEventListener("click", clearPendingPageSelection);
-notesInput.addEventListener("click", (event) => {
-  if (!(event.metaKey || event.ctrlKey)) return;
-  const link = event.target.closest?.("a[href]");
-  if (!link || !notesInput.contains(link)) return;
-  event.preventDefault();
-  openLinkInNewTab(link.href);
+const noteEditor = createNoteEditor(notesInput, {
+  onSave: handleSave,
+  onPaste: handleNotePaste,
+  normalizeImageSrc,
+  openLink(text) {
+    if (!/^(https?:|mailto:)/i.test(text)) return false;
+    const url = normalizeUrl(text);
+    if (!url) return false;
+    chrome.tabs.create({ url });
+    return true;
+  },
+  onUpdate(update) {
+    if (update.docChanged || update.selectionSet || update.focusChanged) updateEditorStats();
+    if (update.docChanged) debouncedSaveDraft();
+  },
 });
-notesInput.addEventListener("keyup", storeNotesSelection);
-notesInput.addEventListener("mouseup", storeNotesSelection);
-notesInput.addEventListener("focus", storeNotesSelection);
-notesInput.addEventListener("input", () => {
-  stripInlineEditorStyles();
-  storeNotesSelection();
-  updateEditorStats();
-  debouncedSaveDraft();
-});
-notesInput.addEventListener("paste", (event) => {
-  const clipboard = event.clipboardData;
-  if (!clipboard) return;
-  const imageFiles = getClipboardImageFiles(clipboard);
-  if (imageFiles.length) {
-    event.preventDefault();
-    insertPastedImageFiles(imageFiles);
-    return;
-  }
-  const htmlImages = getClipboardHtmlImages(clipboard);
-  if (htmlImages.length) {
-    event.preventDefault();
-    insertRemoteImages(htmlImages);
-    return;
-  }
-  event.preventDefault();
-  const text = clipboard.getData("text/plain");
-  if (!text) return;
-  const selection = window.getSelection();
-  const anchorNode = selection?.anchorNode;
-  const pastingIntoExistingCodeBlock =
-    anchorNode && findClosestTag(anchorNode, ["pre"]);
-  if (pastingIntoExistingCodeBlock) {
-    forceSemanticEditorFormatting();
-    document.execCommand("insertText", false, text);
-    stripInlineEditorStyles();
-    storeNotesSelection();
-    updateEditorStats();
-    debouncedSaveDraft();
-  } else {
-    insertPastedTextAsPlainText(text);
-    storeNotesSelection();
-    updateEditorStats();
-    debouncedSaveDraft();
-  }
-});
-
-notesInput.addEventListener("drop", (event) => {
-  event.preventDefault();
-  const text = event.dataTransfer?.getData("text/plain") || "";
-  if (text) {
-    notesInput.focus();
-    forceSemanticEditorFormatting();
-    document.execCommand("insertText", false, text);
-    stripInlineEditorStyles();
-    storeNotesSelection();
-    updateEditorStats();
-    debouncedSaveDraft();
-  }
-});
-
-// Removed toggle controls; source is always appended to notes.
+mountFormattingToolbar(toolbar, command => noteEditor.format(command));
 
 window.addEventListener("beforeunload", () => {
   saveDraft();
@@ -2749,61 +2073,8 @@ onboardingHintDismiss?.addEventListener("click", () => {
 openWindowButton?.addEventListener("click", detachSidebar);
 attachWindowButton?.addEventListener("click", reattachSidebar);
 
-// "More" menu: the same native <details> menu the editor uses. Close it after
-// an item runs, on an outside click, and on Escape (returning focus).
-const moreMenu = document.getElementById("moreMenu");
-const closeMoreMenu = (restoreFocus = false) => {
-  if (!moreMenu?.open) return;
-  moreMenu.open = false;
-  if (restoreFocus) moreMenu.querySelector("summary")?.focus();
-};
-document.addEventListener("click", (event) => {
-  if (!moreMenu?.open) return;
-  if (!moreMenu.contains(event.target)) closeMoreMenu();
-  else if (event.target.closest(".menu-panel button")) setTimeout(() => closeMoreMenu(), 0);
-});
-moreMenu?.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    event.stopPropagation();
-    closeMoreMenu(true);
-    return;
-  }
-  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-  const items = [...moreMenu.querySelectorAll(".menu-panel button")].filter((item) => item.offsetParent);
-  if (!items.length) return;
-  event.preventDefault();
-  if (!moreMenu.open) moreMenu.open = true;
-  const index = items.indexOf(document.activeElement);
-  const next = event.key === "ArrowDown" ? index + 1 : index - 1;
-  items[(next + items.length) % items.length].focus();
-});
+initializeMenus();
 
-toolbar?.addEventListener("mousedown", (e) => {
-  e.preventDefault();
-});
-
-toolbar?.addEventListener("click", (e) => {
-  const button = e.target.closest("button[data-format]");
-  if (button) {
-    applyFormat(button.dataset.format);
-  }
-});
-
-document.addEventListener("selectionchange", updateToolbarState);
-document.addEventListener("selectionchange", updateEditorStats);
-notesInput.addEventListener("keyup", updateToolbarState);
-notesInput.addEventListener("keyup", updateEditorStats);
-notesInput.addEventListener("mouseup", updateToolbarState);
-notesInput.addEventListener("mouseup", updateEditorStats);
-notesInput.addEventListener("focus", updateToolbarState);
-notesInput.addEventListener("focus", updateEditorStats);
-
-editorStack?.addEventListener("focusin", updateEditorStackFocus);
-editorStack?.addEventListener("focusout", () => {
-  window.setTimeout(updateEditorStackFocus, 0);
-});
-window.addEventListener("blur", updateEditorStackFocus);
-document.addEventListener("visibilitychange", updateEditorStackFocus);
 window.addEventListener("focus", () => {
   if (!state.initialized) return;
   updateTitleFromActiveTab().catch(() => {});
@@ -2832,57 +2103,6 @@ window.JotDebug = {
     chrome.runtime.sendMessage({ type: "CLEAR_DEBUG_LOGS" });
   },
 };
-
-// Only Bold/Italic have keyboard shortcuts. Every other toolbar-command
-// combo tried (Cmd/Ctrl+Shift+<digit/letter/;>, then Cmd/Ctrl+Alt+<letter>)
-// turned out to collide with something on the user's real machine — Cmd+E
-// got intercepted by another app, Cmd+Shift+; and the Cmd+Alt+<letter>
-// set never reached the page at all. Removed entirely at the user's
-// direction ("remove all shortcuts, they don't work") rather than attempt
-// a fourth combo; Bold/Italic are left in place since they were confirmed
-// working (likely because Chrome's contenteditable has built-in Cmd+B/
-// Cmd+I handling independent of this listener, unlike every other
-// command here). Don't reintroduce toolbar shortcuts without confirming
-// with a real keypress on a real machine first — see
-// docs/plan/roadmap.md.
-notesInput.addEventListener("keydown", (e) => {
-  const mod = e.metaKey || e.ctrlKey;
-  if (mod && !e.altKey && !e.shiftKey && e.key === "b") {
-    e.preventDefault();
-    applyFormat("bold");
-  }
-  if (mod && !e.altKey && !e.shiftKey && e.key === "i") {
-    e.preventDefault();
-    applyFormat("italic");
-  }
-  if (e.key === "Enter") {
-    const selection = window.getSelection();
-    const anchorNode = selection?.anchorNode;
-    // Inside a code block, Enter should insert a line break within the
-    // block, not split it into a new paragraph the way the browser's
-    // default contenteditable "insert paragraph" behavior would.
-    if (selection && anchorNode && findClosestTag(anchorNode, ["pre"])) {
-      e.preventDefault();
-      const range = selection.getRangeAt(0);
-      range.deleteContents();
-      // A caret left at the very end of a block's content (right after a
-      // lone trailing newline, with nothing after it) makes Chrome's text
-      // insertion land *before* that newline instead of at the caret — a
-      // caret at the true end of an editable region gets normalized that
-      // way. Appending a zero-width space after the newline gives the
-      // caret real content to sit between, avoiding the ambiguity. It's
-      // stripped back out in htmlToMarkdown so it never reaches saved notes.
-      const newline = document.createTextNode("\n\u200B");
-      range.insertNode(newline);
-      range.setStart(newline, 1);
-      range.setEnd(newline, 1);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      updateEditorStats();
-      debouncedSaveDraft();
-    }
-  }
-});
 
 init().catch((error) => {
   console.warn("Jot it! init failed:", error);

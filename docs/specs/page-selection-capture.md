@@ -30,8 +30,7 @@ copy-pasting.
 9. Clicking **Add selection** inserts the text as a code block
    (`insertSelectionWithLink`), with the clickable source link as its own
    paragraph directly below the block, at the last known caret position in
-   the editor — same "selected text defaults to a code block" treatment as
-   a clipboard paste, see [rich-text-editor.md](rich-text-editor.md#code-blocks).
+   the editor. See [Markdown note editor](rich-text-editor.md#code-blocks).
 
 ## Content script injection
 

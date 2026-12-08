@@ -8,7 +8,7 @@ another window — and bring it back later without losing draft state.
 
 ## Behavior
 
-- **Detach:** clicking **More → Detach panel** sends `DETACH_AND_OPEN {tabId}`.
+- **Detach:** clicking **Note menu → Detach panel** sends `DETACH_AND_OPEN {tabId}`.
   Background disables the docked panel for that tab
   (`sidePanel.setOptions({enabled:false})`) and opens a
   `chrome.windows.create({type:"popup"})`
@@ -23,8 +23,7 @@ another window — and bring it back later without losing draft state.
   `chrome.tabs.query({active:true})` — a standalone window has no "active
   tab" concept of its own; it tracks the tab it detached from, even if the
   user switches focus to other tabs.
-- **Reattach (explicit):** clicking the reattach control in the standalone
-  window directly calls `chrome.sidePanel.setOptions`/`open` for the source
+- **Reattach (explicit):** choosing **Reattach panel** in the standalone window’s note menu directly calls `chrome.sidePanel.setOptions`/`open` for the source
   tab, then `window.close()`.
 - **Reattach (implicit, window closed without clicking reattach):**
   `chrome.windows.onRemoved` in background best-effort re-enables and

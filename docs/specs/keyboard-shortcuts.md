@@ -44,8 +44,8 @@ The manifest registers commands for these stable UI actions:
 - Library: focus search, export all, toggle current-site filter, toggle
   multi-select, and delete the selected notes.
 
-Bold and Italic also retain Chrome's ordinary contenteditable Cmd/Ctrl+B/I
-behavior. Escape still closes the date picker.
+CodeMirror handles Ctrl/Cmd+B and Ctrl/Cmd+I for Markdown inside the editor.
+Ctrl/Cmd+S exports the focused note as Markdown. Escape closes the date picker.
 
 Save As invoked by a shortcut uses Chrome's Downloads Save As dialog. The
 directory picker is intentionally reserved for a direct click because the File

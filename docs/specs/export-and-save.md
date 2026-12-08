@@ -31,10 +31,11 @@ they're easy to regress:
   Notes with no images export as a single `.md` file — don't force the
   folder structure unconditionally, it's specifically gated on
   `hasAttachments`.
+- Export preserves body whitespace and adds a final line break when needed.
 
 ## Save vs. Save As
 
-Both live in the panel header's **More** menu (ADR-0016): notes autosave to the
+Both live in the panel header's **note menu**: notes autosave to the
 library, so file export is the secondary action.
 
 Both paths use `exportService.prepareNoteExport()`
