@@ -6,6 +6,7 @@
     "test": "node --test",
     "build": "node scripts/build-editor.mjs",
     "tokens": "node scripts/design-tokens.mjs",
+    "package": "node scripts/package-release.mjs",
     "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs"
   },
   "dependencies": {

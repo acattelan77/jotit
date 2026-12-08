@@ -280,7 +280,7 @@ the full policy.
   source modules and styles).
 - `editor/dist/`: the built editor bundle and third-party license notices,
   committed so the extension loads without a build step.
-- `scripts/`: the editor build script and Chromium browser checks.
+- `scripts/`: the editor build, design-token and release-packaging scripts, and the Chromium browser checks.
 - `test/`: unit tests (`npm test`).
 - `CHANGELOG.md`: user-facing changes per release.
 - `PRIVACY.md`: user-facing privacy policy.
@@ -289,3 +289,11 @@ the full policy.
 ## Release
 
 Use `RELEASE_CHECKLIST.md` before packaging or publishing the extension.
+To build the upload ZIP, commit your changes and run:
+
+```bash
+npm run package
+```
+
+This writes `artifacts/jot-it-<version>.zip` (the `artifacts/` folder is
+gitignored). Add `-- --list` to print the packaged files without writing.
