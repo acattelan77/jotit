@@ -165,7 +165,7 @@ Requires Chrome 116 or newer.
 
 1. Open the [latest release](https://github.com/acattelan77/jotit/releases/latest)
    and download `jot-it-<version>.zip`.
-2. Unzip it. This creates a folder such as `jot-it-1.9.0` containing only the
+2. Unzip it. This creates a folder such as `jot-it-1.10.0` containing only the
    files the extension needs.
 3. Open Chrome and go to `chrome://extensions`.
 4. Enable **Developer mode** in the top-right corner.
@@ -282,6 +282,7 @@ the full policy.
   committed so the extension loads without a build step.
 - `scripts/`: the editor build script and Chromium browser checks.
 - `test/`: unit tests (`npm test`).
+- `CHANGELOG.md`: user-facing changes per release.
 - `PRIVACY.md`: user-facing privacy policy.
 - `RELEASE_CHECKLIST.md`: pre-release checks for Chrome Web Store publishing.
 

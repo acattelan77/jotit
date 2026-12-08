@@ -1,0 +1,48 @@
+# Changelog
+
+User-facing changes to Jot it!, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions match
+`manifest.json`. Releases before 1.9.0 are recorded only in the git history
+and `docs/handoffs/log/`.
+
+## [1.10.0] — 2026-12-07
+
+One shared look for the side panel and the editor.
+
+### Changed
+- **Side panel and editor share one Material 3 theme**: the same colours,
+  font (Roboto), corner shapes, icon buttons, menus and status bar, in light
+  and dark. Colours are generated from Chrome's own blues and greys.
+- **Simpler side panel header**: New note, Library, Editor and a More (⋮)
+  menu. Save .md, Save as…, Copy note to editor and Detach/Reattach moved
+  into More; the "Open editor ↗ / Copy note to editor" buttons are gone.
+  Exporting a file now takes two clicks, since notes already save to the
+  library automatically.
+- **The note's title and date read as its heading**, with the note body as
+  the only card. The footer is now a status bar, like the editor's.
+- **Library**: a rounded search field, a lighter sort menu, filter chips that
+  show a ✓ when on, and borderless note rows. Save and Delete appear when you
+  hover over or tab to a row (always shown on touch screens). The note that's
+  currently open is highlighted, and the header reads "Jot it! | Library".
+- **Date picker**: round day cells, the selected day filled, today outlined,
+  and larger time buttons.
+- The intro tip is rewritten for the new layout, and the page-selection
+  action "Edit text ↗" is renamed "Open in editor".
+- The editor now uses Roboto instead of Inter; the unused Inter font was
+  removed from the package.
+
+### Fixed
+- When the editor tab was active, the side panel took its title (for example
+  "● Untitled 1.txt — Jot it!") as the note's title. The panel now ignores
+  Jot it's own pages.
+- The date picker's controls are no longer squashed to 26px tall.
+
+## [1.9.0] — 2026-12-07
+
+### Added
+- Editor syntax colouring for XML, Shell (Bash), C/C++, Java, PHP, Go, Rust,
+  TOML, INI/Properties and Dockerfile, with filename detection.
+- Fenced code blocks in Markdown documents are coloured in their language.
+
+[1.10.0]: https://github.com/acattelan77/jotit/compare/1770028...8f257a9
+[1.9.0]: https://github.com/acattelan77/jotit/commit/1770028
