@@ -12,6 +12,7 @@ import { openEditor } from "./editor/launch.mjs";
 import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
 import { initializeMenus } from "./lib/editor-menus.mjs";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
+import { mountEditorZoom } from "./lib/editor-zoom.mjs";
 
 const STORAGE_KEY = "noteDraft";
 const meetingNameInput = document.getElementById("meetingName");
@@ -2027,6 +2028,7 @@ const noteEditor = createNoteEditor(notesInput, {
   },
 });
 mountFormattingToolbar(toolbar, command => noteEditor.format(command));
+mountEditorZoom(document.getElementById("editorZoom"), noteEditor.requestMeasure);
 
 window.addEventListener("beforeunload", () => {
   saveDraft();

@@ -36,6 +36,7 @@ import { createIcon, initializeInterface, revealActiveTab } from "./interface.mj
 import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, proseTypography, sourceEditorExtensions } from "./source-editor.mjs";
 import { applyMarkdownFormat } from "./markdown-format.mjs";
 import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
+import { mountEditorZoom } from "../lib/editor-zoom.mjs";
 
 const $ = id => document.getElementById(id);
 const store = createEditorStore();
@@ -658,6 +659,9 @@ async function withMutation(action) {
 }
 async function initialize() {
   initializeInterface();
+  mountEditorZoom($("editorZoom"), () => {
+    document.querySelectorAll(".cm-editor").forEach(element => EditorView.findFromDOM(element)?.requestMeasure());
+  });
   mountFormattingToolbar($("workspaceFormatting"), command => {
     if (canFormat()) applyMarkdownFormat(view, command);
   });

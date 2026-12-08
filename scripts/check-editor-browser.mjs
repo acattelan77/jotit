@@ -168,12 +168,24 @@ try {
   assert.ok(metadata.y + metadata.height <= formattingBar.y, "Formatting follows the note title and date");
   assert.equal(formattingBar.y + formattingBar.height, editor.y, "Formatting sits directly above the writing area");
   assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth), 320);
+  const titleSize = await panel.locator("#meetingName").evaluate(element => getComputedStyle(element).fontSize);
+  await panel.getByRole("button", { name: "Zoom in text", exact: true }).click();
+  assert.ok(await note.evaluate(element => parseFloat(getComputedStyle(element).fontSize) > 14));
+  assert.equal(await panel.locator("#meetingName").evaluate(element => getComputedStyle(element).fontSize), titleSize);
+  await page.waitForFunction(() => document.documentElement.dataset.editorZoom === "110");
+  await page.getByRole("button", { name: "Zoom out text", exact: true }).click();
+  await panel.waitForFunction(() => document.documentElement.dataset.editorZoom === "100");
+  await panel.getByRole("button", { name: "Zoom out text", exact: true }).click();
+  assert.ok(await note.evaluate(element => parseFloat(getComputedStyle(element).fontSize) < 14));
   await note.press("ControlOrMeta+a");
   await panel.getByRole("button", { name: "Bold", exact: true }).click();
   assert.match(await note.innerText(), /\*\*A note copied to the editor\*\*/);
   await panel.waitForFunction(async () => (await chrome.storage.local.get("noteDraft")).noteDraft?.notes.startsWith("**A note copied"));
   await panel.reload();
   await panel.waitForFunction(() => document.querySelector("#notes .cm-content")?.textContent.includes("**A note copied"));
+  await panel.waitForFunction(() => document.documentElement.dataset.editorZoom === "90");
+  await panel.getByRole("button", { name: "Reset text zoom to 100% (currently 90%)" }).click();
+  assert.equal(await note.evaluate(element => getComputedStyle(element).fontSize), "14px");
   await panel.evaluate(() => {
     chrome.downloads.download = (options, callback) => {
       fetch(options.url).then(response => response.text()).then(text => {

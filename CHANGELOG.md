@@ -5,6 +5,14 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [1.11.3] — 2026-12-08
+
+### Added
+
+- Zoom the writing area from 75% to 200% in the sidebar and full editor.
+  Click the percentage to reset to 100%. Both editors share the setting
+  and restore it after a reload.
+
 ## [1.11.2] — 2026-12-07
 
 ### Changed
@@ -75,6 +83,7 @@ One shared look for the side panel and the editor.
   TOML, INI/Properties and Dockerfile, with filename detection.
 - Fenced code blocks in Markdown documents are coloured in their language.
 
+[1.11.3]: https://github.com/acattelan77/jotit/compare/v1.11.2...v1.11.3
 [1.11.2]: https://github.com/acattelan77/jotit/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/acattelan77/jotit/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/acattelan77/jotit/compare/v1.10.0...v1.11.0

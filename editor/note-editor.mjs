@@ -77,6 +77,7 @@ export function createNoteEditor(parent, { onUpdate, onSave, onPaste, openLink, 
     get hasFocus() { return view.hasFocus; },
     get revision() { return revision; },
     focus: () => view.focus(),
+    requestMeasure: () => view.requestMeasure(),
     setText(text) {
       revision++;
       reset(text);
