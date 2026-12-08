@@ -9,6 +9,10 @@ duplicated on the toolbar; they are reached through the File menu, Mod+S and the
 command palette. Language, indentation and wrapping are
 per-document controls in the status bar alongside distinct file-save and local
 recovery statuses. Do not combine recovery with an indication of disk saving.
+The status bar has − and + controls for text zoom from 75% to 200%.
+Clicking the percentage resets it to 100%. Zoom applies to the writing area
+in both split panes and comparison views. The sidebar shares the setting,
+which persists locally across reloads.
 
 File offers new plain text and Markdown documents, opening, recent folders,
 saving and replacement recovery. Edit

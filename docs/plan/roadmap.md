@@ -14,6 +14,7 @@ sidebar opens directly to the draft and groups note actions in one vertical
 menu. The formatting bar sits at the top of the writing area, below the
 note title and date. Notes, Markdown and plain text use Roboto in the writing
 area. See [ADR-0017](../decisions/0017-shared-codemirror-notes.md).
+Both writing surfaces share a persistent text zoom control.
 
 CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
 The 1.8.1 editor redesign adds compact menus/icons, status controls and a

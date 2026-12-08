@@ -206,6 +206,7 @@ panel reload.
 | `titleLockEnabled` | boolean | panel | panel |
 | `debugLogsEnabled` | boolean | any context (debug console) | all three contexts, via `chrome.storage.onChanged` |
 | `onboardingHintDismissed` | boolean | panel | panel |
+| `editorTextZoom` | percentage from 75 to 200, default 100 | panel and workspace | panel and workspace via `chrome.storage.onChanged` |
 
 The remembered save folder is not in `chrome.storage` (a
 `FileSystemDirectoryHandle` is not JSON-serializable): it lives in the

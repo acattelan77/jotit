@@ -1,11 +1,44 @@
 /* Shared CodeMirror surface and Markdown toolbar. */
 .cm-editor { height: 100%; font-size: 14px; }
-.cm-scroller { overflow: auto; font-family: var(--font-mono); line-height: 1.65; }
+.cm-editor .cm-scroller { overflow: auto; font-family: var(--font-mono); font-size: var(--editor-zoom, 100%); line-height: 1.65; }
 .cm-editor.cm-prose .cm-content { font-family: var(--font-sans); }
 .cm-content { padding-block: 20px; }
 .cm-line { padding-left: 12px !important; }
 .cm-gutters { border: 0 !important; font-size: 12px; }
 .cm-activeLineGutter { color: var(--accent); }
+
+:root[data-editor-zoom="75"] { --editor-zoom: 75%; }
+:root[data-editor-zoom="90"] { --editor-zoom: 90%; }
+:root[data-editor-zoom="110"] { --editor-zoom: 110%; }
+:root[data-editor-zoom="125"] { --editor-zoom: 125%; }
+:root[data-editor-zoom="150"] { --editor-zoom: 150%; }
+:root[data-editor-zoom="175"] { --editor-zoom: 175%; }
+:root[data-editor-zoom="200"] { --editor-zoom: 200%; }
+
+.editor-zoom {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.editor-zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.editor-zoom button:hover { background: var(--surface-ghost-hover); color: var(--accent-strong); }
+.editor-zoom button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.editor-zoom button[aria-disabled="true"] { opacity: .5; cursor: default; }
+.editor-zoom .editor-zoom__reset { min-width: 34px; font-variant-numeric: tabular-nums; }
 
 .formatting-toolbar {
   display: flex;

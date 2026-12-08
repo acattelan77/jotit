@@ -5,7 +5,7 @@ CodeMirror. The writing surface uses Roboto, line
 numbers, active-line highlight and light/dark colours, with wrapping on to
 fit the panel. The title, date and pending capture sit above the document.
 The status bar shows the Markdown format and counts for the current
-selection or body.
+selection or body. It also has the shared [text zoom controls](editor-interface.md#layout-and-discovery).
 
 ## Formatting
 

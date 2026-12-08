@@ -413,6 +413,7 @@ h1 small {
 }
 
 .note-format { margin-right: auto; }
+.note-counts { display: inline-flex; gap: 6px; white-space: nowrap; }
 .editor-stats__separator { color: var(--icon-muted); }
 
 .library-view {
