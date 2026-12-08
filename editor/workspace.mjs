@@ -163,12 +163,12 @@ function makeState(doc) {
       }
     }),
     EditorView.theme({
-      "&": { color: "var(--text)", backgroundColor: "var(--surface)" },
-      ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted)", borderColor: "var(--border)" },
-      ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--tonal)" },
-      ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--text)" },
-      "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--tonal)" },
-      ".cm-panels, .cm-tooltip": { color: "var(--text)", backgroundColor: "var(--bg)" },
+      "&": { color: "var(--ink)", backgroundColor: "var(--surface)" },
+      ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted-soft)", borderColor: "var(--border)" },
+      ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--accent-faint)" },
+      ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--ink)" },
+      "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--accent-faint)" },
+      ".cm-panels, .cm-tooltip": { color: "var(--ink)", backgroundColor: "var(--bg)" },
     }),
   ];
   let selection;

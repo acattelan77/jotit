@@ -4,143 +4,55 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Jot it!</title>
+    <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="sidepanel.css" />
   </head>
   <body>
     <main class="panel">
       <header class="panel__header">
         <div class="panel__title">
-          <img class="app-icon" src="icons/icon_48.png" alt="" width="26" height="26" />
-          <h1>Jot it!</h1>
+          <img class="app-icon" src="icons/icon_48.png" alt="" width="28" height="28" />
+          <h1>Jot it!<small id="panelSectionLabel">Notes</small></h1>
         </div>
         <div class="panel__actions">
-          <button
-            id="clearBtn"
-            class="ghost icon-button"
-            type="button"
-            aria-label="New note"
-            title="New note"
-            data-label="New"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
+          <button id="clearBtn" class="ghost icon-button" type="button" aria-label="New note" title="New note" data-label="New note">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
           </button>
-          <button
-            id="saveBtn"
-            class="ghost icon-button"
-            type="button"
-            aria-label="Save .md"
-            title="Save .md"
-            data-label="Save"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
+          <button id="libraryToggleBtn" class="ghost icon-button" type="button" aria-label="Note library" title="Note library" data-label="Library" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="3" y="4" width="18" height="4" rx="1" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" /><line x1="10" y1="12" x2="14" y2="12" /></svg>
           </button>
-          <button
-            id="saveAsBtn"
-            class="ghost icon-button"
-            type="button"
-            aria-label="Save as..."
-            title="Save as..."
-            data-label="Save as"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-              <polyline points="17 21 17 13 7 13 7 21" />
-              <polyline points="7 3 7 8 15 8" />
-            </svg>
+          <button id="openEditorBtn" class="ghost icon-button" type="button" aria-label="Open the text editor" title="Open the text editor in a tab" data-label="Editor">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M10 12l-2 2 2 2m4-4 2 2-2 2"/></svg>
           </button>
-          <button
-            id="libraryToggleBtn"
-            class="ghost icon-button"
-            type="button"
-            aria-label="Note library"
-            title="Note library"
-            data-label="Library"
-            aria-pressed="false"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect x="3" y="4" width="18" height="4" rx="1" />
-              <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
-              <line x1="10" y1="12" x2="14" y2="12" />
-            </svg>
-          </button>
-          <button
-            id="attachWindow"
-            class="ghost icon-button"
-            type="button"
-            aria-label="Reattach sidebar"
-            title="Reattach sidebar"
-            data-label="Reattach"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect x="3" y="3" width="14" height="14" rx="2" ry="2" />
-              <path d="M10 10l11 11" />
-              <path d="M21 15v6h-6" />
-            </svg>
-          </button>
-          <button
-            id="openWindow"
-            class="ghost icon-button"
-            type="button"
-            aria-label="Detach sidebar"
-            title="Detach sidebar"
-            data-label="Detach"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect x="3" y="7" width="14" height="14" rx="2" ry="2" />
-              <path d="M10 14l11-11" />
-              <path d="M15 3h6v6" />
-            </svg>
-          </button>
+          <details id="moreMenu" class="action-menu">
+            <summary class="ghost icon-button" aria-label="More actions" title="More actions" data-label="More">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+            </summary>
+            <div class="menu-panel" role="group" aria-label="More actions">
+              <button id="saveBtn" type="button" title="Export this note as a Markdown file">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Save .md</span>
+              </button>
+              <button id="saveAsBtn" type="button" title="Export this note and choose where it goes">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg><span>Save as…</span>
+              </button>
+              <button id="editNoteAsTextBtn" type="button" title="Open an independent Markdown copy; this note stays in your library">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h9l3 3v12H9z"/><path d="M15 21H3V7h3"/></svg><span>Copy note to editor</span>
+              </button>
+              <hr />
+              <button id="openWindow" type="button" title="Open Jot it! in its own window">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="3" y="7" width="14" height="14" rx="2" ry="2" /><path d="M10 14l11-11" /><path d="M15 3h6v6" /></svg><span>Detach panel</span>
+              </button>
+              <button id="attachWindow" type="button" title="Move Jot it! back into the side panel">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="3" y="3" width="14" height="14" rx="2" ry="2" /><path d="M10 10l11 11" /><path d="M21 15v6h-6" /></svg><span>Reattach panel</span>
+              </button>
+            </div>
+          </details>
         </div>
       </header>
-
-      <nav class="editor-launch" aria-label="Text editor">
-        <button id="openEditorBtn" type="button">Open editor ↗</button>
-        <button id="editNoteAsTextBtn" type="button" title="Open an independent Markdown copy; this note stays in your library">Copy note to editor</button>
-      </nav>
-
       <div id="onboardingHint" class="onboarding-hint" role="status" hidden>
         <span class="onboarding-hint__text">
-          Notes save automatically as you type — <strong>Save</strong>/<strong>Save as</strong>
-          are just for exporting to disk. Click <strong>Library</strong> above to find
-          everything you've written.
+          Notes save automatically as you type. Find them all in <strong>Library</strong>;
+          use <strong>More</strong> to export a file or copy a note to the editor.
         </span>
         <button
           id="onboardingHintDismiss"
@@ -304,7 +216,7 @@
             <button id="addSelectionBtn" class="selection-capture__add" type="button">
               Add selection
             </button>
-            <button id="selectionToEditorBtn" class="selection-capture__add" type="button" title="Open this selection as a separate text document">Edit text ↗</button>
+            <button id="selectionToEditorBtn" class="selection-capture__add" type="button" title="Open this selection as a separate text document">Open in editor</button>
             <button
               id="dismissSelectionBtn"
               class="selection-capture__dismiss"

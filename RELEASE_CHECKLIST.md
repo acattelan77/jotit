@@ -169,6 +169,7 @@
   - `manifest.json`
   - `background.js`
   - `content-selection.js`
+  - `theme.css`
   - `sidepanel.html`
   - `sidepanel.css`
   - `sidepanel.js`

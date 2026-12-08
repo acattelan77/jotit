@@ -8,7 +8,7 @@ another window — and bring it back later without losing draft state.
 
 ## Behavior
 
-- **Detach:** clicking the detach control sends `DETACH_AND_OPEN {tabId}`.
+- **Detach:** clicking **More → Detach panel** sends `DETACH_AND_OPEN {tabId}`.
   Background disables the docked panel for that tab
   (`sidePanel.setOptions({enabled:false})`) and opens a
   `chrome.windows.create({type:"popup"})`

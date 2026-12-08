@@ -9,366 +9,60 @@
 <x-dc>
 <helmet>
   <meta name="design_doc_mode" content="canvas">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <style>
-    body { margin:0; background:#eef2f7; }
-  </style>
+  <link rel="stylesheet" href="./mockups.css">
+  <style>body { margin: 0; }</style>
 </helmet>
-
-<div style="font-family:'Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;padding:48px;display:flex;flex-direction:column;gap:56px;min-width:1900px;">
-
-  <div>
-    <div style="font-size:13px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:#5f6368;margin-bottom:6px;">Jot it! — Design System v3</div>
-    <div style="font-size:32px;font-weight:700;color:#1f1f1f;">Chrome native — Material 3</div>
-    <div style="font-size:15px;color:#444746;margin-top:6px;max-width:680px;line-height:1.5;">Flat fills, circular icon buttons, and Google's own cool gray + blue palette — built to sit flush inside Chrome's side panel instead of looking like a separate app. Supersedes the warm/Apple-styled v2 (kept at <a href="Jot it - New Design System v2 (warm).dc.html" style="color:#0b57d0;">v2 (warm)</a>).</div>
-  </div>
-
-  <!-- FOUNDATIONS -->
-  <div style="display:flex;flex-direction:column;gap:20px;">
-    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#5f6368;">Foundations</div>
-
-    <div style="display:flex;gap:20px;flex-wrap:wrap;">
-      <!-- Color palette -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:420px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;margin-bottom:14px;">Color palette</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
-          <div><div style="height:52px;border-radius:12px;background:#f8fafd;border:1px solid #dadce0;"></div><div style="font-size:11px;color:#444746;margin-top:6px;">Page bg</div></div>
-          <div><div style="height:52px;border-radius:12px;background:#ffffff;border:1px solid #dadce0;"></div><div style="font-size:11px;color:#444746;margin-top:6px;">Surface</div></div>
-          <div><div style="height:52px;border-radius:12px;background:#eaf1fb;"></div><div style="font-size:11px;color:#444746;margin-top:6px;">Surface muted</div></div>
-          <div><div style="height:52px;border-radius:12px;background:#dadce0;"></div><div style="font-size:11px;color:#444746;margin-top:6px;">Border</div></div>
-          <div><div style="height:52px;border-radius:12px;background:#0b57d0;"></div><div style="font-size:11px;color:#444746;margin-top:6px;">Accent</div></div>
-          <div><div style="height:52px;border-radius:12px;background:#d3e3fd;"></div><div style="font-size:11px;color:#444746;margin-top:6px;">Accent soft</div></div>
-          <div><div style="height:52px;border-radius:12px;background:#1f1f1f;"></div><div style="font-size:11px;color:#444746;margin-top:6px;">Ink</div></div>
-          <div><div style="height:52px;border-radius:12px;background:#5f6368;"></div><div style="font-size:11px;color:#444746;margin-top:6px;">Muted text</div></div>
-        </div>
-      </div>
-
-      <!-- Type scale -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:420px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;margin-bottom:14px;">Type — Roboto</div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:24px;font-weight:700;color:#1f1f1f;">Jot it!</div>
-          <div style="font-size:16px;font-weight:700;color:#1f1f1f;">Section heading</div>
-          <div style="font-size:15px;font-weight:400;color:#1f1f1f;line-height:1.6;">Body text sits at 15px with 1.6 line-height for comfortable reading in a narrow panel.</div>
-          <div style="font-size:12px;font-weight:500;color:#5f6368;">Caption / metadata — 12px</div>
-        </div>
-      </div>
-
-      <!-- Shape & controls -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:420px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;margin-bottom:14px;">Shape &amp; controls</div>
-        <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;">
-          <button style="background:#0b57d0;color:#fff;border:none;border-radius:20px;padding:10px 18px;font-size:13px;font-weight:700;font-family:inherit;box-shadow:0 1px 2px rgba(11,87,208,0.3),0 3px 8px rgba(11,87,208,0.18);">Primary</button>
-          <button style="background:transparent;color:#1f1f1f;border:1px solid #dadce0;border-radius:20px;padding:10px 18px;font-size:13px;font-weight:700;font-family:inherit;">Ghost</button>
-          <button style="width:38px;height:38px;border-radius:50%;background:transparent;border:none;color:#444746;display:flex;align-items:center;justify-content:center;">
-            <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-        </div>
-        <div style="display:flex;gap:14px;font-size:11px;color:#5f6368;">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:38px;height:38px;background:#eaf1fb;border-radius:50%;"></div>circle</div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:38px;height:38px;background:#eaf1fb;border-radius:10px;"></div>10px</div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:38px;height:38px;background:#eaf1fb;border-radius:16px;"></div>16px</div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:38px;height:38px;background:#eaf1fb;border-radius:24px;"></div>24px</div>
-        </div>
-      </div>
-
-      <!-- App icon -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:280px;display:flex;flex-direction:column;align-items:center;gap:14px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;align-self:flex-start;">App icon</div>
-        <div style="width:96px;height:96px;border-radius:22px;background:#0b57d0;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(11,87,208,0.3),0 4px 12px rgba(11,87,208,0.2);">
-          <div style="font-size:44px;font-weight:700;color:#fff;font-family:'Roboto',sans-serif;letter-spacing:-0.02em;">j!</div>
-        </div>
-        <div style="font-size:11px;color:#5f6368;text-align:center;">Same mark, flat fill, no gradient — reads as Material, not iOS.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SIDEPANEL LIGHT -->
-  <div style="display:flex;flex-direction:column;gap:16px;">
-    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#5f6368;">Sidepanel — Light</div>
-    <div style="width:360px;height:640px;background:#f8fafd;display:flex;flex-direction:column;gap:14px;padding:20px 20px 18px;color:#1f1f1f;overflow:hidden;position:relative;border-radius:18px;box-shadow:0 1px 2px rgba(31,31,31,0.15),0 8px 30px rgba(31,31,31,0.12);">
-
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:26px;height:26px;border-radius:6px;background:#0b57d0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;">j!</div>
-          <h1 style="margin:0;font-size:19px;font-weight:700;letter-spacing:0.1px;white-space:nowrap;">Jot it!</h1>
-        </div>
-        <div style="display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
-          <button style="width:32px;height:32px;padding:0;border-radius:50%;background:transparent;color:#444746;border:none;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;border-radius:50%;background:transparent;color:#444746;border:none;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;border-radius:50%;background:#eaf1fb;color:#0842a0;border:none;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2" ry="2"/><path d="M10 14l11-11"/><path d="M15 3h6v6"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div style="display:flex;gap:8px;align-items:center;padding:11px 14px;border:1px solid #dadce0;border-radius:16px;background:#fff;">
-          <input value="Q3 Roadmap Sync" style="flex:1;min-width:0;border:none;background:transparent;padding:0;font-size:14px;color:#1f1f1f;outline:none;font-family:inherit;font-weight:500;" />
-          <button style="height:28px;width:28px;min-width:28px;padding:0;border-radius:50%;border:none;background:transparent;color:#5f6368;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" ry="2"/><path d="M9 11V7a4 4 0 0 1 7 -3"/></svg>
-          </button>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;padding:11px 14px;border:1px solid #dadce0;border-radius:16px;background:#fff;">
-          <button style="flex:1;text-align:left;font-size:14px;font-weight:500;color:#1f1f1f;background:transparent;border:none;padding:0 2px;font-family:inherit;">Wed, Jul 9 · 2:45 PM</button>
-          <button style="height:28px;width:28px;min-width:28px;padding:0;border-radius:50%;border:none;background:transparent;color:#5f6368;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          </button>
-          <button style="height:28px;width:28px;min-width:28px;padding:0;border-radius:50%;border:none;background:transparent;color:#5f6368;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div style="flex:1;min-height:0;display:flex;flex-direction:column;">
-        <div style="display:flex;gap:2px;padding:6px 10px;background:#eaf1fb;border:1px solid #dadce0;border-bottom:none;border-radius:14px 14px 0 0;">
-          <button style="width:32px;height:32px;padding:0;background:#d3e3fd;border:none;border-radius:50%;color:#0842a0;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#444746;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#444746;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="4" x2="6" y2="20"/><line x1="18" y1="4" x2="18" y2="20"/><line x1="6" y1="12" x2="18" y2="12"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#444746;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#444746;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#444746;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 1 0-7l1-1a5 5 0 0 1 7 7l-1 1"/><path d="M14 11a5 5 0 0 1 0 7l-1 1a5 5 0 0 1-7-7l1-1"/></svg>
-          </button>
-        </div>
-        <div style="flex:1;overflow:auto;border:1px solid #dadce0;border-radius:0 0 14px 14px;padding:12px 14px 14px;background:#fff;font-size:15px;line-height:1.7;">
-          <div style="margin:0 0 0.35em;font-weight:700;font-size:1.15em;">Decisions</div>
-          <ul style="margin:0.4em 0;padding-left:1.4em;">
-            <li style="margin:0.25em 0;">Ship <strong style="font-weight:700;">v1.3</strong> by end of sprint</li>
-            <li style="margin:0.25em 0;">Move export settings into <em>Settings</em> panel</li>
-          </ul>
-          <div style="margin:0.5em 0;">Follow-ups: sync with design on <code style="font-family:'SF Mono',Menlo,monospace;font-size:0.9em;background:#eaf1fb;padding:2px 6px;border-radius:5px;color:#0b57d0;">icon set</code></div>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:flex-end;">
-        <span style="font-size:11px;color:#5f6368;">v. 1.3.0</span>
-      </div>
-
-      <div style="position:absolute;left:16px;bottom:44px;background:#1f1f1f;color:#f8fafd;border-radius:8px;padding:9px 16px;font-size:12px;font-weight:500;box-shadow:0 4px 14px rgba(0,0,0,0.25);">Saved</div>
-    </div>
-  </div>
-
-  <!-- SIDEPANEL DARK -->
-  <div style="display:flex;flex-direction:column;gap:16px;">
-    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#5f6368;">Sidepanel — Dark</div>
-    <div style="width:360px;height:640px;background:#1f1f20;display:flex;flex-direction:column;gap:14px;padding:20px 20px 18px;color:#e8eaed;overflow:hidden;position:relative;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,0.5);">
-
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:26px;height:26px;border-radius:6px;background:#a8c7fa;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#062e6f;flex-shrink:0;">j!</div>
-          <h1 style="margin:0;font-size:19px;font-weight:700;letter-spacing:0.1px;white-space:nowrap;color:#e8eaed;">Jot it!</h1>
-        </div>
-        <div style="display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
-          <button style="width:32px;height:32px;padding:0;border-radius:50%;background:transparent;color:#9aa0a6;border:none;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;border-radius:50%;background:transparent;color:#9aa0a6;border:none;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;border-radius:50%;background:#33415e;color:#d3e3fd;border:none;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2" ry="2"/><path d="M10 14l11-11"/><path d="M15 3h6v6"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div style="display:flex;gap:8px;align-items:center;padding:11px 14px;border:1px solid #3c4043;border-radius:16px;background:#282a2d;">
-          <input value="Q3 Roadmap Sync" style="flex:1;min-width:0;border:none;background:transparent;padding:0;font-size:14px;color:#e8eaed;outline:none;font-family:inherit;font-weight:500;" />
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;padding:11px 14px;border:1px solid #3c4043;border-radius:16px;background:#282a2d;">
-          <button style="flex:1;text-align:left;font-size:14px;font-weight:500;color:#e8eaed;background:transparent;border:none;padding:0 2px;font-family:inherit;">Wed, Jul 9 · 2:45 PM</button>
-        </div>
-      </div>
-
-      <div style="flex:1;min-height:0;display:flex;flex-direction:column;">
-        <div style="display:flex;gap:2px;padding:6px 10px;background:#2d2e31;border:1px solid #3c4043;border-bottom:none;border-radius:14px 14px 0 0;">
-          <button style="width:32px;height:32px;padding:0;background:#22385c;border:none;border-radius:50%;color:#a8c7fa;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#9aa0a6;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#9aa0a6;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="4" x2="6" y2="20"/><line x1="18" y1="4" x2="18" y2="20"/><line x1="6" y1="12" x2="18" y2="12"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#9aa0a6;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
-          </button>
-          <button style="width:32px;height:32px;padding:0;background:transparent;border:none;border-radius:50%;color:#9aa0a6;display:flex;align-items:center;justify-content:center;">
-            <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          </button>
-        </div>
-        <div style="flex:1;overflow:auto;border:1px solid #3c4043;border-radius:0 0 14px 14px;padding:12px 14px 14px;background:#282a2d;font-size:15px;line-height:1.7;color:#e8eaed;">
-          <div style="margin:0 0 0.35em;font-weight:700;font-size:1.15em;">Decisions</div>
-          <ul style="margin:0.4em 0;padding-left:1.4em;">
-            <li style="margin:0.25em 0;">Ship <strong style="font-weight:700;">v1.3</strong> by end of sprint</li>
-            <li style="margin:0.25em 0;">Move export settings into <em>Settings</em> panel</li>
-          </ul>
-          <div style="margin:0.5em 0;">Follow-ups: sync with design on <code style="font-family:'SF Mono',Menlo,monospace;font-size:0.9em;background:#22385c;padding:2px 6px;border-radius:5px;color:#a8c7fa;">icon set</code></div>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:flex-end;">
-        <span style="font-size:11px;color:#9aa0a6;">v. 1.3.0</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- COMPONENT STATES -->
-  <div style="display:flex;flex-direction:column;gap:20px;">
-    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#5f6368;">Component states — the parts the mockups don't show</div>
-    <div style="display:flex;gap:20px;flex-wrap:wrap;">
-
-      <!-- Focus & hover -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:340px;display:flex;flex-direction:column;gap:14px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;">Input focus ring</div>
-        <div style="display:flex;gap:8px;align-items:center;padding:11px 14px;border:1px solid #dadce0;border-radius:16px;background:#fff;">
-          <span style="font-size:14px;color:#5f6368;">Default</span>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;padding:11px 14px;border:1px solid #0b57d0;border-radius:16px;background:#fff;box-shadow:0 0 0 3px #d3e3fd;">
-          <span style="font-size:14px;color:#1f1f1f;">Focused</span>
-        </div>
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;margin-top:4px;">Icon button states — circular</div>
-        <div style="display:flex;gap:10px;">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-            <button style="width:36px;height:36px;padding:0;border-radius:50%;background:transparent;color:#444746;border:none;display:inline-flex;align-items:center;justify-content:center;">
-              <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <span style="font-size:10px;color:#5f6368;">rest</span>
-          </div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-            <button style="width:36px;height:36px;padding:0;border-radius:50%;background:#d3e3fd;color:#0842a0;border:none;display:inline-flex;align-items:center;justify-content:center;">
-              <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <span style="font-size:10px;color:#5f6368;">hover</span>
-          </div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-            <button style="width:36px;height:36px;padding:0;border-radius:50%;background:#c2d7fc;color:#0842a0;border:none;display:inline-flex;align-items:center;justify-content:center;">
-              <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <span style="font-size:10px;color:#5f6368;">active</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tooltip -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:280px;display:flex;flex-direction:column;gap:14px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;">Tooltip (icon-button hover label)</div>
-        <div style="display:flex;justify-content:center;padding:24px 0 8px;">
-          <div style="position:relative;display:inline-flex;">
-            <button style="width:36px;height:36px;padding:0;border-radius:50%;background:transparent;color:#444746;border:none;display:inline-flex;align-items:center;justify-content:center;">
-              <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </button>
-            <div style="position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1f1f1f;color:#f8fafd;font-size:11px;font-weight:500;padding:5px 8px;border-radius:4px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.2);">Save .md</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Title lock & context suggestion -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:340px;display:flex;flex-direction:column;gap:14px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;">Context title — unlocked vs. locked</div>
-        <div style="display:flex;gap:8px;align-items:center;padding:11px 14px;border:1px solid #dadce0;border-radius:16px;background:#fff;">
-          <span style="flex:1;font-size:14px;color:#1f1f1f;font-weight:500;">Q3 Roadmap Sync</span>
-          <button style="height:28px;width:28px;min-width:28px;padding:0;border-radius:50%;border:none;background:transparent;color:#5f6368;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" ry="2"/><path d="M9 11V7a4 4 0 0 1 7 -3"/></svg>
-          </button>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;padding:11px 14px;border:1px solid #dadce0;border-radius:16px;background:#fff;">
-          <span style="flex:1;font-size:14px;color:#1f1f1f;font-weight:500;">Q3 Roadmap Sync</span>
-          <button style="height:28px;width:28px;min-width:28px;padding:0;border-radius:50%;border:none;background:#eaf1fb;color:#1f1f1f;display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" ry="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          </button>
-        </div>
-        <button style="align-self:flex-start;border:none;background:none;padding:0;font-size:12px;color:#5f6368;">Use last: "Weekly design review"</button>
-      </div>
-
-      <!-- Toast confirmations -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:280px;display:flex;flex-direction:column;gap:12px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;">Toast confirmations — snackbar shape</div>
-        <div style="background:#1f1f1f;color:#f8fafd;border-radius:8px;padding:9px 16px;font-size:12px;font-weight:500;align-self:flex-start;">Saved locally</div>
-        <div style="background:#1f1f1f;color:#f8fafd;border-radius:8px;padding:9px 16px;font-size:12px;font-weight:500;align-self:flex-start;">Exported to Downloads</div>
-        <div style="background:#b3413a;color:#fdf1ef;border-radius:8px;padding:9px 16px;font-size:12px;font-weight:500;align-self:flex-start;">Save failed. Try again.</div>
-      </div>
-
-      <!-- Date picker popover -->
-      <div style="background:#fff;border:1px solid #dadce0;border-radius:24px;padding:22px;width:300px;">
-        <div style="font-size:13px;font-weight:700;color:#1f1f1f;margin-bottom:14px;">Date &amp; time popover</div>
-        <div style="width:256px;background:#fff;border:1px solid #dadce0;border-radius:24px;box-shadow:0 1px 2px rgba(31,31,31,0.15),0 8px 24px rgba(31,31,31,0.12);padding:12px;">
-          <div style="display:grid;grid-template-columns:28px 1fr 28px;align-items:center;gap:6px;margin-bottom:8px;">
-            <button style="width:28px;height:28px;padding:0;border-radius:50%;background:transparent;border:none;color:#444746;display:flex;align-items:center;justify-content:center;">
-              <svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <div style="font-size:12px;font-weight:700;color:#1f1f1f;text-align:center;">July 2026</div>
-            <button style="width:28px;height:28px;padding:0;border-radius:50%;background:transparent;border:none;color:#444746;display:flex;align-items:center;justify-content:center;">
-              <svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-            </button>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);font-size:10px;color:#5f6368;text-align:center;margin-bottom:6px;">
-            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
-            <span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#c4c7c5;">29</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#c4c7c5;">30</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">1</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">2</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">3</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">4</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">5</span>
-            <span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">6</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">7</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">8</span>
-            <span style="height:26px;border-radius:50%;background:#d3e3fd;border:1px solid #a8c7fa;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0842a0;">9</span>
-            <span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">10</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">11</span><span style="height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f1f1f;">12</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #dadce0;">
-            <span style="font-size:11px;color:#5f6368;">Time</span>
-            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#1f1f1f;">
-              <span>14</span><span style="color:#5f6368;">:</span><span>45</span>
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;margin-top:8px;">
-            <button style="flex:1;padding:6px;font-size:11px;font-weight:700;border-radius:16px;background:transparent;border:1px solid #dadce0;color:#1f1f1f;">Today</button>
-            <button style="flex:1;padding:6px;font-size:11px;font-weight:700;border-radius:16px;background:#0b57d0;border:none;color:#fff;">Done</button>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- EMPTY STATE -->
-  <div style="display:flex;flex-direction:column;gap:16px;">
-    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#5f6368;">Empty state</div>
-    <div style="width:360px;height:640px;background:#f8fafd;display:flex;flex-direction:column;gap:14px;padding:20px 20px 18px;color:#1f1f1f;overflow:hidden;position:relative;border-radius:18px;box-shadow:0 8px 30px rgba(31,31,31,0.12);">
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:26px;height:26px;border-radius:6px;background:#0b57d0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;">j!</div>
-          <h1 style="margin:0;font-size:19px;font-weight:700;color:#1f1f1f;">Jot it!</h1>
-        </div>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px;">
-        <div style="width:64px;height:64px;border-radius:50%;background:#d3e3fd;display:flex;align-items:center;justify-content:center;">
-          <svg width="28" height="28" viewBox="0 0 24 24" stroke="#0b57d0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        </div>
-        <div style="font-size:16px;font-weight:700;color:#1f1f1f;">Nothing jotted yet</div>
-        <div style="font-size:13px;color:#5f6368;line-height:1.5;max-width:220px;">Start typing, or select text on the page to drop it in here.</div>
-      </div>
-      <span style="align-self:flex-end;font-size:11px;color:#5f6368;">v. 1.3.0</span>
-    </div>
-  </div>
-
-</div>
-
-<template id="__bundler_thumbnail"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#0b57d0"/><text x="50" y="62" font-size="40" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">j!</text></svg></template>
-
+<div class="ds-light"><div class="ds-doc">
+<div><p class="ds-eyebrow">Jot it! — Design System v3.1</p><h1 class="ds-title">Chrome native — Material 3, one theme</h1>
+<p class="ds-lede">One generated palette, one font and one set of components for the side panel and the editor. Colours are Material 3 tonal-palette tones generated by <code>scripts/design-tokens.mjs</code> (<code>npm run tokens</code>) from Chrome's own blues and greys; this page reads the same generated values, so it can't drift from the product. Supersedes v3 and the warm v2 (kept at <a href="Jot it - New Design System v2 (warm).dc.html" style="color:var(--link)">v2 (warm)</a>). Spec: <code>design-system/DESIGN_SYSTEM.md</code>, decision: ADR-0016.</p></div>
+<div class="ds-section"><h2 class="ds-h2">Colour roles — generated</h2><div class="ds-pair"><div class="ds-light"><div class="ds-stage"><p class="ds-label" style="margin:0">Light</p><div><p class="ds-label">Surfaces</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--bg)"></i><span>--bg</span></div><div class="ds-swatch"><i style="background:var(--panel)"></i><span>--panel</span></div><div class="ds-swatch"><i style="background:var(--surface)"></i><span>--surface</span></div><div class="ds-swatch"><i style="background:var(--surface-muted)"></i><span>--surface-muted</span></div><div class="ds-swatch"><i style="background:var(--surface-ghost)"></i><span>--surface-ghost</span></div><div class="ds-swatch"><i style="background:var(--surface-ghost-hover)"></i><span>--surface-ghost-hover</span></div><div class="ds-swatch"><i style="background:var(--surface-ghost-active)"></i><span>--surface-ghost-active</span></div></div></div><div><p class="ds-label">Text and icons</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--ink)"></i><span>--ink</span></div><div class="ds-swatch"><i style="background:var(--muted)"></i><span>--muted</span></div><div class="ds-swatch"><i style="background:var(--muted-strong)"></i><span>--muted-strong</span></div><div class="ds-swatch"><i style="background:var(--muted-soft)"></i><span>--muted-soft</span></div><div class="ds-swatch"><i style="background:var(--icon)"></i><span>--icon</span></div><div class="ds-swatch"><i style="background:var(--icon-strong)"></i><span>--icon-strong</span></div><div class="ds-swatch"><i style="background:var(--icon-muted)"></i><span>--icon-muted</span></div><div class="ds-swatch"><i style="background:var(--placeholder)"></i><span>--placeholder</span></div></div></div><div><p class="ds-label">Accent</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--accent)"></i><span>--accent</span></div><div class="ds-swatch"><i style="background:var(--accent-strong)"></i><span>--accent-strong</span></div><div class="ds-swatch"><i style="background:var(--accent-soft)"></i><span>--accent-soft</span></div><div class="ds-swatch"><i style="background:var(--accent-faint)"></i><span>--accent-faint</span></div></div></div><div><p class="ds-label">Borders and focus</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--border)"></i><span>--border</span></div><div class="ds-swatch"><i style="background:var(--border-soft)"></i><span>--border-soft</span></div><div class="ds-swatch"><i style="background:var(--border-hover)"></i><span>--border-hover</span></div><div class="ds-swatch"><i style="background:var(--border-focus)"></i><span>--border-focus</span></div></div></div><div><p class="ds-label">Inverse, content and status</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--tooltip-bg)"></i><span>--tooltip-bg</span></div><div class="ds-swatch"><i style="background:var(--tooltip-ink)"></i><span>--tooltip-ink</span></div><div class="ds-swatch"><i style="background:var(--link)"></i><span>--link</span></div><div class="ds-swatch"><i style="background:var(--code-bg)"></i><span>--code-bg</span></div><div class="ds-swatch"><i style="background:var(--code-ink)"></i><span>--code-ink</span></div><div class="ds-swatch"><i style="background:var(--pre-bg)"></i><span>--pre-bg</span></div><div class="ds-swatch"><i style="background:var(--highlight-bg)"></i><span>--highlight-bg</span></div></div></div><div><p class="ds-label">Status</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--error-bg)"></i><span>--error-bg</span></div><div class="ds-swatch"><i style="background:var(--error-ink)"></i><span>--error-ink</span></div><div class="ds-swatch"><i style="background:var(--error-container)"></i><span>--error-container</span></div><div class="ds-swatch"><i style="background:var(--on-error-container)"></i><span>--on-error-container</span></div><div class="ds-swatch"><i style="background:var(--success)"></i><span>--success</span></div><div class="ds-swatch"><i style="background:var(--warning)"></i><span>--warning</span></div></div></div><div><p class="ds-label">Primary button</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--primary-bg)"></i><span>--primary-bg</span></div><div class="ds-swatch"><i style="background:var(--primary-ink)"></i><span>--primary-ink</span></div><div class="ds-swatch"><i style="background:var(--primary-border)"></i><span>--primary-border</span></div></div></div><div><p class="ds-label"></p><div class="ds-swatches"></div></div></div></div><div class="ds-dark"><div class="ds-stage"><p class="ds-label" style="margin:0">Dark</p><div><p class="ds-label">Surfaces</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--bg)"></i><span>--bg</span></div><div class="ds-swatch"><i style="background:var(--panel)"></i><span>--panel</span></div><div class="ds-swatch"><i style="background:var(--surface)"></i><span>--surface</span></div><div class="ds-swatch"><i style="background:var(--surface-muted)"></i><span>--surface-muted</span></div><div class="ds-swatch"><i style="background:var(--surface-ghost)"></i><span>--surface-ghost</span></div><div class="ds-swatch"><i style="background:var(--surface-ghost-hover)"></i><span>--surface-ghost-hover</span></div><div class="ds-swatch"><i style="background:var(--surface-ghost-active)"></i><span>--surface-ghost-active</span></div></div></div><div><p class="ds-label">Text and icons</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--ink)"></i><span>--ink</span></div><div class="ds-swatch"><i style="background:var(--muted)"></i><span>--muted</span></div><div class="ds-swatch"><i style="background:var(--muted-strong)"></i><span>--muted-strong</span></div><div class="ds-swatch"><i style="background:var(--muted-soft)"></i><span>--muted-soft</span></div><div class="ds-swatch"><i style="background:var(--icon)"></i><span>--icon</span></div><div class="ds-swatch"><i style="background:var(--icon-strong)"></i><span>--icon-strong</span></div><div class="ds-swatch"><i style="background:var(--icon-muted)"></i><span>--icon-muted</span></div><div class="ds-swatch"><i style="background:var(--placeholder)"></i><span>--placeholder</span></div></div></div><div><p class="ds-label">Accent</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--accent)"></i><span>--accent</span></div><div class="ds-swatch"><i style="background:var(--accent-strong)"></i><span>--accent-strong</span></div><div class="ds-swatch"><i style="background:var(--accent-soft)"></i><span>--accent-soft</span></div><div class="ds-swatch"><i style="background:var(--accent-faint)"></i><span>--accent-faint</span></div></div></div><div><p class="ds-label">Borders and focus</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--border)"></i><span>--border</span></div><div class="ds-swatch"><i style="background:var(--border-soft)"></i><span>--border-soft</span></div><div class="ds-swatch"><i style="background:var(--border-hover)"></i><span>--border-hover</span></div><div class="ds-swatch"><i style="background:var(--border-focus)"></i><span>--border-focus</span></div></div></div><div><p class="ds-label">Inverse, content and status</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--tooltip-bg)"></i><span>--tooltip-bg</span></div><div class="ds-swatch"><i style="background:var(--tooltip-ink)"></i><span>--tooltip-ink</span></div><div class="ds-swatch"><i style="background:var(--link)"></i><span>--link</span></div><div class="ds-swatch"><i style="background:var(--code-bg)"></i><span>--code-bg</span></div><div class="ds-swatch"><i style="background:var(--code-ink)"></i><span>--code-ink</span></div><div class="ds-swatch"><i style="background:var(--pre-bg)"></i><span>--pre-bg</span></div><div class="ds-swatch"><i style="background:var(--highlight-bg)"></i><span>--highlight-bg</span></div></div></div><div><p class="ds-label">Status</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--error-bg)"></i><span>--error-bg</span></div><div class="ds-swatch"><i style="background:var(--error-ink)"></i><span>--error-ink</span></div><div class="ds-swatch"><i style="background:var(--error-container)"></i><span>--error-container</span></div><div class="ds-swatch"><i style="background:var(--on-error-container)"></i><span>--on-error-container</span></div><div class="ds-swatch"><i style="background:var(--success)"></i><span>--success</span></div><div class="ds-swatch"><i style="background:var(--warning)"></i><span>--warning</span></div></div></div><div><p class="ds-label">Primary button</p><div class="ds-swatches"><div class="ds-swatch"><i style="background:var(--primary-bg)"></i><span>--primary-bg</span></div><div class="ds-swatch"><i style="background:var(--primary-ink)"></i><span>--primary-ink</span></div><div class="ds-swatch"><i style="background:var(--primary-border)"></i><span>--primary-border</span></div></div></div><div><p class="ds-label"></p><div class="ds-swatches"></div></div></div></div></div></div>
+<div class="ds-section"><h2 class="ds-h2">Type &amp; shape</h2><div class="ds-pair"><div class="ds-card"><div class="ds-type">
+<div><small>Brand · 18 / 700</small><span style="font-size:18px;font-weight:700;letter-spacing:-.3px">Jot it!</span></div>
+<div><small>Note title · 20 / 500</small><span style="font-size:20px;font-weight:500">Q3 roadmap sync</span></div>
+<div><small>Dialog title · 18 / 500</small><span style="font-size:18px;font-weight:500">Close this document?</span></div>
+<div><small>Note body · 15 / 400 / 1.7</small><span style="font-size:15px">Highlights, decisions, follow-ups…</span></div>
+<div><small>Row title · 14 / 500</small><span style="font-size:14px;font-weight:500">Weekly sync — design review</span></div>
+<div><small>UI · 13 / 400–500</small><span style="font-size:13px">Save as… · Recently updated</span></div>
+<div><small>Caption · 12 / 400</small><span style="font-size:12px;color:var(--muted-soft)">Dec 7, 2026, 3:47 PM</span></div>
+<div><small>Status · 11 / 400</small><span style="font-size:11px;color:var(--muted-soft)">Saved locally · v. 1.9.0</span></div>
+<div><small>Code · mono 14</small><span style="font:14px var(--font-mono)">const theme = await syncTokens();</span></div>
+</div><p class="ds-note" style="margin-top:12px">Roboto 400 / 500 / 700 only (self-hosted in <code>fonts/</code>). Radii: 10 menus/rows · 16 cards/popovers · 24 dialogs · full for buttons, chips and search.</p></div><div class="ds-card"><div class="ds-row">
+<div><p class="ds-label">Icon button — rest · hover · pressed</p><div style="display:flex;gap:8px"><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg></span><span class="icon-button is-hover"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg></span><span class="icon-button is-pressed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg></span></div></div>
+<div><p class="ds-label">Buttons — outlined · filled · text</p><div style="display:flex;gap:8px"><span class="btn">Cancel</span><span class="btn btn--filled">Done</span><span class="btn btn--text">Today</span></div></div>
+<div><p class="ds-label">Filter chips — off · on</p><div style="display:flex;gap:8px"><span class="chip">This site</span><span class="chip is-on">Select</span></div></div>
+<div style="width:300px"><p class="ds-label">Search field — rest · focus</p><div style="display:flex;flex-direction:column;gap:8px"><div class="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.5-4.5"/><circle cx="11" cy="11" r="7"/></svg>Search files…<kbd>⌘ P</kbd></div><div class="search is-focus">Material 3</div></div></div>
+<div><p class="ds-label">App icon</p><img src="reference/icon_128.png" width="64" height="64" style="border-radius:16px" alt=""></div>
+</div></div></div></div>
+<div class="ds-section"><h2 class="ds-h2">Shared components — panel and editor</h2><div class="ds-pair"><div class="ds-light"><div class="ds-stage">
+<p class="ds-label" style="margin:0">Light</p>
+<div style="display:flex;gap:28px;align-items:center"><div class="brand"><img src="../icons/icon_48.png" alt="">Jot it!<small>Notes</small></div><div class="brand"><img src="../icons/icon_48.png" alt="">Jot it!<small>Editor</small></div></div>
+<div style="display:flex;gap:24px;align-items:flex-start"><div class="menu"><div class="is-hover"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>Save .md</div><div class=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save as…</div><div class=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h9l3 3v12H9z"/><path d="M15 21H3V7h3"/></svg>Copy note to editor</div><hr><div class=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M10 14l11-11M15 3h6v6"/></svg>Detach panel</div></div><div style="flex:1;min-width:0"><div class="rows"><div class="row is-current"><span class="pin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></span><div class="body"><b>Weekly sync — design review</b><em>Dec 7, 2026, 3:47 PM</em><span>Decided to ship the shared theme. Follow up on the library.</span></div></div><div class="row is-hover"><span class="pin"></span><div class="body"><b>Reading: Material 3 color system</b><em>Dec 6, 2026, 2:47 PM</em><span>Tonal palettes, HCT, harmonization of custom colours.</span></div><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg></span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="row "><span class="pin"></span><div class="body"><b>Call with Marta</b><em>Dec 5, 2026, 1:47 PM</em><span>Budget approved; next step is a prototype by Friday.</span></div></div></div></div></div>
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div class="datepicker"><header><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></span><span>December 2026</span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></header><div class="grid"><span class="wd">Mo</span><span class="wd">Tu</span><span class="wd">We</span><span class="wd">Th</span><span class="wd">Fr</span><span class="wd">Sa</span><span class="wd">Su</span><span class="mu">30</span><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="today">7</span><span class="">8</span><span class="sel">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">31</span><span class="mu">1</span><span class="mu">2</span><span class="mu">3</span></div>
+<div class="time"><span>Time</span><div><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></span><b>10</b><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span style="margin:0 6px">:</span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></span><b>30</b><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></div></div><footer><span class="btn btn--text">Today</span><span class="btn btn--filled">Done</span></footer></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px">
+<div class="banner"><span>Notes save automatically as you type. Find them all in <b>Library</b>.</span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><span class="snackbar">Exported to Downloads</span><span class="snackbar is-error">Couldn't save the file</span><span class="tooltip">Library</span></div>
+<div class="inline-error">Couldn't read this file. Its permissions may have changed.</div>
+<div><p class="ds-label">Note heading</p><div class="note-title">Q3 roadmap sync</div><div class="note-date"><span>Tue, Dec 8, 2026, 10:30 AM</span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span></div></div>
+</div></div>
+<div class="statusbar" style="border-radius:0 0 var(--radius-sm) var(--radius-sm)"><span><span class="dot" style="background:var(--success)"></span>Saved to file</span><span>Saved locally for recovery</span><span class="spacer"></span><span>Ln 10, Col 12</span><span>JSON</span><span>UTF-8 · LF</span></div>
+</div></div><div class="ds-dark"><div class="ds-stage">
+<p class="ds-label" style="margin:0">Dark</p>
+<div style="display:flex;gap:28px;align-items:center"><div class="brand"><img src="../icons/icon_48.png" alt="">Jot it!<small>Notes</small></div><div class="brand"><img src="../icons/icon_48.png" alt="">Jot it!<small>Editor</small></div></div>
+<div style="display:flex;gap:24px;align-items:flex-start"><div class="menu"><div class="is-hover"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>Save .md</div><div class=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save as…</div><div class=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h9l3 3v12H9z"/><path d="M15 21H3V7h3"/></svg>Copy note to editor</div><hr><div class=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M10 14l11-11M15 3h6v6"/></svg>Detach panel</div></div><div style="flex:1;min-width:0"><div class="rows"><div class="row is-current"><span class="pin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></span><div class="body"><b>Weekly sync — design review</b><em>Dec 7, 2026, 3:47 PM</em><span>Decided to ship the shared theme. Follow up on the library.</span></div></div><div class="row is-hover"><span class="pin"></span><div class="body"><b>Reading: Material 3 color system</b><em>Dec 6, 2026, 2:47 PM</em><span>Tonal palettes, HCT, harmonization of custom colours.</span></div><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg></span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="row "><span class="pin"></span><div class="body"><b>Call with Marta</b><em>Dec 5, 2026, 1:47 PM</em><span>Budget approved; next step is a prototype by Friday.</span></div></div></div></div></div>
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div class="datepicker"><header><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></span><span>December 2026</span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></header><div class="grid"><span class="wd">Mo</span><span class="wd">Tu</span><span class="wd">We</span><span class="wd">Th</span><span class="wd">Fr</span><span class="wd">Sa</span><span class="wd">Su</span><span class="mu">30</span><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="today">7</span><span class="">8</span><span class="sel">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">31</span><span class="mu">1</span><span class="mu">2</span><span class="mu">3</span></div>
+<div class="time"><span>Time</span><div><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></span><b>10</b><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span style="margin:0 6px">:</span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></span><b>30</b><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></div></div><footer><span class="btn btn--text">Today</span><span class="btn btn--filled">Done</span></footer></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px">
+<div class="banner"><span>Notes save automatically as you type. Find them all in <b>Library</b>.</span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><span class="snackbar">Exported to Downloads</span><span class="snackbar is-error">Couldn't save the file</span><span class="tooltip">Library</span></div>
+<div class="inline-error">Couldn't read this file. Its permissions may have changed.</div>
+<div><p class="ds-label">Note heading</p><div class="note-title">Q3 roadmap sync</div><div class="note-date"><span>Tue, Dec 8, 2026, 10:30 AM</span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="icon-button "><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span></div></div>
+</div></div>
+<div class="statusbar" style="border-radius:0 0 var(--radius-sm) var(--radius-sm)"><span><span class="dot" style="background:var(--success)"></span>Saved to file</span><span>Saved locally for recovery</span><span class="spacer"></span><span>Ln 10, Col 12</span><span>JSON</span><span>UTF-8 · LF</span></div>
+</div></div></div></div>
+</div></div>
 </x-dc>
 </body>
 </html>

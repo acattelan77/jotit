@@ -1,133 +1,3 @@
-:root {
-  color-scheme: light dark;
-
-  /* Surfaces — cool, faintly blue-tinted neutrals (Material 3 baseline). */
-  --bg: #f8fafd;
-  --panel: #f8fafd;
-  --surface: #ffffff;
-  --surface-muted: #eaf1fb;
-  --surface-ghost: #eaf1fb;
-  --surface-ghost-hover: #d3e3fd;
-  --surface-ghost-active: #c2d7fc;
-
-  /* Text — Google's neutral gray scale. */
-  --ink: #1f1f1f;
-  --muted: #444746;
-  --muted-strong: #303030;
-  --muted-soft: #5f6368;
-  --icon: #444746;
-  --icon-strong: #1f1f1f;
-  --icon-muted: #80868b;
-  --placeholder: rgba(68, 71, 70, 0.62);
-
-  /* Accent — Material 3 baseline blue. */
-  --accent: #0b57d0;
-  --accent-strong: #0842a0;
-  --accent-soft: #d3e3fd;
-
-  /* Borders & focus */
-  --border: #dadce0;
-  --border-soft: #e8eaed;
-  --border-hover: #c4c7c5;
-  --border-focus: #0b57d0;
-
-  --shadow: 0 1px 2px rgba(31, 31, 31, 0.15),
-    0 4px 12px rgba(31, 31, 31, 0.10);
-  --tooltip-bg: #1f1f1f;
-  --tooltip-ink: #f8fafd;
-
-  --link: #0b57d0;
-  --code-bg: #eaf1fb;
-  --code-ink: #0b57d0;
-  --pre-bg: #f1f3f4;
-  --highlight-bg: #fef08a;
-
-  --primary-bg: #0b57d0;
-  --primary-ink: #ffffff;
-  --primary-border: #0b57d0;
-  --primary-shadow: 0 1px 2px rgba(11, 87, 208, 0.30),
-    0 3px 8px rgba(11, 87, 208, 0.18);
-
-  /* Shape — Material 3 shape scale. Icon buttons are circular in CSS. */
-  --radius: 16px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-
-  --font-sans: "Roboto", "Google Sans Text", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1f1f20;
-    --panel: #1f1f20;
-    --surface: #282a2d;
-    --surface-muted: #2d2e31;
-    --surface-ghost: #2d2e31;
-    --surface-ghost-hover: #33415e;
-    --surface-ghost-active: #3d4f75;
-
-    --ink: #e8eaed;
-    --muted: #c4c7c5;
-    --muted-strong: #dadce0;
-    --muted-soft: #9aa0a6;
-    --icon: #9aa0a6;
-    --icon-strong: #e8eaed;
-    --icon-muted: #5f6368;
-    --placeholder: rgba(154, 160, 166, 0.65);
-
-    --accent: #a8c7fa;
-    --accent-strong: #d3e3fd;
-    --accent-soft: #22385c;
-
-    --border: #3c4043;
-    --border-soft: #333438;
-    --border-hover: #5f6368;
-    --border-focus: #a8c7fa;
-
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.55),
-      0 6px 16px rgba(0, 0, 0, 0.35);
-    --tooltip-bg: #e8eaed;
-    --tooltip-ink: #1f1f1f;
-
-    --link: #a8c7fa;
-    --code-bg: #22385c;
-    --code-ink: #a8c7fa;
-    --pre-bg: #2d2e31;
-    --highlight-bg: #4a3c12;
-
-    --primary-bg: #a8c7fa;
-    --primary-ink: #062e6f;
-    --primary-border: #a8c7fa;
-    --primary-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-  }
-}
-
-@font-face {
-  font-family: "Roboto";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("fonts/Roboto-400.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Roboto";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("fonts/Roboto-500.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Roboto";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("fonts/Roboto-700.ttf") format("truetype");
-}
-
 * {
   box-sizing: border-box;
 }
@@ -196,8 +66,8 @@ body {
 }
 
 .toast.is-error {
-  background: #b3413a;
-  color: #fff;
+  background: var(--error-bg);
+  color: var(--error-ink);
 }
 
 .toast.is-ambient {
@@ -207,15 +77,8 @@ body {
   border-radius: 0;
   box-shadow: none;
   font-size: 11px;
-  font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  .toast.is-error {
-    background: #d45a52;
-  }
 }
 
 .panel__header {
@@ -227,7 +90,7 @@ body {
 
 .panel__actions {
   display: flex;
-  gap: 6px;
+  gap: 2px;
   align-items: center;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -241,9 +104,9 @@ body {
 }
 
 .app-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   flex-shrink: 0;
 }
 
@@ -251,12 +114,23 @@ h1 {
   margin: 0;
   flex: 1;
   min-width: 0;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.1px;
+  letter-spacing: -0.3px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Same brand lockup as the editor header: "Jot it! | Notes" / "| Editor". */
+h1 small {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+  color: var(--muted-soft);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .meta,
@@ -327,9 +201,9 @@ h1 {
   align-items: center;
   gap: 10px;
   padding: 10px 8px 10px 14px;
-  border: 1px solid var(--accent);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
+  background: var(--accent-faint);
 }
 
 .onboarding-hint[hidden] {
@@ -339,7 +213,7 @@ h1 {
 .onboarding-hint__text {
   font-size: 12px;
   line-height: 1.5;
-  color: var(--accent-strong);
+  color: var(--ink);
 }
 
 .onboarding-hint__dismiss {
@@ -791,26 +665,28 @@ h1 {
 
 .library-view__toolbar {
   display: flex;
-  gap: 8px;
+  gap: 2px;
   align-items: center;
 }
 
 .library-view__search {
   flex: 1;
   min-width: 0;
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.03);
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-muted);
+  font-family: inherit;
   font-size: 14px;
   color: var(--ink);
+  transition: background 140ms ease, box-shadow 140ms ease;
 }
 
 .library-view__search:focus {
   outline: none;
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--border-focus);
 }
 
 .library-view__search::placeholder {
@@ -825,44 +701,62 @@ h1 {
 }
 
 .library-view__sort {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
-  padding: 7px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 12px;
+  height: 32px;
+  margin-right: auto;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
   font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .library-view__sort:focus {
   outline: none;
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.library-view__sort:hover,
+.library-view__sort:focus-visible {
+  background: var(--surface-ghost-hover);
 }
 
 .library-filter-chip {
-  padding: 7px 12px;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: transparent;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .library-filter-chip:hover {
-  border-color: var(--border-hover);
-  background: var(--surface-muted);
+  background: var(--surface-ghost-hover);
 }
 
 .library-filter-chip.active {
   background: var(--accent-soft);
-  border-color: var(--accent);
+  border-color: transparent;
   color: var(--accent-strong);
+}
+
+/* M3 filter chip: a check mark marks the selected state, not colour alone. */
+.library-filter-chip.active::before {
+  content: "✓";
+  font-size: 12px;
 }
 
 .library-bulk-bar {
@@ -870,10 +764,10 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
+  padding: 6px 6px 6px 14px;
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface-muted);
+  background: var(--accent-faint);
 }
 
 .library-bulk-bar[hidden] {
@@ -881,8 +775,8 @@ h1 {
 }
 
 .library-bulk-bar__count {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--ink);
 }
 
@@ -892,8 +786,10 @@ h1 {
 }
 
 .library-bulk-bar__actions button {
-  padding: 5px 10px;
-  font-size: 11px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .library-bulk-bar__actions button:disabled {
@@ -907,36 +803,40 @@ h1 {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
+  margin-inline: -8px;
 }
 
 .library-row {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 8px 8px;
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface);
-  transition: border-color 140ms ease, background 140ms ease;
+  background: transparent;
+  transition: background 140ms ease;
 }
 
 .library-row:hover {
-  border-color: var(--border-hover);
-  background: var(--surface-muted);
+  background: var(--surface-ghost);
 }
 
-.library-row.is-pinned {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.library-row.is-pinned:hover {
+  background: var(--surface-ghost);
+}
+
+/* The note open in the editor. */
+.library-row.is-current {
+  background: var(--accent-faint);
 }
 
 .library-row__checkbox {
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
-  margin-top: 6px;
-  accent-color: var(--accent-strong);
+  margin: 0 7px;
+  accent-color: var(--accent);
 }
 
 .library-row__pin {
@@ -955,12 +855,12 @@ h1 {
 }
 
 .library-row__pin:hover {
-  background: var(--accent-soft);
+  background: var(--surface-ghost-hover);
   color: var(--accent-strong);
 }
 
 .library-row__pin.is-pinned {
-  color: var(--accent-strong);
+  color: var(--accent);
 }
 
 .library-row__pin.is-pinned .icon {
@@ -968,10 +868,10 @@ h1 {
 }
 
 .library-row__pin .icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -982,11 +882,11 @@ h1 {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   text-align: left;
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 0 4px;
   cursor: pointer;
   color: inherit;
   font-family: inherit;
@@ -994,7 +894,8 @@ h1 {
 
 .library-row__title {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
@@ -1002,13 +903,14 @@ h1 {
 }
 
 .library-row__date {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--muted-soft);
 }
 
 .library-row__snippet {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 400;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1018,31 +920,51 @@ h1 {
 .library-row__save,
 .library-row__delete {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--icon-muted);
+  color: var(--icon);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: opacity 140ms ease;
+}
+
+/* Row actions appear on hover or keyboard focus, like the editor's tab close
+   buttons; touch devices (no hover) always show them. */
+@media (hover: hover) {
+  .library-row__save,
+  .library-row__delete,
+  .library-row__pin:not(.is-pinned) {
+    opacity: 0;
+  }
+
+  .library-row:hover .library-row__save,
+  .library-row:hover .library-row__delete,
+  .library-row:hover .library-row__pin,
+  .library-row:focus-within .library-row__save,
+  .library-row:focus-within .library-row__delete,
+  .library-row:focus-within .library-row__pin {
+    opacity: 1;
+  }
 }
 
 .library-row__save:hover,
 .library-row__delete:hover {
-  background: var(--accent-soft);
+  background: var(--surface-ghost-hover);
   color: var(--accent-strong);
 }
 
 .library-row__save .icon,
 .library-row__delete .icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1211,7 +1133,7 @@ h1 {
   width: 14px;
   height: 14px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1280,12 +1202,12 @@ h1 {
   position: absolute;
   left: 0;
   top: calc(100% + 8px);
-  width: 264px;
+  width: 300px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow);
-  padding: 10px;
+  padding: 12px 12px 10px;
   display: none;
   z-index: 10;
 }
@@ -1296,15 +1218,15 @@ h1 {
 
 .date-picker__header {
   display: grid;
-  grid-template-columns: 28px 1fr 28px;
+  grid-template-columns: 32px 1fr 32px;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: 4px;
+  margin-bottom: 8px;
 }
 
 .date-picker__month {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--ink);
   text-align: center;
 }
@@ -1312,25 +1234,30 @@ h1 {
 .date-picker__weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-soft);
   text-align: center;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .date-picker__grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 2px;
+  justify-items: center;
 }
 
 .date-picker__day {
-  height: 28px;
-  border-radius: var(--radius-sm);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink);
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1339,32 +1266,43 @@ h1 {
 }
 
 .date-picker__day.is-muted {
-  color: var(--muted-soft);
+  color: var(--icon-muted);
 }
 
 .date-picker__day.is-selected {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-strong);
+  background: var(--primary-bg);
+  border-color: transparent;
+  color: var(--primary-ink);
+  font-weight: 500;
 }
 
 .date-picker__day:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--surface-ghost-hover);
   color: var(--accent-strong);
+}
+
+/* M3 date picker: today is outlined, the selected day filled. */
+.date-picker__day.is-today:not(.is-selected) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.date-picker__day.is-selected:hover {
+  background: var(--accent-strong);
+  color: var(--primary-ink);
 }
 
 .date-picker__time {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: 10px;
+  padding: 8px 2px 0 6px;
   border-top: 1px solid var(--border-soft);
 }
 
 .date-picker__label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-soft);
 }
 
@@ -1377,49 +1315,58 @@ h1 {
 .date-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
 }
 
 .date-picker__value {
   min-width: 28px;
   text-align: center;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .date-stepper .icon-button {
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  min-height: 26px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
   padding: 0;
   border-radius: 50%;
 }
 
 .date-picker__sep {
   color: var(--muted-soft);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .date-picker__actions {
   display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 8px;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .date-picker__actions button {
-  flex: 1;
-  padding: 4px 6px;
-  font-size: 11px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* "Today" is an M3 text button: no outline, accent label. */
+.field-inline .date-picker__actions .ghost {
+  border-color: transparent;
+  color: var(--accent);
 }
 
 .field-inline .inline-action .icon {
   width: 14px;
   height: 14px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1466,15 +1413,20 @@ button:focus-visible {
 }
 
 .panel__actions .icon-button {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+}
+
+.panel__actions .icon-button .icon {
+  width: 18px;
+  height: 18px;
 }
 
 .icon-button .icon {
   width: 16px;
   height: 16px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1484,7 +1436,7 @@ button:focus-visible {
   width: 16px;
   height: 16px;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1623,7 +1575,7 @@ body.compact .toolbar button {
   height: 14px;
   flex: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1793,25 +1745,160 @@ body:not(.standalone) #attachWindow {
     transition: none !important;
   }
 }
-.editor-launch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 0 12px;
+
+/* ------------------------------------------------------------------
+   Shared components with the editor (editor/editor.css uses the same
+   values): the header "More" menu, the note heading and the status bar.
+   ------------------------------------------------------------------ */
+
+.action-menu {
+  position: relative;
 }
 
-.editor-launch button {
-  font: inherit;
-  font-size: 12px;
+.action-menu > summary {
+  list-style: none;
   cursor: pointer;
-  color: var(--accent);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 6px 12px;
 }
 
-.editor-launch button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.action-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.action-menu[open] > summary {
+  background: var(--surface-ghost-hover);
+  color: var(--accent-strong);
+}
+
+.action-menu[open] > summary::after {
+  opacity: 0 !important;
+}
+
+.menu-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.menu-panel button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-panel button:hover,
+.menu-panel button:focus-visible {
+  background: var(--surface-ghost-hover);
+  outline: none;
+}
+
+.menu-panel .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--icon);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu-panel hr {
+  width: auto;
+  height: 1px;
+  margin: 6px 4px;
+  border: 0;
+  background: var(--border-soft);
+}
+
+/* The note's title and date read as its heading, not as two form boxes; the
+   note body below is the one card. */
+.meta {
+  gap: 2px;
+}
+
+.meta .field-inline {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.meta .field-inline:focus-within {
+  border-bottom-color: var(--border-focus);
+  box-shadow: none;
+}
+
+.meta .field-inline--text #meetingName {
+  padding: 2px 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.meta .date-display {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted-soft);
+}
+
+/* Footer: a full-width status bar, like the editor's. */
+.panel > .actions {
+  margin: 0 -20px -18px;
+  padding: 6px 12px 6px 16px;
+  min-height: 36px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+
+body.compact .panel > .actions {
+  margin: 0 -14px -14px;
+}
+
+.save-folder__choose.ghost {
+  border-color: transparent;
+  border-radius: var(--radius-full);
+}
+
+/* The picker sits inside .field-inline, whose button rule fixes a 26px height;
+   picker controls size themselves. */
+.field-inline .date-picker button {
+  height: auto;
+}
+
+.field-inline .date-picker .date-picker__day {
+  height: 36px;
+}
+
+.field-inline .date-picker .date-stepper .icon-button {
+  height: 32px;
+}
+
+/* Pressed toggles (Library) keep a tint while on, as in the editor. */
+.icon-button[aria-pressed="true"] {
+  background: var(--accent-faint);
+  color: var(--accent);
 }

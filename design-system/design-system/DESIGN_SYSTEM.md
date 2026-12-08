@@ -1,4 +1,4 @@
-# Jot it! — Design System v3 ("Chrome native" / Material 3)
+# Jot it! — Design System v3.1 ("Chrome native" / Material 3)
 
 Reference for anyone (human or AI agent) changing `sidepanel.html` / `sidepanel.css`.
 Goal: stop looking like a separate app bolted onto Chrome's side panel, and start
@@ -8,19 +8,31 @@ Chrome's own UI (bookmarks, reading list, history side panels).
 v2 ("warm, Apple-ish") is preserved for reference in
 `Jot it - New Design System v2 (warm).dc.html`. v3 supersedes it as the target.
 
-## How to apply this
+## How this is applied (v3.1)
 
-1. Replace the `:root` block (and its `prefers-color-scheme: dark` block) at the
-   top of `sidepanel.css` with the contents of **`tokens.css`** in this folder.
-   Variable names are unchanged, so no other selector needs editing — only values.
-2. Swap the font to Roboto (see "Typography" below) — replacing Inter.
-3. Make icon buttons circular (`border-radius: 50%`) instead of squircle —
-   see "Shape" below. This is the main structural change from v2.
-4. Remove the gradient on the primary button and app icon — Material 3 uses flat
-   tonal fills, not gloss/gradient. Solid `--primary-bg` / accent color instead.
+The design system is live code, not a hand-copied reference:
 
-Do not invent new colors outside this palette. If a new UI element is needed,
-compose it from these tokens.
+1. **`theme.css`** (repository root) holds every colour, shape and type token
+   and the Roboto `@font-face` rules. Both `sidepanel.html` and `editor.html`
+   load it before their own stylesheet. `tokens.css` in this folder is a
+   reference copy of the same generated colour blocks.
+2. **Colours are generated** by `scripts/design-tokens.mjs` (`npm run tokens`)
+   from Material 3 tonal palettes (see
+   [ADR-0016](../../docs/decisions/0016-shared-generated-material-theme.md)).
+   To change a colour, edit a seed or the role table in that script and run
+   `npm run tokens` — never edit hex values between the `@generated-tokens`
+   markers. `npm test` fails if the generated blocks are stale.
+3. **Components** — icon button, menu, brand lockup, status bar — use the same
+   values in `sidepanel.css` and `editor/editor.css` (see "Shared components").
+4. **Mockups** — `Jot it - New Design System.dc.html` (foundations and
+   components) and `Current - Jot it Sidepanel.dc.html` (side panel and
+   editor screens) style themselves with `design-system/mockups.css`, whose
+   colour blocks the same generator writes (class-scoped `.ds-light` /
+   `.ds-dark`). When a product component changes, update its mirror rule in
+   `mockups.css`. The v2 (warm) mockup is kept unchanged as history.
+
+Do not invent new colours outside the generated palette. If a new UI element
+needs a colour, add a role to the table in `scripts/design-tokens.mjs`.
 
 ## Principles
 
@@ -43,20 +55,11 @@ compose it from these tokens.
 
 ## Typography
 
-Roboto, loaded from Google Fonts (or self-hosted — see note below):
+Roboto (400/500/700), self-hosted in `fonts/` and declared in `theme.css`, for
+both the panel and the editor. Use only those weights; 600 synthesizes badly.
+Code uses `--font-mono` (system monospace stack).
 
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-```
-
-> The extension's CSP (`style-src 'self'`) blocks the Google Fonts stylesheet
-> as-is. For the built extension, download the Roboto woff2 files and
-> self-host under `fonts/`, referencing them via `@font-face` in
-> `sidepanel.css`. `--font-sans` already lists Roboto first with the existing
-> system-font stack as fallback.
-
-Scale (unchanged from v2 — only the family changes):
+Scale:
 - H1 / panel title: 19–22px / 700
 - Section heading (e.g. "Decisions" in notes): 1.15–1.4em / 600–700
 - Body / editor text: 15px / 400, line-height 1.7
@@ -65,18 +68,26 @@ Scale (unchanged from v2 — only the family changes):
 
 ## Color tokens
 
-See `tokens.css` for exact values. Summary:
+Exact values live in `theme.css` (generated). Palettes: P primary (seed
+`#0b57d0`), S container blue (`#d3e3fd`), N/V neutrals (`#dadce0`), E error
+(M3 standard), plus highlight, success and warning. Main roles:
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` / `--panel` | `#f8fafd` | `#1f1f20` | Page background |
-| `--surface` | `#ffffff` | `#282a2d` | Inputs, editor, cards |
-| `--surface-muted` | `#eaf1fb` | `#2d2e31` | Toolbar background |
-| `--ink` | `#1f1f1f` | `#e8eaed` | Primary text |
-| `--muted` / `--muted-soft` | `#444746` / `#5f6368` | `#c4c7c5` / `#9aa0a6` | Secondary / caption text |
-| `--accent` / `--accent-strong` | `#0b57d0` / `#0842a0` | `#a8c7fa` / `#d3e3fd` | Buttons, links, active/focus states |
-| `--accent-soft` | `#d3e3fd` | `#22385c` | Hover/active tint, code background |
-| `--border` | `#dadce0` | `#3c4043` | Default control border |
+| `--bg` / `--panel` | N98 | N12 | Page and chrome background |
+| `--surface` | N100 | N17 | Inputs, editor, cards, menus |
+| `--surface-muted` | V94 | N22 | Toolbars, search field |
+| `--surface-ghost-hover` / `-active` | S90 / S85 | S30 / S35 | Hover and pressed state layers |
+| `--ink` | N10 | N90 | Primary text |
+| `--muted` / `--muted-soft` | V30 / V40 | V80 / V65 | Secondary / caption text |
+| `--icon` | V30 | V65 | Icons at rest |
+| `--accent` / `--accent-strong` | P40 / P30 | P80 / P90 | Links, focus, active states |
+| `--accent-soft` / `--accent-faint` | S90 / S95 | S30 / S25 | Selected and info tints |
+| `--border` / `--border-soft` | V87 / N92 | V30 / N20 | Control borders / dividers |
+| `--primary-bg` / `--primary-ink` | P40 / P100 | P80 / P20 | Filled button |
+| `--error-bg` / `--error-ink` | E40 / E100 | E80 / E20 | Error snackbar |
+| `--error-container` / `--on-error-container` | E95 / E30 | E25 / E90 | Inline error message |
+| `--success` / `--warning` | G40 / W45 | G80 / W80 | Status dots |
 
 ## Shape
 
@@ -87,6 +98,45 @@ See `tokens.css` for exact values. Summary:
 - `--radius-md` (16px): toolbar, inputs, date/time steppers
 - `--radius-lg` (24px): popovers, cards, panel-level containers
 - `--radius` (16px): general default (editor container)
+- `--radius-full`: pill — text buttons, search field, menu triggers, chips
+- Menus use `--radius-sm` with 6px item corners; dialogs use `--radius-lg`.
+
+## Shared components (panel and editor)
+
+These look the same on both surfaces; keep `sidepanel.css` and
+`editor/editor.css` in step when changing one.
+
+- **Brand lockup**: 28px app icon, "Jot it!" 18px/700, then a divider and the
+  surface name ("Notes" / "Editor") 12px/400 `--muted-soft`.
+- **Icon button**: 32px circle, 18px outline icon, 1.8 stroke, `--icon` at
+  rest; hover `--surface-ghost-hover` with `--accent-strong` icon.
+- **Menu** (`details.action-menu` > `.menu-panel`): `--surface`, 1px
+  `--border-soft`, `--shadow`, 6px padding; items 34px tall, 13px text, 18px
+  `--icon` icon, 12px gap, hover `--surface-ghost-hover`; `hr` dividers in
+  `--border-soft`. Closes on item, outside click and Escape.
+- **Status bar footer**: full width, 1px `--border-soft` top border, `--bg`,
+  11px `--muted-soft` text; status text left, settings right.
+- **Info banner** (panel onboarding hint, editor disk/message bar):
+  `--accent-faint`, no border, `--ink` text.
+- **Pressed toggle** (icon button with `aria-pressed="true"`, e.g. Library):
+  `--accent-faint` background, `--accent` icon, as in the editor.
+- **List row** (panel library, like the editor's file tree and Quick Open
+  results): no border, `--radius-sm`, transparent at rest, `--surface-ghost`
+  on hover, `--accent-faint` for the current item; title 14/500, meta
+  12/400 `--muted-soft`, snippet 13/400 `--muted`. Row actions are 32px icon
+  buttons revealed on hover/focus (always shown without hover).
+- **Search field**: 40px pill, `--surface-muted`, no border; on focus
+  `--surface` with a 2px `--border-focus` ring (editor Quick Open uses the
+  same pill).
+- **Filter chip**: 32px pill, 1px `--border`, 13/500 `--muted`; selected =
+  `--accent-soft` fill, no outline, leading ✓. Sort menus are borderless
+  pill selects.
+- **Date picker**: `--surface` popover, `--radius-md`, 36px circular days,
+  selected day `--primary-bg`/`--primary-ink`, today outlined in `--accent`,
+  "Today" text button + "Done" filled button, right-aligned.
+- **Note heading** (panel): the title is a borderless 20px/500 input and the
+  date a 13px `--muted-soft` line; focus shows an `--border-focus` underline.
+  The note body is the only card.
 
 ## Components & states
 
@@ -118,13 +168,13 @@ all of the below live, in both light and dark.
 - Neutral confirmations ("Exported to Downloads", "File saved"): Material
   "snackbar" shape — dark ink surface (`--tooltip-bg`/`--tooltip-ink`), small
   8px corner radius rectangle (not a pill), left-aligned padding.
-- Errors: same shape, warm red bg (`#b3413a` light / `#d45a52` dark) with light
-  ink — the one intentional exception to the single-accent rule, reserved
-  strictly for failure states.
+- Errors: same shape, `--error-bg` / `--error-ink` (M3 error role) — the one
+  intentional exception to the single-accent rule, reserved strictly for
+  failure states.
 
 **Autosave status**
 - "Saved locally" is not a snackbar. Treat it as ambient state text: 11px,
-  `--muted-soft`, italic, no background, no border, no shadow. Keep it aligned
+  `--muted-soft`, regular weight (as in the editor status bar), no background, no border, no shadow. Keep it aligned
   with the footer/version row so it reassures without asking for attention.
   Reserve snackbar styling for explicit exports and errors.
 

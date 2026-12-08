@@ -44,3 +44,9 @@ determine the current hostname, was kept — the library's "this site" filter
   before auto-fill runs. A custom title on the old note must not make the new
   empty note look user-edited, otherwise the current page title will not be
   captured.
+
+## Jot it's own pages
+
+When the active tab is one of the extension's own pages (the editor workspace,
+a detached panel), the panel does not take its title as the note's context or
+record it as a visited page (`isOwnExtensionPage` in `sidepanel.js`).

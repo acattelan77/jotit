@@ -414,3 +414,7 @@ delete it (keeps the history legible instead of silently vanishing).
   theme). Chrome-native palette (cool neutrals, `#0b57d0` accent), Roboto
   font self-hosted, circular icon buttons, flat tonal fills, consistent
   Material 3 shape scale. See `design-system/design-system/DESIGN_SYSTEM.md`.
+- **Shared generated theme (v3.1)** — shipped 2026-12-07. One `theme.css`
+  for panel and editor, colours generated from Material 3 tonal palettes
+  (`npm run tokens`), Roboto in both, matching icon buttons/menus/brand/status
+  bar, panel header More menu and note heading. See ADR-0016.
