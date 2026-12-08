@@ -297,3 +297,7 @@ npm run package
 
 This writes `artifacts/jot-it-<version>.zip` (the `artifacts/` folder is
 gitignored). Add `-- --list` to print the packaged files without writing.
+
+Pushing a version tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) runs the
+Release workflow. It tests and packages the tagged commit and publishes the
+GitHub release, with the ZIP attached and the `CHANGELOG.md` entry as notes.

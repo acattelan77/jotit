@@ -177,6 +177,21 @@
   module references a file the package would miss, or if development files
   (docs, tests, scripts, design notes) would be included.
 - [ ] Check the contents with `npm run package -- --list` before upload.
+- [ ] Publish the GitHub release by pushing the version tag from the merged
+  `main` commit: `git tag vX.Y.Z && git push origin vX.Y.Z`. The Release
+  workflow (`.github/workflows/release.yml`):
+  1. checks that the tag matches `manifest.json`;
+  2. runs the unit tests and the committed-bundle check;
+  3. builds the ZIP with `npm run package`;
+  4. runs the Chromium checks against the unzipped package;
+  5. creates "Jot it! X.Y.Z" with the ZIP attached and the `CHANGELOG.md`
+     section as notes.
+
+  It fails if the changelog has no section for the version. If the release
+  already exists, it only replaces the ZIP. To rebuild a tag, use Actions →
+  Release → Run workflow.
+- [ ] Download the ZIP from the release (or the workflow artifact) for the
+  Chrome Web Store upload.
 
 ## Final Review
 

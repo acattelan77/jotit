@@ -88,3 +88,14 @@ test("the package excludes development files", () => {
   );
   assert.deepEqual(leaked, []);
 });
+
+test("release notes come from the changelog section for the version", async () => {
+  const { changelogSection } = await import("../scripts/release-notes.mjs");
+  const sample = "# Changelog\n\n## [2.0.0] — x\n\nNew.\n\n### Fixed\n- A.\n\n## [1.0.0] — y\n\n- Old.\n\n[2.0.0]: https://e/2\n[1.0.0]: https://e/1\n";
+  assert.equal(changelogSection(sample, "2.0.0"), "New.\n\n### Fixed\n- A.");
+  assert.equal(changelogSection(sample, "1.0.0"), "- Old.");
+  assert.throws(() => changelogSection(sample, "3.0.0"), /no "## \[3\.0\.0\]"/);
+  assert.throws(() => changelogSection(sample, "20.0.0"), /no/);
+  // The current version must have an entry before it can be released.
+  assert.ok(changelogSection(read("CHANGELOG.md"), readVersion()).length > 0);
+});
