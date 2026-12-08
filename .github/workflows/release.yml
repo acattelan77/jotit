@@ -1,0 +1,114 @@
+name: Release
+
+# Pushing a version tag (e.g. `git tag v1.11.0 && git push origin v1.11.0`)
+# tests the tagged commit, builds the upload ZIP with `npm run package`, runs
+# the Chromium checks against the unzipped package, and publishes the GitHub
+# release "Jot it! <version>" with the ZIP attached and the CHANGELOG.md
+# section as notes. If the release already exists, only the ZIP is replaced.
+# Run it by hand (Actions → Release → Run workflow) to rebuild an existing tag.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v1.10.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    name: Package and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0 # the release notes link to the previous tag
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the tag matches manifest.json
+        run: |
+          version="$(node -p 'require("./manifest.json").version')"
+          if [ "v${version}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} does not match manifest.json version ${version}"
+            exit 1
+          fi
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+
+      - name: Check committed editor bundle
+        run: |
+          npm run build
+          git diff --exit-code -- editor/dist/
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Write release notes from CHANGELOG.md
+        run: |
+          notes="${RUNNER_TEMP}/notes.md"
+          node scripts/release-notes.mjs "${VERSION}" > "${notes}"
+          repo="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          footer="Full changelog: [CHANGELOG.md](${repo}/blob/${TAG}/CHANGELOG.md)"
+          if previous="$(git describe --tags --abbrev=0 --match 'v*.*.*' "${TAG}^" 2>/dev/null)"; then
+            footer="${footer} · Changes since ${previous}: ${repo}/compare/${previous}...${TAG}"
+          fi
+          printf '\n%s\n' "${footer}" >> "${notes}"
+
+      - name: Build the ZIP
+        run: npm run package
+
+      - name: Run Chromium checks against the packaged ZIP
+        run: |
+          npx playwright-core install --with-deps chromium
+          mkdir -p "${RUNNER_TEMP}/pkg"
+          unzip -q "artifacts/jot-it-${VERSION}.zip" -d "${RUNNER_TEMP}/pkg"
+          JOTIT_EXTENSION_PATH="${RUNNER_TEMP}/pkg/jot-it-${VERSION}" npm run test:browser
+
+      - name: Keep the ZIP as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jot-it-${{ env.VERSION }}
+          path: artifacts/jot-it-${{ env.VERSION }}.zip
+          if-no-files-found: error
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip="artifacts/jot-it-${VERSION}.zip"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${zip}" --clobber
+          else
+            gh release create "${TAG}" "${zip}" \
+              --verify-tag \
+              --title "Jot it! ${VERSION}" \
+              --notes-file "${RUNNER_TEMP}/notes.md"
+          fi
+
+      - name: Upload browser captures on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-browser-captures
+          path: artifacts/*.png
+          if-no-files-found: ignore
