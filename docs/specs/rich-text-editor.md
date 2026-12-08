@@ -22,7 +22,8 @@ Both editing surfaces use the same nine controls.
 
 Formatting operates on the current selection or caret and joins CodeMirror
 undo history. Ctrl/Cmd+B and Ctrl/Cmd+I work in Markdown editors.
-The sidebar toolbar is visible while writing a note. Its note menu opens
+The sidebar toolbar sits directly above the writing area, below the title,
+date and pending capture. The note menu opens
 vertically and offers New note, Note library, Open editor in tab, Save .md,
 Save as, Copy note to editor, and Detach or Reattach. Ctrl/Cmd+S exports the
 current note. See [export-and-save.md](export-and-save.md).
