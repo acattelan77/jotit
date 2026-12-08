@@ -1,7 +1,7 @@
 # Spec: Markdown note editor
 
 The docked panel and detached window open directly to the active note in
-CodeMirror. The writing surface uses the workspace's monospaced type, line
+CodeMirror. The writing surface uses Roboto, line
 numbers, active-line highlight and light/dark colours, with wrapping on to
 fit the panel. The title, date and pending capture sit above the document.
 The status bar shows the Markdown format and counts for the current

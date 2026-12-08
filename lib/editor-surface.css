@@ -1,6 +1,7 @@
 /* Shared CodeMirror surface and Markdown toolbar. */
 .cm-editor { height: 100%; font-size: 14px; }
-.cm-scroller { overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.65; }
+.cm-scroller { overflow: auto; font-family: var(--font-mono); line-height: 1.65; }
+.cm-editor.cm-prose .cm-content { font-family: var(--font-sans); }
 .cm-content { padding-block: 20px; }
 .cm-line { padding-left: 12px !important; }
 .cm-gutters { border: 0 !important; font-size: 12px; }

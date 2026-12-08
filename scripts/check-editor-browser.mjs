@@ -33,14 +33,17 @@ try {
   await page.waitForSelector(".cm-content");
   const content = page.locator(".cm-content");
   assert.equal(await page.locator("#workspaceFormatting").isVisible(), false);
+  assert.match(await content.evaluate(element => getComputedStyle(element).fontFamily), /^"?Roboto\b/);
   await content.fill("const answer = 42;\n");
   await selectControl(page, "#language", "javascript");
+  assert.match(await content.evaluate(element => getComputedStyle(element).fontFamily), /monospace/);
   await page.waitForFunction(() => document.querySelector(".cm-line span"));
   await clickControl(page, "#wrap");
   await selectControl(page, "#indent", "4");
   await clickControl(page, "#newDocument");
   await content.fill("# Notes\n\n```js\nconst fenced = 1;\n```\n\n```bash\nexport PATH\n```\n\n```haskell\nlet plain = 2\n```\n");
   await selectControl(page, "#language", "markdown");
+  assert.match(await content.evaluate(element => getComputedStyle(element).fontFamily), /^"?Roboto\b/);
   // Fenced js/bash are tokenised (keywords get coloured spans); unknown tags stay plain text.
   for (const keyword of ["const", "export"]) await page.waitForFunction(word => [...document.querySelectorAll(".cm-line span")]
     .some(span => span.textContent === word && getComputedStyle(span).color !== getComputedStyle(span.closest(".cm-line")).color), keyword);
@@ -157,6 +160,7 @@ try {
   const note = panel.getByRole("textbox", { name: "Notes" });
   await panel.setViewportSize({ width: 320, height: 720 });
   await note.fill("A note copied to the editor");
+  assert.match(await note.evaluate(element => getComputedStyle(element).fontFamily), /^"?Roboto\b/);
   assert.equal(await panel.locator("#noteFormatting button").count(), 9);
   const formattingBar = await panel.locator("#noteFormatting").boundingBox();
   const metadata = await panel.locator("#metaSection").boundingBox();

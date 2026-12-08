@@ -22,6 +22,8 @@ the workspace is open. The editor supports line numbers, folding, multiple and
 rectangular selections, bracket matching/closing, autocomplete, regex search
 and replace, go to line, wrapping, and tabs/2/4-space indentation settings.
 Language detection uses the filename; the language selector overrides it.
+Plain text and Markdown use Roboto. Code and data modes use the system
+monospace stack. Typography follows the selected language in each pane.
 Languages: plain text, Markdown, JavaScript, TypeScript, JSON, HTML, CSS, XML,
 Python, SQL, YAML, Shell (Bash), C/C++, Java, PHP, Go, Rust, TOML,
 INI/Properties and Dockerfile (see

@@ -5,6 +5,13 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [1.11.2] — 2026-12-07
+
+### Changed
+
+- Notes and workspace documents in Markdown or Plain text mode use Roboto
+  in the writing area. Code and data modes use monospace for alignment.
+
 ## [1.11.1] — 2026-12-07
 
 ### Fixed
@@ -68,6 +75,7 @@ One shared look for the side panel and the editor.
   TOML, INI/Properties and Dockerfile, with filename detection.
 - Fenced code blocks in Markdown documents are coloured in their language.
 
+[1.11.2]: https://github.com/acattelan77/jotit/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/acattelan77/jotit/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/acattelan77/jotit/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/acattelan77/jotit/compare/1770028...8f257a9
