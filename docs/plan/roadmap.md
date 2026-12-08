@@ -93,7 +93,7 @@ delete it (keeps the history legible instead of silently vanishing).
    `package.json`, `manifest.json`, and a hardcoded `v. <version>` string in
    `sidepanel.html`. Still a manual step, but a
    repository-integrity test now fails CI if the three drift, so a mismatch
-   is caught instead of shipping silently. Currently all three are `1.11.1`.
+   is caught instead of shipping silently. Currently all three are `1.11.2`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 5. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep
