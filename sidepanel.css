@@ -374,8 +374,9 @@ h1 small {
 }
 
 #noteFormatting {
-  padding: 3px 0;
-  border-block: 1px solid var(--border);
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 
 .editor-stack {

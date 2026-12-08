@@ -158,6 +158,11 @@ try {
   await panel.setViewportSize({ width: 320, height: 720 });
   await note.fill("A note copied to the editor");
   assert.equal(await panel.locator("#noteFormatting button").count(), 9);
+  const formattingBar = await panel.locator("#noteFormatting").boundingBox();
+  const metadata = await panel.locator("#metaSection").boundingBox();
+  const editor = await panel.locator("#notes").boundingBox();
+  assert.ok(metadata.y + metadata.height <= formattingBar.y, "Formatting follows the note title and date");
+  assert.equal(formattingBar.y + formattingBar.height, editor.y, "Formatting sits directly above the writing area");
   assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth), 320);
   await note.press("ControlOrMeta+a");
   await panel.getByRole("button", { name: "Bold", exact: true }).click();

@@ -1018,7 +1018,6 @@ const setLibraryViewOpen = (open) => {
   if (libraryView) libraryView.hidden = !open;
   if (metaSection) metaSection.hidden = open;
   if (notesSection) notesSection.hidden = open;
-  toolbar.hidden = open;
   libraryToggleBtn?.classList.toggle("active", open);
   libraryToggleBtn?.setAttribute("aria-pressed", String(open));
   const sectionLabel = document.getElementById("panelSectionLabel");
