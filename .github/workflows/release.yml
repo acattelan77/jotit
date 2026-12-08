@@ -1,7 +1,7 @@
 name: Release
 
 # Pushing a version tag (e.g. `git tag v1.11.0 && git push origin v1.11.0`)
-# tests the tagged commit, builds the upload ZIP with `npm run package`, runs
+# tests the tagged commit, builds the upload ZIP with scripts/package-release.mjs, runs
 # the Chromium checks against the unzipped package, and publishes the GitHub
 # release "Jot it! <version>" with the ZIP attached and the CHANGELOG.md
 # section as notes. If the release already exists, only the ZIP is replaced.
@@ -37,6 +37,12 @@ jobs:
         with:
           ref: refs/tags/${{ env.TAG }}
           fetch-depth: 0 # the release notes link to the previous tag
+
+      - name: Use this workflow's release scripts
+        # Tags older than the release scripts (e.g. v1.10.0) don't have them.
+        # The extension files and tests still come from the tag. On a tag
+        # push GITHUB_SHA is the tag's commit, so this changes nothing.
+        run: git checkout "${GITHUB_SHA}" -- scripts/package-release.mjs scripts/release-notes.mjs
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -75,7 +81,7 @@ jobs:
           printf '\n%s\n' "${footer}" >> "${notes}"
 
       - name: Build the ZIP
-        run: npm run package
+        run: node scripts/package-release.mjs
 
       - name: Run Chromium checks against the packaged ZIP
         run: |
