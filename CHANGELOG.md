@@ -5,6 +5,23 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [1.11.0] — 2026-12-07
+
+### Added
+
+- The full editor has nine Markdown formatting controls beside Tools, including
+  headings, lists, code blocks, highlighting and timestamps. File also offers
+  **New Markdown document**.
+
+### Changed
+
+- The sidebar opens directly to a Markdown note in CodeMirror, with the same
+  squared writing surface as the full editor.
+- Formatting stays visible while writing. The vertical note menu groups
+  library access, Markdown export and other note actions.
+- Notes autosave to the library. **Save .md** exports the note, including its
+  Markdown body and any attachments.
+
 ## [1.10.0] — 2026-12-07
 
 One shared look for the side panel and the editor.
@@ -44,5 +61,6 @@ One shared look for the side panel and the editor.
   TOML, INI/Properties and Dockerfile, with filename detection.
 - Fenced code blocks in Markdown documents are coloured in their language.
 
+[1.11.0]: https://github.com/acattelan77/jotit/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/acattelan77/jotit/compare/1770028...8f257a9
 [1.9.0]: https://github.com/acattelan77/jotit/commit/1770028
