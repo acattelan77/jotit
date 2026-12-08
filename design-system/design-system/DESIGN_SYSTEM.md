@@ -56,8 +56,9 @@ needs a colour, add a role to the table in `scripts/design-tokens.mjs`.
 ## Typography
 
 Roboto (400/500/700), self-hosted in `fonts/` and declared in `theme.css`, for
-both the panel and the editor. Use only those weights; 600 synthesizes badly.
-Code uses `--font-mono` (system monospace stack).
+the interface and the writing area in notes, Markdown and plain text. Use the
+bundled weights to avoid synthetic weights.
+Code and data modes use `--font-mono` (system monospace stack).
 
 Scale:
 - H1 / panel title: 19–22px / 700

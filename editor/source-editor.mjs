@@ -9,6 +9,7 @@ import { applyMarkdownFormat } from "./markdown-format.mjs";
 
 export const colorScheme = matchMedia("(prefers-color-scheme: dark)");
 export const appearance = new Compartment();
+export const proseTypography = EditorView.editorAttributes.of({ class: "cm-prose" });
 export const appearanceExtensions = () => colorScheme.matches
   ? [EditorView.theme({}, { dark: true }), syntaxHighlighting(oneDarkHighlightStyle)]
   : syntaxHighlighting(defaultHighlightStyle);
@@ -41,6 +42,7 @@ export function markdownEditingKeys(enabled) {
 export function createMarkdownEditor(parent, { onUpdate, onSave, handlers, extensions = [] }) {
   const stateExtensions = [
     sourceEditorExtensions("Notes", { spellcheck: true }),
+    proseTypography,
     markdown(), markdownEditingKeys(() => true), EditorView.lineWrapping,
     keymap.of([{ key: "Mod-s", run: () => { onSave(); return true; } }, ...defaultKeymap, ...historyKeymap]),
     placeholder("Write a note…"),

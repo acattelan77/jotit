@@ -33,7 +33,7 @@ import { createPalette } from "./palette.mjs";
 import { bookmarks as bookmarkField, bookmarkGutter, toggleBookmark, nextBookmark, normalizeBookmarks } from "./bookmarks.mjs";
 import { createDiskMonitor, inspectDisk } from "./disk-changes.mjs";
 import { createIcon, initializeInterface, revealActiveTab } from "./interface.mjs";
-import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, sourceEditorExtensions } from "./source-editor.mjs";
+import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, proseTypography, sourceEditorExtensions } from "./source-editor.mjs";
 import { applyMarkdownFormat } from "./markdown-format.mjs";
 import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
 
@@ -118,6 +118,10 @@ function languageExtension(language) {
     shell: () => legacy.shell, toml: () => legacy.toml, ini: () => legacy.ini, dockerfile: () => legacy.dockerfile,
   })[language]?.() || [];
 }
+function documentLanguageExtensions(language) {
+  const syntax = languageExtension(language);
+  return language === "text" || language === "markdown" ? [syntax, proseTypography] : syntax;
+}
 // Fenced code blocks reuse the bundled language packages; unknown tags stay plain.
 function markdownWithCode() {
   return markdown({ codeLanguages: info => {
@@ -141,7 +145,7 @@ function makeState(doc) {
     bracketMatching(), closeBrackets(), autocompletion(), highlightSelectionMatches(),
     editability.of([]),
     EditorState.allowMultipleSelections.of(true),
-    languageConfig.of(languageExtension(doc.language)),
+    languageConfig.of(documentLanguageExtensions(doc.language)),
     wrapping.of(doc.wrap ? EditorView.lineWrapping : []),
     indentation.of(indentUnit.of(doc.indent === "tab" ? "\t" : " ".repeat(Number(doc.indent) || 2))),
     markdownEditingKeys(() => canFormat() && current().id === doc.id),
@@ -484,7 +488,7 @@ function renderComparison() {
   updateFormattingToolbar();
   const config = doc => ({ doc: doc.text, extensions: [EditorView.cspNonce.of("jotit-codemirror"),
     EditorState.readOnly.of(true), EditorView.editable.of(false), lineNumbers(),
-    languageExtension(doc.language), ...[appearanceExtensions()].flat(),
+    documentLanguageExtensions(doc.language), ...[appearanceExtensions()].flat(),
     EditorView.contentAttributes.of({ "aria-label": `Compare ${doc.name} (read only)` })] });
   mergeView = new MergeView({ parent: $("mergeView"), a: config(left), b: config(right),
     highlightChanges: true, gutter: true, diffConfig: { scanLimit: 500, timeout: 1_000 } });
@@ -714,7 +718,7 @@ async function initialize() {
   $("openNotes").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("sidepanel.html?standalone=1") });
   $("language").onchange = () => {
     current().language = $("language").value;
-    view.dispatch({ effects: languageConfig.reconfigure(languageExtension(current().language)) });
+    view.dispatch({ effects: languageConfig.reconfigure(documentLanguageExtensions(current().language)) });
     scheduleRecovery(); view.focus();
   };
   $("indent").onchange = () => {
