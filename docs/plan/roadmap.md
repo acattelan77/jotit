@@ -9,7 +9,7 @@ change.
 
 ## Now
 
-Local Gemma writing tools are a prototype prepared for 1.16.0: Tools → Local writing
+Local Gemma writing tools ship as a prototype in 1.16.0: Tools → Local writing
 tools, with English/Italian Reorganize, Proofread and Shorten, explicit model
 download, read-only review and guarded accept/reject. Reorganize retains passage
 wording. See [spec](../specs/local-writing-tools.md) and ADR-0024. Quality remains
