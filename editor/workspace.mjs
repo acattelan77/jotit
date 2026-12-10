@@ -42,6 +42,7 @@ import { returnToSidebar } from "./notes-navigation.mjs";
 import { renderMarkdownPreview } from "./markdown-preview.mjs";
 import { createSnippetManager, templateFilename } from "./snippets.mjs";
 import { createMacroManager, replayMacro } from "./macros.mjs";
+import { createWritingTools } from "./writing-tools.mjs";
 import { createProjectManager } from "./projects.mjs";
 
 const $ = id => document.getElementById(id);
@@ -57,7 +58,7 @@ let documents = [], activeId, view, saveTimer, busy = false, inboxQueue = Promis
 let revision = 0, persistedRevision = -1;
 let closing = false;
 let primaryView, secondaryView, primaryId, secondaryId = null, mergeView, mutating = false;
-let folders, palette, diskComparison, snippets, macros, projects;
+let folders, palette, diskComparison, snippets, macros, projects, writingTools;
 let projectId = null;
 let previewOpen = false, previewTimer, previewSplit = .5, previewResizer;
 const sessionSnapshot = (overrides = {}) => ({ version: 1, documents, activeId, primaryId, secondaryId, previewOpen, previewSplit, projectId, ...overrides });
@@ -638,6 +639,7 @@ function showCommands() {
     { label: "Next bookmark", run: () => jumpBookmark(1) }, { label: "Previous bookmark", run: () => jumpBookmark(-1) },
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
     command("Open notes", "openNotes"), command("Open library", "openLibrary", "notes browse"),
+    command("Local writing tools", "openWritingTools", "Gemma AI reorganize proofread shorten"),
     command("Snippets and templates", "openSnippets", "insert reusable text"), command("Markdown preview", "togglePreview"),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
     { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
@@ -836,6 +838,7 @@ async function initialize() {
   };
   $("quickOpen").onclick = showQuickOpen;
   $("openLibrary").onclick = showLibrary;
+  $("openWritingTools").onclick = () => { if (!busy && !mutating && !closing) writingTools.open(); };
   $("openSnippets").onclick = () => {
     if (!busy && !mutating) snippets.open().catch(error => message(error.message, true));
   };
@@ -957,6 +960,7 @@ async function initialize() {
   navigator.storage.persist().catch(() => {});
   folders = createFolderWorkspace({ store, openFile: (handle, match) => run(() => openHandle(handle, match), true), assertEditable, refreshDocument, withMutation, message });
   palette = createPalette({ onError: error => { if (error.name !== "AbortError") message(error.message, true); }, restoreFocus: () => view?.focus() });
+  writingTools = createWritingTools({ getContext: () => ({ id: activeId, view, language: current().language, editable: !busy && !mutating && !closing }) });
   snippets = createSnippetManager({ store, onError: error => message(error.message, true), onInsert: async item => {
     if (busy || mutating) throw new Error("Finish the current operation first.");
     const language = item.language === "any" ? current().language : item.language;

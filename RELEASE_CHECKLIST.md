@@ -135,7 +135,7 @@
 
 ## Daily navigation and external files
 
-- [ ] Run all five Chromium suites, including the full-profile browser restart.
+- [ ] Run all six Chromium suites, including the full-profile browser restart.
 - [ ] Check Quick Open/Commands keyboard selection and native picker activation.
 - [ ] Cancel filename indexing; switch/refresh folders and confirm stale results stop.
 - [ ] Reopen recent folders, deny/regrant access and forget history without file changes.
@@ -243,9 +243,21 @@
 
 - [ ] Verify compact date trigger, native Lock title state and existing shortcuts.
   Use current time is inside the picker; Done/Escape restore trigger focus.
-- [ ] Check formatting groups and labeled Timestamp at 320px and with touch input.
+- [ ] Check formatting groups and icon-only Timestamp at 320px and with touch input.
 - [ ] Check top navigation, tabs/local tools and bottom Save as/Save file in
   Markdown, code, preview, split and comparison views; file-menu mirrors keep
   user activation and disabled state.
 - [ ] Check docked/detached/light/dark and short/tall layouts. Library hides
   current-note file actions; autosave remains silent and notes remain in sync.
+
+## Local writing prototype
+
+- [ ] Verify ordinary editing starts with no model requests. Open Tools → Local
+  writing tools; inspect model identity, size, source, terms and explicit download.
+- [ ] Run `npm run test:gemma` on supported hardware; review all English/Italian
+  outputs and timings. Inference and cached loads must work without network.
+- [ ] Check read-only diff, Reject/Escape, Accept/undo, selected-text boundaries,
+  stale-source refusal, Stop, interrupted download retry, unload and cache removal.
+- [ ] Confirm unsupported GPU/cache/download failures keep notes intact; no cloud fallback.
+- [ ] Confirm all bundled executable WASM stays local, runtime hash matches and
+  third-party/runtime notices are included in the release package.

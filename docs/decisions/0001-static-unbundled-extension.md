@@ -6,6 +6,10 @@ Date: 2026-07-09 (retroactively documented — reflects the codebase as found)
 The local editor build exception also covers the CodeMirror note bundle under
 [ADR-0017](0017-shared-codemirror-notes.md).
 
+The optional local writing prototype is amended by
+[0024](0024-local-gemma-writing-review.md), covering bundled inference/WASM and
+explicit model-data downloads without sending note text to a server.
+
 ## Context
 
 Jot it! is a small Chrome MV3 extension. `sidepanel.html` loads

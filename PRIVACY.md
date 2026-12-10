@@ -1,6 +1,6 @@
 # Privacy Policy - Jot it!
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-10
 
 ## Summary
 
@@ -79,7 +79,7 @@ user-initiated export.
 - No cookies, passwords, credentials, or payment information are collected.
 - No browsing history is collected in the background.
 - No analytics events are recorded.
-- No data is sold, shared, or transmitted to third parties.
+- No note content or usage analytics is sold, shared, or transmitted to third parties.
 
 ## Data Retention
 
@@ -95,3 +95,19 @@ user-initiated export.
 
 If you have questions about privacy, contact the developer through the Chrome
 Web Store listing.
+
+## Optional Local Writing Tools
+
+The full editor can run Gemma 3 1B locally for writing suggestions. The optional
+Download model action retrieves about 601 MB of pinned model data from Hugging
+Face and its download CDN. Those providers receive ordinary download-request
+metadata such as your IP address; no note text, prompts, titles, URLs or usage
+events are included. Inference uses your device's GPU, with no server/API call
+or cloud fallback. Executable runtime code is packaged with the extension.
+
+Model data is cached locally in Chrome Cache Storage until removed with Remove
+download, evicted by Chrome, cleared with extension storage or uninstalled.
+Unload model releases memory without deleting the cache. Neither action deletes
+notes. Proposed revisions remain in memory until accepted or discarded. Only
+acceptance changes the document, followed by its existing local recovery/library
+synchronization. Rejected proposals are not added to notes or recovery.

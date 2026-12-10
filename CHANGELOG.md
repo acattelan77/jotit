@@ -7,6 +7,26 @@ and `docs/handoffs/log/`.
 
 ## [Unreleased]
 
+## [1.16.0] — 2026-12-10
+
+### Added
+
+- Optional local Gemma 3 1B writing prototype: Reorganize, Proofread and Shorten
+  in English/Italian, with explicit model downloading, read-only review,
+  accept/reject and one-step undo. Notes never leave the device.
+
+### Changed
+
+- Timestamp is icon-only in both writing surfaces; tooltip and accessible name remain.
+
+### Known limitations
+
+- Local writing tools remain a prototype. Gemma 3 1B can introduce grammar errors
+  or alter meaning; review every suggestion before accepting it. Reorganize
+  retains original passage wording, though its grouping can be imperfect.
+- First use requires an optional model-data download of about 601 MB and a
+  WebGPU device with shader-f16 support. There is no cloud fallback.
+
 ## [1.15.0] — 2026-12-10
 
 ### Added

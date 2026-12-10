@@ -20,7 +20,7 @@ checkbox retaining the existing stored title-lock behavior. One calendar/date/ti
 button opens the existing picker; Use current time is inside that picker.
 See [date-time-picker.md](date-time-picker.md). The formatting bar sits below
 metadata/capture, directly above the source. Its groups are Text style, Lists,
-Code and highlighting, followed by a labeled Timestamp action. Narrow widths
+Code and highlighting, followed by an icon-only Timestamp action with a tooltip. Narrow widths
 wrap groups without dropping commands. Counts/zoom sit below the source and
 Save as/Save file below those. The footer has no destination/version display.
 Library hides current-note metadata, source and file actions while open.
@@ -43,7 +43,9 @@ syntax highlighting alone does not enable note formatting. Code documents show
 their document tools without a blank formatting group. A comparison temporarily
 hides source formatting. Advanced menu commands, Tools snippets/macros/text
 transformations and the command palette remain available. Apply transformation
-is text only.
+is text only. Tools → Local writing tools opens the optional Gemma prototype;
+see [local-writing-tools.md](local-writing-tools.md) for model downloading and
+review/accept/reject behavior.
 
 The bottom footer separates document settings (position, language, indentation,
 encoding, wrapping and zoom) from Save as/Save file. File menu entries mirror

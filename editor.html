@@ -45,6 +45,7 @@
             <button data-command="checkDiskChanges" data-icon="refresh">Check files for changes</button>
           </div></details>
           <details class="action-menu" id="toolsMenu"><summary>Tools<span data-icon="chevron"></span></summary><div class="menu-panel tools-panel">
+            <button id="openWritingTools">Local writing tools…</button><hr>
             <button id="openSnippets" data-icon="notePlus">Snippets and templates…</button><hr>
             <button id="recordMacro" data-icon="record"><span id="recordMacroLabel">Record editing macro</span></button>
             <button id="openMacros" data-icon="history">Saved macros…</button><hr>
@@ -119,6 +120,26 @@
       <input id="fileInput" type="file" multiple hidden>
     </main>
     <p id="message" role="status" aria-live="polite">Opening your workspace…</p>
+    <dialog id="writingDialog" aria-labelledby="writingTitle">
+      <h2 id="writingTitle">Local writing tools <small>Prototype</small></h2>
+      <p id="writingModel"></p>
+      <p class="writing-privacy">Runs on this device. Your text is never sent to a server. First use downloads about 601 MB of model data from Hugging Face.
+        <a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma terms</a></p>
+      <div class="writing-model-actions"><button id="writingLoad">Download model · 601 MB</button><button id="writingUnload">Unload model</button><button id="writingRemove">Remove download</button></div>
+      <div class="writing-options"><label>Action<select id="writingAction"><option value="reorganize">Reorganize</option><option value="proofread">Proofread</option><option value="shorten">Shorten</option></select></label>
+        <label>Language<select id="writingLanguage"><option value="en">English</option><option value="it">Italiano</option></select></label></div>
+      <p id="writingScope"></p>
+      <button id="writingGenerate" class="primary">Generate suggestion</button><button id="writingStop" hidden>Stop</button>
+      <progress id="writingProgress" max="1" hidden aria-label="Local model progress"></progress>
+      <p id="writingStatus" role="status" aria-live="polite"></p>
+      <section id="writingReview" aria-label="Review suggested changes" hidden>
+        <p id="writingWarnings" class="writing-warning" role="alert" hidden></p>
+        <div class="writing-review-headings"><h3>Original</h3><h3>Proposed revision</h3></div>
+        <div id="writingComparison"></div><p id="writingSummary"></p>
+        <p>Check that names, dates, numbers and meaning are preserved. Small models can make mistakes.</p>
+      </section>
+      <div class="dialog-actions"><button id="writingReject">Reject / Close</button><button id="writingAccept" class="primary" disabled>Accept changes</button></div>
+    </dialog>
     <dialog id="newDocumentDialog" aria-labelledby="newDocumentTitle">
       <form id="newDocumentForm">
         <h2 id="newDocumentTitle">New file</h2>

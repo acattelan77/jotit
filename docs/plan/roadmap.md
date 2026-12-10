@@ -9,6 +9,12 @@ change.
 
 ## Now
 
+Local Gemma writing tools are a prototype prepared for 1.16.0: Tools → Local writing
+tools, with English/Italian Reorganize, Proofread and Shorten, explicit model
+download, read-only review and guarded accept/reject. Reorganize retains passage
+wording. See [spec](../specs/local-writing-tools.md) and ADR-0024. Quality remains
+experimental; inline autocomplete is not included.
+
 The sidebar and workspace share CodeMirror and Markdown formatting. The
 sidebar opens directly to the draft with Writing first navigation: labeled
 New note/Library, Open editor/Detach icons, and bottom Save as/Save file buttons. The formatting bar sits at the top of the writing area, below the
@@ -110,7 +116,7 @@ delete it (keeps the history legible instead of silently vanishing).
 4. **Version metadata kept in sync by hand** — `package.json` and
    `manifest.json`. A repository-integrity test fails if they drift. The
    visible sidebar version was removed on 2026-12-10, eliminating the third
-   copy. Both metadata files currently use `1.15.0`.
+   copy. Both metadata files currently use `1.16.0`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 5. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep

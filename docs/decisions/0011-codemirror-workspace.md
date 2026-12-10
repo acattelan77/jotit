@@ -4,6 +4,10 @@ Status: Accepted
 Date: 2026-12-03
 Amends: [0001](0001-static-unbundled-extension.md), [0008](0008-chrome-extension-commands.md), [0009](0009-native-sidepanel-modules.md)
 
+The optional local writing prototype is amended by
+[0024](0024-local-gemma-writing-review.md), covering bundled inference/WASM and
+explicit model-data downloads without sending note text to a server.
+
 ## Context
 
 The requested Notepad++ style editor must remain a Chrome extension. Notes use

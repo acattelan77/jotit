@@ -58,6 +58,12 @@ your choice. Focus it for arrow-key resizing; Enter resets equal widths.
 **Tools → Snippets and templates** stores reusable text with Tab-through
 placeholders; templates start a new document. Tools also offers 30 undoable text
 transformations: case/line operations, JSON, URL/Base64/HTML and CSV/TSV tables.
+**Tools → Local writing tools** prototypes local Gemma 3 1B Reorganize, Proofread
+and Shorten in English/Italian. First use optionally downloads about 601 MB;
+your text stays on-device. Review the proposed revision and accept or reject it;
+accepted changes can be undone. WebGPU/shader-f16 is required. See
+[behavior and limitations](docs/specs/local-writing-tools.md).
+
 Record editing macros from Tools, then rename and play them from Saved macros.
 Playback is preflighted and can be undone in one step.
 

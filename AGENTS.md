@@ -63,7 +63,9 @@ CodeMirror, with local bundles for the notes editor and full workspace (see
   [ADR-0001](docs/decisions/0001-static-unbundled-extension.md) and
   [ADR-0009](docs/decisions/0009-native-sidepanel-modules.md)). Don't add a
   framework or dependency without an ADR justifying the change. The CodeMirror
-  editors are the documented build/dependency exception (ADR-0011 and ADR-0017). Run `npm ci && npm run build` after editor source
+  editors are the documented build/dependency exception (ADR-0011 and ADR-0017).
+  Optional local writing inference adds a bundled WebLLM worker and pinned WASM
+  under ADR-0024; normal builds verify that binary offline. Run `npm ci && npm run build` after editor source
   changes and commit the generated `editor/dist/` bundles and license
   notices with the source change.
 - **Local-first, no telemetry, no external calls beyond what's needed for the

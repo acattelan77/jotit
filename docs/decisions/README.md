@@ -58,3 +58,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0021](0021-offline-editor-productivity.md) | Offline editor productivity features | Accepted (amends 0003 and 0011) |
 | [0022](0022-writing-first-layout.md) | Writing first across the sidebar and workspace | Accepted (amends 0014, 0016 and 0019; workspace navigation placement superseded by 0023) |
 | [0023](0023-preview-width-and-new-file-controls.md) | Remember preview width and choose new-file types in File | Accepted (amends 0021 and 0022) |
+| [0024](0024-local-gemma-writing-review.md) | Optional local Gemma writing tools with explicit review | Accepted (amends 0001, 0004 and 0011) |

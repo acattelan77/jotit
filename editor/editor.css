@@ -214,3 +214,23 @@ dialog h2 { margin-top: 0; font-size: 18px; font-weight: 500; letter-spacing: -.
   .source-panes { flex-direction: column; }
   .preview-divider { display: none !important; }
 }
+
+#writingDialog { width: min(1100px, 94vw); max-width: 94vw; max-height: 92dvh; overflow: auto; }
+#writingTitle small { font-size: 11px; font-weight: 400; color: var(--muted-soft); margin-left: 8px; }
+#writingModel { font-weight: 500; }
+.writing-privacy, #writingScope, #writingSummary { color: var(--muted-soft); font-size: 12px; }
+.writing-model-actions, .writing-options { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 16px; }
+.writing-options label { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 120px; }
+#writingProgress { display: block; width: 100%; margin-top: 16px; accent-color: var(--accent); }
+#writingStatus { min-height: 1.5em; }
+#writingStatus.error { color: var(--on-error-container); }
+#writingComparison { border: 1px solid var(--border); height: min(40dvh, 360px); min-height: 180px; }
+#writingComparison .cm-mergeView { height: 100%; }
+#writingComparison .cm-editor { height: 100%; }
+#writingComparison .cm-scroller { overflow: auto; }
+.writing-review-headings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.writing-review-headings h3 { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+#writingReview > p { font-size: 12px; color: var(--muted-soft); }
+@media (max-width: 600px) { .writing-model-actions { gap: 6px; } .writing-model-actions button { padding: 6px 10px; font-size: 12px; } }
+
+#writingReview .writing-warning { padding: 10px 12px; color: var(--on-error-container); background: var(--error-container); border-radius: var(--radius-sm); }

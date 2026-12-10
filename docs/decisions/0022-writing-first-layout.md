@@ -24,9 +24,11 @@ and style in the full editor.
 - Use a labeled title, native Lock title checkbox and one compound date trigger.
   Keep the existing custom picker and commands; put Use current time inside it.
   Expose expanded state, selected date/time and keyboard focus restoration.
-- Share grouped text/list/code formatting and a labeled Timestamp action through
+- Share grouped text/list/code formatting and a Timestamp action through
   the existing formatting toolbar module and editor-surface stylesheet. Keep
-  established tokens, fonts, editor behavior and source-based Markdown.
+  established tokens, fonts, editor behavior and source-based Markdown. The
+  original visible Timestamp label is superseded by the concurrent owner request
+  recorded in [0024](0024-local-gemma-writing-review.md); its tooltip/name remain.
 - Move the editor's formatting/local tools below its document tabs and its
   Save as/Save file actions to the footer. ~~Opening, Library and New document
   are labeled navigation actions.~~ Placement superseded by
