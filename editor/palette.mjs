@@ -20,7 +20,7 @@ export function createPalette({ onError, restoreFocus }) {
       return option;
     }));
     input.setAttribute("aria-activedescendant", filtered.length ? `navigation-option-${selected}` : "");
-    status.textContent = `${filtered.length ? `${filtered.length} results${filtered.length === 80 ? " · Type more to narrow" : ""}` : "No matching results"}${hint ? ` · ${hint}` : ""}`;
+    status.textContent = `${filtered.length ? `${filtered.length} result${filtered.length === 1 ? "" : "s"}${filtered.length === 80 ? " · Type more to narrow" : ""}` : "No matching results"}${hint ? ` · ${hint}` : ""}`;
   }
   function execute(index) {
     if (running || !filtered[index]) return;
@@ -33,6 +33,10 @@ export function createPalette({ onError, restoreFocus }) {
     catch (error) { running = false; onError(error); }
   }
   function close() { dialog.close(); finish(); }
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    close();
+  });
   dialog.addEventListener("close", () => { if (!dialog.open) finish(); });
   document.getElementById("closeNavigation").onclick = close;
   input.addEventListener("input", () => { selected = 0; render(); });

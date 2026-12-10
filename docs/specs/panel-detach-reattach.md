@@ -8,7 +8,7 @@ another window — and bring it back later without losing draft state.
 
 ## Behavior
 
-- **Detach:** clicking **Note menu → Detach panel** sends `DETACH_AND_OPEN {tabId}`.
+- **Detach:** clicking the header's **Detach panel** icon sends `DETACH_AND_OPEN {tabId}`.
   Background disables the docked panel for that tab
   (`sidePanel.setOptions({enabled:false})`) and opens a
   `chrome.windows.create({type:"popup"})`
@@ -23,7 +23,7 @@ another window — and bring it back later without losing draft state.
   `chrome.tabs.query({active:true})` — a standalone window has no "active
   tab" concept of its own; it tracks the tab it detached from, even if the
   user switches focus to other tabs.
-- **Reattach (explicit):** choosing **Reattach panel** in the standalone window’s note menu directly calls `chrome.sidePanel.setOptions`/`open` for the source
+- **Reattach (explicit):** clicking the standalone window's **Reattach panel** header icon directly calls `chrome.sidePanel.setOptions`/`open` for the source
   tab, then `window.close()`.
 - **Reattach (implicit, window closed without clicking reattach):**
   `chrome.windows.onRemoved` in background best-effort re-enables and
@@ -34,6 +34,10 @@ another window — and bring it back later without losing draft state.
 - The draft (autosaved state) is shared regardless of presentation — it's
   the same `chrome.storage.local["noteDraft"]` whether docked or standalone,
   so detaching/reattaching does not lose in-progress text.
+- Choosing **Editor** deliberately ends the current presentation after
+  importing the note. For a detached window, the close notification removes
+  its auto-reattach mapping first, so closing it does not reopen the sidebar.
+  See [editor-workspace.md](editor-workspace.md).
 
 ## Invariants
 

@@ -1,7 +1,7 @@
 # Spec: Markdown note editor
 
 The docked panel and detached window open directly to the active note in
-CodeMirror. The writing surface uses Roboto, line
+CodeMirror, with no first-run autosave banner. The writing surface uses Roboto, line
 numbers, active-line highlight and light/dark colours, with wrapping on to
 fit the panel. The title, date and pending capture sit above the document.
 The status bar shows the Markdown format and counts for the current
@@ -23,9 +23,13 @@ Both editing surfaces use the same nine controls.
 Formatting operates on the current selection or caret and joins CodeMirror
 undo history. Ctrl/Cmd+B and Ctrl/Cmd+I work in Markdown editors.
 The sidebar toolbar sits directly above the writing area, below the title,
-date and pending capture. The note menu opens
-vertically and offers New note, Note library, Open editor in tab, Save .md,
-Save as, Copy note to editor, and Detach or Reattach. Ctrl/Cmd+S exports the
+date and pending capture. Alongside Jot it!, the header exposes icon buttons
+for New note, Library, Open editor, Save, Save as, and Detach panel. Detached
+windows show Reattach instead of Detach. Each icon has a command label on
+hover and keyboard focus; there is no note menu or destination/version footer.
+The **Open editor** icon continues
+the same Markdown note in the workspace and closes the sidebar after import;
+see [editor-workspace.md](editor-workspace.md). Ctrl/Cmd+S exports the
 current note. See [export-and-save.md](export-and-save.md).
 
 ## Code blocks

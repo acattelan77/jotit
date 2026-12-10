@@ -47,6 +47,9 @@ colours from Material 3 tonal palettes.
   date are styled as the note's heading rather than as two boxed fields, so
   the note body is the one card. The panel no longer takes its own extension
   pages (the editor tab, a detached panel) as the note's context title.
+  The More menu and sidebar footer were superseded by
+  [ADR-0019](0019-direct-note-commands-and-editor-library.md), which exposes
+  all six note commands directly as header icons.
 
 ## Consequences
 
@@ -58,6 +61,7 @@ colours from Material 3 tonal palettes.
 - `fonts/Inter.woff2` was removed; Roboto is the only packaged font.
 - Export and Save as now take two clicks (More → Save). That is deliberate:
   notes autosave to the library, and file export is the secondary action.
+  Superseded by ADR-0019: both actions are now directly available in the header.
 - The material-color-utilities ESM build uses extensionless imports that Node
   cannot resolve, so the script bundles it in memory with esbuild (already a
   devDependency) before importing it.

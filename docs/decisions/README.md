@@ -52,3 +52,5 @@ one of those don't need an ADR — put that context in the relevant
 | [0015](0015-additional-editor-languages.md) | Additional editor languages from CodeMirror packages and legacy modes | Accepted |
 | [0016](0016-shared-generated-material-theme.md) | One shared, generated Material 3 theme for the panel and the editor | Accepted |
 | [0017](0017-shared-codemirror-notes.md) | Share the CodeMirror editor between notes and the workspace | Accepted |
+| [0018](0018-edit-the-same-note-in-the-workspace.md) | Continue the sidebar note in the workspace | Accepted (amends 0011 and 0017) |
+| [0019](0019-direct-note-commands-and-editor-library.md) | Direct note commands and Library access in the editor | Accepted (amends 0010 and 0016) |

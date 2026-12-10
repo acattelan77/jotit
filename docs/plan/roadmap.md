@@ -10,11 +10,16 @@ change.
 ## Now
 
 The sidebar and workspace share CodeMirror and Markdown formatting. The
-sidebar opens directly to the draft and groups note actions in one vertical
-menu. The formatting bar sits at the top of the writing area, below the
+sidebar opens directly to the draft and exposes six note commands as header
+icons with hover labels. The formatting bar sits at the top of the writing area, below the
 note title and date. Notes, Markdown and plain text use Roboto in the writing
 area. See [ADR-0017](../decisions/0017-shared-codemirror-notes.md).
 Both writing surfaces share a persistent text zoom control.
+The sidebar's Open editor icon continues the same Markdown note in the
+workspace and closes the sidebar after import; body edits synchronize to the
+library and matching draft. New workspace documents default to Markdown.
+The editor also opens Library from the icon between Files and File. The
+sidebar destination/version footer has been removed.
 
 CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
 The 1.8.1 editor redesign adds compact menus/icons, status controls and a
@@ -90,11 +95,10 @@ delete it (keeps the history legible instead of silently vanishing).
    the editor's own toolbar produces; fragile against hand-edited or
    externally-authored Markdown re-imported into the app. See
    [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
-4. **Version string kept in sync by hand in three places** —
-   `package.json`, `manifest.json`, and a hardcoded `v. <version>` string in
-   `sidepanel.html`. Still a manual step, but a
-   repository-integrity test now fails CI if the three drift, so a mismatch
-   is caught instead of shipping silently. Currently all three are `1.11.3`.
+4. **Version metadata kept in sync by hand** — `package.json` and
+   `manifest.json`. A repository-integrity test fails if they drift. The
+   visible sidebar version was removed on 2026-12-10, eliminating the third
+   copy. Both metadata files currently use `1.11.3`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 5. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep
@@ -105,15 +109,32 @@ delete it (keeps the history legible instead of silently vanishing).
 
 ## Resolved
 
+- **Direct sidebar commands and editor Library** — 2026-12-10. Removed the
+  destination/version footer and note menu; all six commands are header icons
+  with hover/focus labels. Added searchable Library access in the editor,
+  opening/reusing linked notes. See
+  [ADR-0019](../decisions/0019-direct-note-commands-and-editor-library.md).
+
+- **Continue the same note in the editor** — 2026-12-09. Added the sidebar
+  Editor button, durable import before closing, linked-note body synchronization
+  and conflict protection. New documents default to Markdown. Removed routine
+  file/recovery footer labels while retaining failure reporting and dirty tabs.
+  See [ADR-0018](../decisions/0018-edit-the-same-note-in-the-workspace.md).
+
+- **Autosave onboarding banner removed** — 2026-12-09, at the product
+  owner's request. Removed the banner, dismissal handling and unused styles.
+  See [rich-text-editor.md](../specs/rich-text-editor.md).
+
 - **Editor browser checks failed on macOS** — fixed 2026-12-07. The checks
   pressed `Control+…`, but the app's CodeMirror `Mod-…` shortcuts are Cmd on
   macOS, so undo, palette and document-end presses did nothing (and the folder
   and daily checks timed out waiting). They now press Playwright's
   `ControlOrMeta+…`; all four `npm run test:browser` checks pass on macOS.
 
-- **Save to a remembered folder** — shipped 2026-10-23. A footer control
-  chooses the folder Save writes to (default Downloads), with explicit
-  permission/write-error reporting instead of the silent Downloads fallback
+- **Save to a remembered folder** — shipped 2026-10-23. The original footer
+  control was removed on 2026-12-10; previously saved destinations remain
+  effective. Save reports
+  permission/write errors instead of using the silent Downloads fallback
   that got the 2026-07-10 folder setting removed. See
   [ADR-0010](../decisions/0010-remembered-save-folder.md) and
   [export-and-save.md](../specs/export-and-save.md#remembered-save-folder).
@@ -173,9 +194,8 @@ delete it (keeps the history legible instead of silently vanishing).
   personas, blockers/quick-wins/feature-gap analysis). All items from that
   review's blockers and quick-wins sections were implemented, plus the
   review's higher-ROI feature gaps:
-  - First-run onboarding: a dismissible banner (`#onboardingHint`,
-    `onboardingHintDismissed` storage key) explains autosave-to-library and
-    points at the Library button, shown once until dismissed.
+  - First-run onboarding originally explained autosave-to-library in a
+    dismissible banner; removed 2026-12-09 at the product owner's request.
   - **Paste no longer defaults to a code block** — reverts the
     2026-07-10 "Paste defaults to code block" entry below for plain-text
     clipboard paste specifically (`insertPastedTextAsPlainText` replaces

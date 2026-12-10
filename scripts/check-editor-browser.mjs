@@ -1,4 +1,4 @@
-import { clickControl, selectControl } from "./editor-browser-controls.mjs";
+import { clickControl, selectControl, waitForAsync } from "./editor-browser-controls.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
@@ -24,6 +24,14 @@ context.on("request", request => { if (/^https?:/.test(request.url())) requests.
 const expectText = async (locator, text) => {
   await locator.page().waitForFunction(({ selector, text }) => document.querySelector(selector)?.textContent.includes(text), { selector: await locator.evaluate(el => `#${el.id}`), text });
 };
+const replaceText = async (locator, text) => {
+  await locator.press("ControlOrMeta+a");
+  await locator.evaluate((element, value) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", value);
+    element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  }, text);
+};
 try {
   let worker = context.serviceWorkers()[0];
   if (!worker) worker = await context.waitForEvent("serviceworker");
@@ -32,7 +40,9 @@ try {
   await page.goto(`${origin}/editor.html`);
   await page.waitForSelector(".cm-content");
   const content = page.locator(".cm-content");
-  assert.equal(await page.locator("#workspaceFormatting").isVisible(), false);
+  assert.equal(await page.locator("#workspaceFormatting").isVisible(), true);
+  assert.equal(await page.inputValue("#language"), "markdown");
+  assert.equal(await page.locator("#fileStatus, #recoveryStatus").count(), 0);
   assert.match(await content.evaluate(element => getComputedStyle(element).fontFamily), /^"?Roboto\b/);
   await content.fill("const answer = 42;\n");
   await selectControl(page, "#language", "javascript");
@@ -65,7 +75,7 @@ try {
   await page.getByRole("button", { name: "replace all", exact: true }).click();
   assert.match(await content.innerText(), /const result/);
   await content.press("Escape");
-  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   await page.reload();
   await page.waitForSelector(".cm-content");
   assert.match(await content.innerText(), /const result/);
@@ -91,7 +101,7 @@ try {
     window.showOpenFilePicker = async () => [window.testFile];
   });
   await clickControl(page, "#openFile");
-  await expectText(page.locator("#fileStatus"), "Saved to file");
+  await page.waitForFunction(() => document.querySelector('.document-tab:has([aria-selected=true])')?.classList.contains("is-dirty") === false);
   assert.match(await page.textContent("#encoding"), /BOM · CRLF/);
   await content.press("ControlOrMeta+End");
   await page.keyboard.type("gamma");
@@ -114,7 +124,7 @@ try {
   });
   await clickControl(page, "#saveAs");
   await expectText(page.locator("#message"), "Saved copy.txt");
-  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   await page.reload();
   await page.waitForSelector(".cm-content");
   await content.press("ControlOrMeta+End");
@@ -133,7 +143,7 @@ try {
   await page.keyboard.type(" unsaved");
   await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "denied");
-  assert.match(await page.textContent("#fileStatus"), /Unsaved/);
+  assert.equal(await page.locator('.document-tab:has([aria-selected=true])').evaluate(el => el.classList.contains("is-dirty")), true);
   assert.deepEqual(await page.evaluate(async () => {
     const handle = await (await navigator.storage.getDirectory()).getFileHandle("copy.txt");
     return Array.from(new Uint8Array(await (await handle.getFile()).arrayBuffer()));
@@ -146,7 +156,7 @@ try {
   });
   await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Disk full");
-  assert.match(await page.textContent("#fileStatus"), /Unsaved/);
+  assert.equal(await page.locator('.document-tab:has([aria-selected=true])').evaluate(el => el.classList.contains("is-dirty")), true);
   await page.evaluate(() => { FileSystemFileHandle.prototype.createWritable = window.originalWrite; });
   await clickControl(page, "#saveFile");
   await expectText(page.locator("#message"), "Saved copy.txt");
@@ -180,7 +190,7 @@ try {
   await note.press("ControlOrMeta+a");
   await panel.getByRole("button", { name: "Bold", exact: true }).click();
   assert.match(await note.innerText(), /\*\*A note copied to the editor\*\*/);
-  await panel.waitForFunction(async () => (await chrome.storage.local.get("noteDraft")).noteDraft?.notes.startsWith("**A note copied"));
+  await waitForAsync(panel, async () => (await chrome.storage.local.get("noteDraft")).noteDraft?.notes.startsWith("**A note copied"));
   await panel.reload();
   await panel.waitForFunction(() => document.querySelector("#notes .cm-content")?.textContent.includes("**A note copied"));
   await panel.waitForFunction(() => document.documentElement.dataset.editorZoom === "90");
@@ -194,25 +204,74 @@ try {
       });
     };
   });
-  const noteMenu = panel.getByLabel("Note menu", { exact: true });
-  await noteMenu.press("ArrowDown");
-  assert.equal(await panel.locator("#clearBtn").evaluate(element => element === document.activeElement), true);
-  const menuBounds = await panel.locator("#moreMenu .menu-panel").boundingBox();
-  assert.ok(menuBounds.x >= 0 && menuBounds.x + menuBounds.width <= 320);
+  assert.equal(await panel.locator("#moreMenu, footer, #versionNumber, #saveFolderBtn").count(), 0);
+  const commandLabels = ["New note", "Library", "Open editor", "Save", "Save as", "Detach panel"];
+  for (const width of [320, 380, 520]) {
+    await panel.setViewportSize({ width, height: 720 });
+    const buttons = panel.locator(".panel__actions button:visible");
+    assert.deepEqual(await buttons.evaluateAll(items => items.map(button => button.getAttribute("aria-label"))), commandLabels);
+    const bounds = await buttons.evaluateAll(items => items.map(button => button.getBoundingClientRect().toJSON()));
+    assert.ok(bounds.every(box => box.y === bounds[0].y && box.x >= 0 && box.x + box.width <= width));
+    for (const label of commandLabels) {
+      const button = panel.getByRole("button", { name: label, exact: true });
+      assert.equal(await button.getAttribute("data-label"), label);
+      assert.equal(await button.locator("svg").count(), 1);
+      assert.equal((await button.innerText()).trim(), "");
+    }
+  }
+  await panel.setViewportSize({ width: 380, height: 720 });
+  await panel.getByRole("button", { name: "Save as", exact: true }).hover();
+  await panel.waitForFunction(() => getComputedStyle(document.getElementById("saveAsBtn"), "::after").opacity === "1");
   await mkdir(path.join(root, "artifacts"), { recursive: true });
-  await panel.screenshot({ animations: "disabled", path: path.join(root, "artifacts/sidebar-menu.png") });
+  await panel.screenshot({ animations: "disabled", path: path.join(root, "artifacts/sidebar-commands.png") });
   await panel.click("#saveBtn");
   await panel.waitForFunction(() => window.noteExport);
   const exported = await panel.evaluate(() => window.noteExport);
   assert.match(exported.filename, /\.md$/);
   assert.equal(exported.saveAs, false);
   assert.match(exported.text, /\*\*A note copied to the editor\*\*/);
-  await noteMenu.click();
-  await panel.click("#editNoteAsTextBtn");
-  await panel.waitForFunction(() => !document.getElementById("moreMenu").open);
+  await panel.evaluate(() => {
+    window.showDirectoryPicker = () => {
+      window.saveAsClicked = true;
+      window.saveAsActivation = navigator.userActivation.isActive;
+      return Promise.reject(new DOMException("Canceled", "AbortError"));
+    };
+  });
+  await panel.getByRole("button", { name: "Save as", exact: true }).click();
+  assert.equal(await panel.evaluate(() => window.saveAsClicked && window.saveAsActivation), true);
+  await panel.getByRole("button", { name: "Library", exact: true }).click();
+  assert.equal(await panel.locator("#libraryView").isVisible(), true);
+  await panel.getByRole("button", { name: "Library", exact: true }).click();
+  assert.equal(await panel.locator("#notesSection").isVisible(), true);
+  await panel.evaluate(() => {
+    window.panelCloseCalls = [];
+    chrome.sidePanel.close = async options => {
+      const { createEditorStore } = await import("./editor/storage.mjs");
+      const session = await createEditorStore().load();
+      const { noteDraft } = await chrome.storage.local.get("noteDraft");
+      if (!session.documents.some(doc => doc.noteId === noteDraft.libraryEntryId && doc.text === noteDraft.notes)) {
+        throw new Error("Sidebar closed before its note was imported");
+      }
+      window.panelCloseCalls.push(options);
+    };
+  });
+  await panel.getByRole("button", { name: "Open editor", exact: true }).click();
+  await panel.waitForFunction(() => window.panelCloseCalls.length === 1);
   await page.waitForFunction(() => Array.from(document.querySelectorAll(".cm-line")).some(line => line.textContent.includes("A note copied")));
   assert.equal(context.pages().filter(item => item.url() === `${origin}/editor.html`).length, 1);
   assert.equal(await page.locator("#workspaceFormatting").isVisible(), true);
+  assert.equal(await page.inputValue("#language"), "markdown");
+  const linkedNoteId = await panel.evaluate(async () => (await chrome.storage.local.get("noteDraft")).noteDraft.libraryEntryId);
+  const linkedText = "# Same note\n\n**Markdown**, café 日本語\n  preserved spaces  \n";
+  await replaceText(content, linkedText);
+  await waitForAsync(page, async ({ id, text }) => (await NoteLibrary.getEntry(id))?.notes === text, { id: linkedNoteId, text: linkedText });
+  await panel.waitForFunction(text => document.querySelector("#notes .cm-content").textContent.includes("Same note"), linkedText);
+  await panel.reload();
+  await panel.waitForSelector("#notes .cm-content");
+  assert.equal(await note.evaluate(element => [...element.querySelectorAll(".cm-line")].map(line => line.textContent).join("\n")), linkedText);
+  await replaceText(note, "**A note copied to the editor**\n\nContinued in the sidebar.");
+  await page.waitForFunction(() => document.querySelector("#editor .cm-content").textContent.includes("Continued in the sidebar"));
+  assert.equal(await page.evaluate(async () => (await NoteLibrary.listEntries()).filter(entry => entry.notes.includes("Continued in the sidebar")).length), 1);
   await note.evaluate(async element => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
@@ -222,7 +281,7 @@ try {
     element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
   });
   await panel.waitForSelector("#notes .note-image img");
-  await panel.waitForFunction(async () => (await chrome.storage.local.get("noteDraft")).noteDraft?.notes.includes("![clipboard.png](data:image/png;base64,"));
+  await waitForAsync(panel, async () => (await chrome.storage.local.get("noteDraft")).noteDraft?.notes.includes("![clipboard.png](data:image/png;base64,"));
   await note.press("ControlOrMeta+z");
   await panel.waitForSelector("#notes .note-image img", { state: "detached" });
   await page.setViewportSize({ width: 375, height: 800 });
@@ -233,15 +292,15 @@ try {
   assert.match(await content.innerText(), /\d{2}:\d{2} —/);
   await content.press("ControlOrMeta+z");
   assert.doesNotMatch(await content.innerText(), /\d{2}:\d{2} —/);
-  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   await page.reload();
   await page.waitForSelector(".cm-content");
   assert.match(await content.innerText(), /A note copied/);
-  await page.getByRole("button", { name: /Close .*\.md/ }).click();
+  await page.locator('.document-tab:has([aria-selected=true]) .close').click();
   await page.waitForSelector("#closeDialog[open]");
   await page.getByRole("button", { name: "Keep open" }).click();
   assert.match(await content.innerText(), /A note copied/);
-  await page.getByRole("button", { name: /Close .*\.md/ }).click();
+  await page.locator('.document-tab:has([aria-selected=true]) .close').click();
   await page.getByRole("button", { name: "Discard and close" }).click();
   await page.waitForFunction(() => !document.querySelector("#closeDialog").open && !document.querySelector("#saveFile").disabled);
   await page.getByRole("tab").first().click();
@@ -268,7 +327,7 @@ try {
   assert.ok(await page.locator(".cm-line").count() < 500, "Large file renders a bounded viewport");
   await content.press("ControlOrMeta+End");
   await page.keyboard.type("end of file");
-  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   const recoveredLargeFile = await page.evaluate(async () => {
     const { createEditorStore } = await import("./editor/storage.mjs");
     const session = await createEditorStore().load();
@@ -286,7 +345,7 @@ try {
   await content.press("ControlOrMeta+Alt+ArrowDown");
   await page.keyboard.insertText("日本語 ");
   assert.equal(await content.innerText(), "日本語 one\n日本語 two");
-  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   await page.evaluate(() => {
     window.originalTransaction = IDBDatabase.prototype.transaction;
     IDBDatabase.prototype.transaction = function (...args) {
@@ -297,14 +356,53 @@ try {
   await content.press("Escape");
   await content.press("ControlOrMeta+End");
   await page.keyboard.type(" kept");
-  await expectText(page.locator("#recoveryStatus"), "failed");
+  await expectText(page.locator("#message"), "Couldn't save recovery data");
   assert.match(await content.innerText(), /kept/);
   await page.evaluate(() => { IDBDatabase.prototype.transaction = window.originalTransaction; });
   await page.keyboard.type(" safely");
-  await page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  await page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
+  // A launch failure must preserve the sidebar. A cold launch and repeated
+  // handoff must recover/reuse the same linked document, including after reload.
+  await page.close();
+  await panel.evaluate(() => {
+    window.panelCloseCalls = [];
+    chrome.sidePanel.close = async options => { window.panelCloseCalls.push(options); };
+    window.nativeTransaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      if (this.name === "jotit-editor" && args[0] === "inbox" && args[1] === "readwrite") {
+        throw new DOMException("Inbox full", "QuotaExceededError");
+      }
+      return window.nativeTransaction.apply(this, args);
+    };
+  });
+  const beforeLaunch = await note.evaluate(element => [...element.querySelectorAll(".cm-line")].map(line => line.textContent).join("\n"));
+  await panel.getByRole("button", { name: "Open editor", exact: true }).click();
+  await panel.waitForFunction(() => document.getElementById("statusMessage").textContent.includes("Couldn't switch"));
+  assert.equal(await panel.evaluate(() => window.panelCloseCalls.length), 0);
+  assert.equal(await panel.locator("main.panel").evaluate(element => element.inert), false);
+  assert.equal(context.pages().filter(item => item.url() === `${origin}/editor.html`).length, 0);
+  await panel.evaluate(() => { IDBDatabase.prototype.transaction = window.nativeTransaction; });
+  await panel.getByRole("button", { name: "Open editor", exact: true }).click();
+  await panel.waitForFunction(() => window.panelCloseCalls.length === 1);
+  const reopened = context.pages().find(item => item.url() === `${origin}/editor.html`);
+  await reopened.waitForSelector("#editor .cm-content");
+  assert.equal(await reopened.inputValue("#language"), "markdown");
+  assert.equal(await reopened.locator("#editor .cm-content").evaluate(element => [...element.querySelectorAll(".cm-line")].map(line => line.textContent).join("\n")), beforeLaunch);
+  await panel.getByRole("button", { name: "Open editor", exact: true }).click();
+  await panel.waitForFunction(() => window.panelCloseCalls.length === 2);
+  assert.equal(context.pages().filter(item => item.url() === `${origin}/editor.html`).length, 1);
+  assert.equal(await reopened.evaluate(async id => {
+    const { createEditorStore } = await import("./editor/storage.mjs");
+    return (await createEditorStore().load()).documents.filter(doc => doc.noteId === id).length;
+  }, linkedNoteId), 1);
+  await reopened.reload();
+  await reopened.waitForSelector("#editor .cm-content");
+  await replaceText(reopened.locator("#editor .cm-content"), "## Continued after editor reload\n");
+  await waitForAsync(reopened, async id => (await NoteLibrary.getEntry(id)).notes === "## Continued after editor reload\n", linkedNoteId);
+  await panel.waitForFunction(() => document.querySelector("#notes .cm-content").textContent.includes("Continued after editor reload"));
   assert.deepEqual(errors, [], "No page errors or CSP violations");
   assert.deepEqual(requests, [], "Editor and notes make no HTTP requests");
-  console.log("Chromium extension checks passed: editing, syntax, undo, tabs, search/replace, recovery, single workspace, file fidelity/conflicts/Save as, note bridge, close dialog, responsive layout and offline/CSP.");
+  console.log("Chromium extension checks passed: editing, syntax, undo, tabs, search/replace, recovery, file fidelity/conflicts/Save as, linked notes in both directions, Markdown defaults, import-before-close, launch failure, cold launch/reuse/reload, responsive layout and offline/CSP.");
 } catch (error) {
   console.error("Browser errors:", errors);
   throw error;

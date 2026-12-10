@@ -22,6 +22,8 @@ commands when taking a quick note beside a web page.
 - Keep the workspace and its recovery session independent. The active
   document's extension controls availability of the Markdown toolbar.
   Workspace copies, when requested, remain independent documents.
+  [ADR-0018](0018-edit-the-same-note-in-the-workspace.md) supersedes this for
+  the sidebar's Editor action, which continues the same library note.
 
 ## Consequences
 

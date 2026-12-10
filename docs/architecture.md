@@ -28,7 +28,7 @@ types (all handled centrally in background.js):
 |---|---|---|
 | `DETACH_AND_OPEN {tabId}` | panel → background | Full detach: disable docked panel, open standalone window. |
 | `REGISTER_DETACH_WINDOW {tabId, windowId}` | panel → background | Record tab↔window mapping for auto-reattach on window close. |
-| `PANEL_OPEN {tabId}` / `PANEL_OPEN_ACTIVE` / `PANEL_CLOSE {tabId}` | panel → background | Track which tabs have a visible panel (`openPanelTabs` Set). `PANEL_OPEN*` also flushes a command queued while the panel was opening. |
+| `PANEL_OPEN {tabId}` / `PANEL_OPEN_ACTIVE` / `PANEL_CLOSE {tabId, windowId?}` | panel → background | Track which tabs have a visible panel (`openPanelTabs` Set). `PANEL_OPEN*` also flushes a command queued while the panel was opening. `PANEL_CLOSE` with a matching detached `windowId` removes its auto-reattach mapping when switching to the workspace. |
 | `PAGE_SELECTION_CANDIDATE {text, url, title}` | content script → background → panel | Background only re-broadcasts if the panel is actually visible for that tab (checks `openPanelTabs`/detached-window map); otherwise silently drops it. |
 | `RUN_PANEL_COMMAND {command}` | background → open panel | Forward a named `chrome.commands` shortcut to the open panel document. The panel accepts it only from the extension origin. |
 | `CONTEXT_MENU_SELECTION {text, url, title, tabId}` | background → open panel | Forward a "Send selection to Jot it!" context-menu click. If no panel is listening, background queues the payload, opens the panel, and flushes the queue when the panel registers with `PANEL_OPEN*`. Accepted by the panel only from the extension-origin service worker. |
@@ -205,8 +205,8 @@ panel reload.
 | `noteDraft` | see above | panel | panel |
 | `titleLockEnabled` | boolean | panel | panel |
 | `debugLogsEnabled` | boolean | any context (debug console) | all three contexts, via `chrome.storage.onChanged` |
-| `onboardingHintDismissed` | boolean | panel | panel |
 | `editorTextZoom` | percentage from 75 to 200, default 100 | panel and workspace | panel and workspace via `chrome.storage.onChanged` |
+| `noteLibraryChange` | `{id, token}` identifying a changed library note | shared note-link helper | panel and workspace via `chrome.storage.onChanged` |
 
 The remembered save folder is not in `chrome.storage` (a
 `FileSystemDirectoryHandle` is not JSON-serializable): it lives in the
@@ -259,24 +259,29 @@ IndexedDB index was needed since the library re-sorts client-side over the
 already-loaded cache (see [note-library.md](specs/note-library.md)).
 Normal autosaves preserve the existing `pinned` field.
 
-- **Written by:** `saveNoteToLibrary()`, called from `saveDraft()` — the
+- **Written by:** the panel's `saveDraft()` persistence path — the
   same debounced (300ms) autosave that writes `chrome.storage.local`'s
-  draft — whenever `hasRealNoteContent()` is true. Also called once from
+  draft — whenever `hasRealNoteContent()` is true or the draft already has a
+  library ID. `saveNoteToLibrary()` is also called once from
   `init()` for a restored draft that already has real content (covers a
   draft written before this existed, or one never edited again after a
   reload), and from `flushLibrarySync()` for an immediate, non-debounced
   write right before the editor's content is about to be replaced (New
   note, opening a different library entry). **Save and Save As never call
   it** — they're pure disk-export actions, see
-  [export-and-save.md](specs/export-and-save.md). A library-write failure
-  is caught and reported softly (`reportError`, no `window.alert`) and
-  never affects the draft write it runs alongside.
-- **`hasRealNoteContent()`** gates all of the above: real note-body text,
+  [export-and-save.md](specs/export-and-save.md). The common persistence path
+  updates both library and draft through `lib/note-link.mjs`; a library failure
+  still falls back to the draft, except a conflicting edit must not overwrite
+  either stored copy. Existing notes also persist edits that clear the body.
+  Linked workspace documents update that same library entry and matching draft.
+- **`hasRealNoteContent()`** gates automatic creation: real note-body text,
   or a title the user *deliberately* typed/edited (`userEditedTitle`) —
   not just the title auto-filling from the active tab on panel open (see
   [context-title-suggestion.md](specs/context-title-suggestion.md)), which
   would otherwise spawn an empty library entry from simply opening the
   panel on any page.
+  Existing library IDs also save a body cleared to empty. Explicitly choosing
+  Editor may create an empty note so both surfaces can share its identity.
 - **Read/updated by:** `openLibraryEntry()` (flushes the current note first,
   then loads the target entry back into the editor via
   `setFormData`, see the `notes` field above and ADR-0007), `renderLibraryList()` / `loadLibraryList()` (the
@@ -390,35 +395,56 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 
 | Module | Responsibility |
 |---|---|
-| `editor/workspace.mjs` | CodeMirror state per document, workspace UI, file/recovery orchestration, lifetime Web Lock, and editor-local keymaps |
+| `editor/workspace.mjs` | CodeMirror state per document, workspace UI including the Library palette, shared linked-note opening, file/recovery orchestration, lifetime Web Lock, and editor-local keymaps |
 | `editor/source-editor.mjs`, `editor/markdown-format.mjs` | Shared CodeMirror configuration and Markdown commands |
 | `editor/note-editor.mjs` | Panel editor lifecycle, image thumbnails, Markdown link clicks and note insertion |
 | `lib/formatting-toolbar.mjs`, `lib/editor-surface.css` | Shared formatting controls and editor surface styles |
 | `lib/editor-menus.mjs` | Shared keyboard and pointer interaction for disclosure menus |
+| `lib/note-link.mjs` | Shared note identity, locked writes, body conflict checks, matching-draft updates and change notifications |
 | `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility and active-tab scrolling |
 | `editor/documents.mjs` | Document model, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
 | `editor/storage.mjs` | IndexedDB session/inbox transactions and ordered snapshot writer |
-| `editor/launch.mjs` | Durable inbound copies and serialized workspace tab activation/creation, imported by the panel |
+| `editor/launch.mjs` | Durable incoming text, serialized workspace tab activation/creation and optional import-acknowledgement wait, imported by the panel |
 
 Database `jotit-editor` version 2 retains `state` and `inbox` and adds `batches` and
 `batchProgress` (keyPath `id`). Session shape: `{version: 1, documents, activeId, primaryId, secondaryId}`.
 A document includes `id`, `name`, normalized-LF `text`, `savedText` (null for
 scratch documents), `eol`, `bom`, `language`, `wrap`, `indent`, `selection`,
 `scrollTop`, `scrollLeft`, `bookmarks` (line-start offsets), optional file `handle`, byte `baseline`, and optional
-`sourceId` for inbox deduplication. Handles are stored by structured clone.
+`sourceId` for inbox deduplication. Linked notes also carry `noteId` and
+`noteBaseline` (the last synchronized Markdown body). Handles are stored by structured clone.
 CodeMirror undo state is held in memory per tab and rebuilt on session restore.
 
 `jotit-editor-workspace` is held with Web Locks for the page lifetime to prevent
 competing session writers. `jotit-editor-launch` serializes launcher calls.
-The panel puts `{id,name,text}` into the inbox, activates/creates the workspace,
+The panel puts `{id,name,text,noteId?}` into the inbox, activates/creates the workspace,
 and sends `EDITOR_INBOX_READY` as a wake-up hint. The workspace accepts that
 hint only from extension-page senders and also drains on startup/focus. Inbox
 entries are deleted only after a successful recovery transaction. The payload
 ID is kept as `sourceId` to deduplicate a failed acknowledgement.
 
+The sidebar's Editor action flushes the current note, sends its library ID,
+and waits for acknowledgement before closing the original presentation. Modern
+Chrome uses `sidePanel.close` for a docked panel; older Chrome and standalone
+windows use `window.close`. Linked imports reuse an existing document by
+`noteId`. Both surfaces serialize body writes with `jotit-note-<id>` Web Locks,
+check their baseline to reject divergent edits, and preserve existing metadata.
+`noteLibraryChange` wakes the other surface to adopt remote text when it has no
+conflicting local edit. Workspace recovery saves before note synchronization;
+note-sync failures leave the recovery copy and live text intact. See
+[ADR-0018](decisions/0018-edit-the-same-note-in-the-workspace.md).
+
+Library uses the existing navigation palette and reads `NoteLibrary.listEntries`.
+Choosing a result and draining a linked inbox payload share `openLinkedNote`,
+so both reuse a workspace document by note ID and preserve its synchronization.
+This adds no storage key or cross-context message. The sidebar commands and
+footer removal are documented in
+[ADR-0019](decisions/0019-direct-note-commands-and-editor-library.md).
+
 Text files never pass through NoteUtils or get note frontmatter. Selection to
 note writes a fresh NoteLibrary entry, without replacing the panel's active
-note. Recovery data is separate from backing files and from note storage.
+note. Recovery data remains separate from backing files and from note storage;
+linked note bodies are also written back to the library and matching draft.
 See [editor-workspace.md](specs/editor-workspace.md) for user-facing behavior.
 
 

@@ -118,7 +118,10 @@ to the module that owns it. Avoid circular imports and one-function files.
 - **Recovery copy** — local IndexedDB content and view state restored after
   closing/reloading the workspace; independent of explicit saves to a file.
 - **Backing file** — the user-selected file handle updated only by Save/Save as.
-- **Editor inbox** — durable independent text copies awaiting workspace import.
+- **Editor inbox** — durable text awaiting workspace import, optionally linked
+  to a library note by `noteId`.
+- **Linked note** — the same library note edited in the sidebar and workspace;
+  identity, synchronization and conflict rules are in architecture.md.
 
 - **Folder workspace** — the selected directory handle plus lazy tree and search
   controls; closing it never deletes files or closes open documents.

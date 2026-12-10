@@ -42,9 +42,10 @@ body {
 }
 
 .toast {
-  position: static;
-  justify-self: start;
-  align-self: center;
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
   background: var(--tooltip-bg);
   color: var(--tooltip-ink);
   border-radius: 8px;
@@ -85,14 +86,14 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .panel__actions {
   display: flex;
   gap: 2px;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
 }
 
@@ -122,20 +123,8 @@ h1 {
   text-overflow: ellipsis;
 }
 
-/* Same brand lockup as the editor header: "Jot it! | Notes" / "| Editor". */
-h1 small {
-  margin-left: 10px;
-  padding-left: 10px;
-  border-left: 1px solid var(--border);
-  color: var(--muted-soft);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
 .meta,
-.notes,
-.actions {
+.notes {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -193,56 +182,6 @@ h1 small {
 .notes .field {
   flex: 1;
   min-height: 0;
-}
-
-.onboarding-hint {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 8px 10px 14px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--accent-faint);
-}
-
-.onboarding-hint[hidden] {
-  display: none;
-}
-
-.onboarding-hint__text {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink);
-}
-
-.onboarding-hint__dismiss {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  min-height: 26px;
-  padding: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--accent-strong);
-  flex-shrink: 0;
-}
-
-.onboarding-hint__dismiss:hover {
-  background: var(--surface-ghost-hover);
-}
-
-.onboarding-hint__dismiss .icon {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .selection-capture {
@@ -1207,8 +1146,7 @@ body.compact .panel {
 }
 
 body.compact .meta,
-body.compact .notes,
-body.compact .actions {
+body.compact .notes {
   gap: 8px;
 }
 
@@ -1271,97 +1209,6 @@ body.compact .icon-button {
 .ghost:active {
   background: var(--surface-ghost-active);
   color: var(--accent-strong);
-}
-
-.actions__row {
-  display: flex;
-  gap: 10px;
-}
-
-.actions__row--primary button {
-  flex: 1;
-}
-
-.actions__row--secondary {
-  justify-content: flex-end;
-}
-
-.actions__row--secondary button {
-  padding: 6px 10px;
-  font-size: 12px;
-  flex: 1;
-}
-
-.actions {
-  margin-top: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  column-gap: 8px;
-  min-height: 34px;
-}
-
-.save-folder {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-}
-
-.save-folder__choose {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 180px;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.save-folder__choose .icon,
-.save-folder__reset .icon {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.save-folder__prefix {
-  flex: none;
-}
-
-.save-folder__name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.save-folder__reset {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  min-height: 22px;
-  padding: 0;
-}
-
-.save-folder__reset[hidden] {
-  display: none;
-}
-
-.version-number {
-  font-size: 11px;
-  color: var(--muted-soft);
-  justify-self: end;
-  align-self: center;
-  line-height: 1;
 }
 
 body.standalone #openWindow {
@@ -1434,10 +1281,6 @@ body:not(.standalone) #attachWindow {
     min-width: 100%;
   }
 
-  .actions__row {
-    flex-direction: column;
-  }
-
   .field__hint {
     display: none;
   }
@@ -1460,96 +1303,6 @@ body:not(.standalone) #attachWindow {
   * {
     transition: none !important;
   }
-}
-
-/* ------------------------------------------------------------------
-   Shared components with the editor (editor/editor.css uses the same
-   values): the note menu, the note heading and the status bar.
-   ------------------------------------------------------------------ */
-
-.action-menu {
-  position: relative;
-}
-
-.action-menu > summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.action-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.action-menu[open] > summary {
-  background: var(--surface-ghost-hover);
-  color: var(--accent-strong);
-}
-
-.action-menu[open] > summary::after {
-  opacity: 0 !important;
-}
-
-.menu-panel {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 6px);
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  min-width: 220px;
-  padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 66px);
-  overflow: auto;
-  border-radius: 4px;
-  box-shadow: var(--shadow);
-}
-
-.menu-panel button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 34px;
-  padding: 7px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-panel button[aria-pressed="true"]::after { content: "✓"; margin-left: auto; }
-
-.menu-panel button:hover,
-.menu-panel button:focus-visible {
-  background: var(--surface-ghost-hover);
-  outline: none;
-}
-
-.menu-panel .icon {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  color: var(--icon);
-  stroke: currentColor;
-  stroke-width: 1.8;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.menu-panel hr {
-  width: auto;
-  height: 1px;
-  margin: 6px 4px;
-  border: 0;
-  background: var(--border-soft);
 }
 
 /* The note's title and date read as its heading, not as two form boxes; the
@@ -1586,20 +1339,6 @@ body:not(.standalone) #attachWindow {
   color: var(--muted-soft);
 }
 
-/* Footer: a full-width status bar, like the editor's. */
-.panel > .actions {
-  margin: 0 -12px -12px;
-  padding: 6px 12px 6px 16px;
-  min-height: 36px;
-  border-top: 1px solid var(--border-soft);
-  background: var(--bg);
-}
-
-.save-folder__choose.ghost {
-  border-color: transparent;
-  border-radius: var(--radius-full);
-}
-
 /* The picker sits inside .field-inline, whose button rule fixes a 26px height;
    picker controls size themselves. */
 .field-inline .date-picker button {
@@ -1618,4 +1357,11 @@ body:not(.standalone) #attachWindow {
 .icon-button[aria-pressed="true"] {
   background: var(--accent-faint);
   color: var(--accent);
+}
+
+@media (max-width: 360px) {
+  .panel__title { gap: 6px; }
+  .panel__title h1 { font-size: 16px; }
+  .panel__title .app-icon { width: 24px; height: 24px; }
+  .panel__actions .icon-button { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
 }

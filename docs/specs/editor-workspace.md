@@ -2,18 +2,28 @@
 
 ## Opening and document ownership
 
-The note menu provides **Open editor in tab** and **Copy note to editor**.
+The sidebar header provides an **Open editor** icon button.
 Pending page selections also offer **Open in editor**. Opening the editor
 activates the existing workspace or creates `editor.html` in a Chrome tab.
 A second manually opened workspace offers **Go to editor**. **Notes** opens
 the quick-note panel page, which shares the CodeMirror writing surface.
+The editor's **Library** button opens a searchable list of the same saved notes,
+without another page. Search covers titles, bodies and source pages. Pinned
+notes appear first, then recently updated notes. Selecting one opens or reuses
+its linked Markdown document without replacing other open text. Empty and
+unavailable libraries display a message in that list.
 
-Copy note to editor copies the current Markdown body, without export frontmatter,
-into a new independent `.md` document. Open in editor copies exactly the offered page
-selection into a scratch `.txt` document. Incoming copies survive a closed
+Editor opens the current Markdown body, without export frontmatter, as the same
+library note in a `.md` document. The sidebar closes only after the editor has
+persisted that note. Further body edits synchronize to the library and matching
+sidebar draft; another active draft is left untouched. Reopening the same note
+activates its existing workspace document. A failed launch leaves the sidebar
+open. Concurrent divergent edits report a conflict and preserve local text.
+Open in editor copies exactly the offered page
+selection into an independent scratch `.md` document. Incoming text survives a closed
 workspace and are acknowledged only after their recovery session is stored.
 Selection → note copies selected text to a new note-library entry; it does not
-replace the active note or mutate the source file. These copies are not linked.
+replace the active note or mutate the source file. Selection copies are not linked.
 
 ## Editing
 
@@ -21,7 +31,8 @@ Each document tab retains its own undo history, selections, and scroll while
 the workspace is open. The editor supports line numbers, folding, multiple and
 rectangular selections, bracket matching/closing, autocomplete, regex search
 and replace, go to line, wrapping, and tabs/2/4-space indentation settings.
-Language detection uses the filename; the language selector overrides it.
+New documents default to Markdown (`.md`), as does the sidebar. Existing files
+use filename-based language detection; the language selector overrides it.
 Plain text and Markdown use Roboto. Code and data modes use the system
 monospace stack. Typography follows the selected language in each pane.
 Languages: plain text, Markdown, JavaScript, TypeScript, JSON, HTML, CSS, XML,
@@ -66,7 +77,8 @@ Also attempt persistence on page hiding. Session restores do not require file
 permission; a later disk save may need renewed permission. Undo history is
 retained on tab switching but is not restored after browser reload.
 
-Saved locally for recovery and Saved to file are distinct statuses. Storage
+Routine file-save and recovery labels are omitted from the footer. Dirty tab
+indicators and explicit Save feedback still distinguish file writes. Storage
 failure displays a persistent error and leaves live documents usable. Startup
 storage/format failure must not overwrite the old session with a blank one.
 An unload prompt is requested while recovery writes are pending or have failed;

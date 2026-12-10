@@ -32,6 +32,9 @@ Option 3, scoped to fix the old failure modes:
   (`"jotit-save-folder"`, store `"handles"`, key `"saveFolder"`) so the note
   library schema ([ADR-0006](0006-note-library-via-indexeddb.md)) is untouched.
   Logic lives in `panel/save-folder.mjs`.
+  The footer control and reset UI were removed by
+  [ADR-0019](0019-direct-note-commands-and-editor-library.md); already stored
+  handles and the Save behavior below remain effective.
 - **Save** and the library row export write into the folder when one is set,
   using the same layout and `uniquify` behaviour as Downloads
   (`exportService.writeNoteToDirectory`). Save As and Export all keep their

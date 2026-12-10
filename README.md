@@ -43,7 +43,7 @@ search and replace, and local recovery copies, all working offline.
 
 ## Text and code editor
 
-Click **Open editor** in the side panel to open the full-tab workspace. The
+Click **Editor** in the side panel to open the full-tab workspace. The
 **File** menu has **New document**, **Open file**, **Open folder**, **Save** and
 **Save as** for plain text and code files; Ctrl/⌘+S also saves. Document tabs
 keep separate undo histories. The editor has line numbers, code folding,
@@ -84,18 +84,20 @@ coloured when their tag names one of these languages or its extension
 ### Saving and recovery
 
 Recovery copies save locally and restore open documents after reopening Chrome.
-**Saved locally for recovery** does not mean **Saved to file**. Save explicitly
-to update the file. Changed files on disk trigger a conflict instead of being
+Recovery does not write to backing files. Save explicitly
+to update a file. Changed files on disk trigger a conflict instead of being
 overwritten. Supported files are UTF-8, up to 10 MiB, with uniform LF or CRLF
 endings; BOM, whitespace and final-newline choices are preserved.
 
 ### Notes and the editor
 
-Use **Open editor in tab** in the note menu to open the workspace. **Copy note to
-editor** creates an independent Markdown copy. Pending page selections have
+Click **Open editor** in the sidebar header to continue the same Markdown note in
+the full editor. The sidebar closes once the note is ready. Body edits stay in
+sync with the original note and its library entry. New documents default to
+Markdown. Pending page selections have
 an **Open in editor** action. In the workspace, select text and choose
 **Edit → Copy selection to a note** to add it to the note library. Copies do not
-stay linked.
+stay linked to their source.
 
 ### Development
 
@@ -216,14 +218,14 @@ Requires Chrome 116 or newer.
 4. Select text on a webpage while Jot it! is open, then click **Add selection**
    to insert it into the note with its page link.
 5. Paste an image into the editor when you want it included with the note.
-6. Open the **note menu** and use **Save .md** to export directly to
+6. Use the header's **Save** icon to export directly to
    Downloads, or **Save as…** to choose
    a destination folder when Chrome's folder picker is available. Notes with
    images export as a self-contained folder for Obsidian. Saving is
    export-only — the note is already kept in the library automatically as you
    type, whether or not you ever click Save.
 7. Use **New note** to clear the current draft and start fresh.
-8. Choose **Note library** from the note menu to browse every note you've
+8. Use the header's **Library** icon to browse every note you've
    written. Search by title, body, or visited page; sort by
    recently updated, recently created, or title; filter to notes with a
    visited page on the site you're currently on; pin the notes you return to

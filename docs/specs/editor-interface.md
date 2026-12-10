@@ -4,17 +4,21 @@
 
 The app bar contains the brand, Quick Open file search, command palette and
 Notes. A compact action row contains File, Edit, View and Tools menus, explorer
-toggle and frequent edit controls. New document, Open file and Save are not
+toggle, Library button and frequent edit controls. Library sits between the
+folder toggle and File. It opens a searchable note list in the navigation
+dialog; selecting a note opens or reuses its linked Markdown document.
+See [editor-workspace.md](editor-workspace.md).
+New document, Open file and Save are not
 duplicated on the toolbar; they are reached through the File menu, Mod+S and the
 command palette. Language, indentation and wrapping are
-per-document controls in the status bar alongside distinct file-save and local
-recovery statuses. Do not combine recovery with an indication of disk saving.
+per-document controls in the status bar. Routine file-save and local-recovery
+labels are omitted; failures still appear as persistent error messages.
 The status bar has − and + controls for text zoom from 75% to 200%.
 Clicking the percentage resets it to 100%. Zoom applies to the writing area
 in both split panes and comparison views. The sidebar shares the setting,
 which persists locally across reloads.
 
-File offers new plain text and Markdown documents, opening, recent folders,
+File offers new Markdown documents, opening, recent folders,
 saving and replacement recovery. Edit
 offers finding, line navigation, bookmarks and copying selections to notes.
 View offers explorer, split, comparison, wrapping and disk checks. Tools exposes

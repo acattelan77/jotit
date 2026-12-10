@@ -35,8 +35,8 @@ they're easy to regress:
 
 ## Save vs. Save As
 
-Both live in the panel header's **note menu**: notes autosave to the
-library, so file export is the secondary action.
+Both are icon buttons directly in the panel header, with command labels on
+hover and keyboard focus. Notes still autosave to the library.
 
 Both paths use `exportService.prepareNoteExport()`
 (`panel/export-service.mjs`) to build form data, filename, Markdown,
@@ -67,10 +67,11 @@ handler orchestration still need both paths verified.
 
 See [ADR-0010](../decisions/0010-remembered-save-folder.md).
 
-- The footer shows "Save to: <folder name>" (default "Downloads"). Clicking
-  it opens `showDirectoryPicker({ mode: "readwrite" })`; the handle is
-  stored in IndexedDB (`panel/save-folder.mjs`). The × button next to it
-  clears the folder and Save returns to Downloads.
+- The destination/version footer and folder controls were removed by
+  [ADR-0019](../decisions/0019-direct-note-commands-and-editor-library.md).
+  Previously remembered folders remain effective; new installations use
+  Downloads. Save as chooses a destination for its own export. There is no
+  longer a sidebar control for changing/resetting the remembered preference.
 - When set, **Save** and the library row **Save .md** action write into the
   folder with the same layout as Downloads: a bare `.md` for notes without
   images, `<slug>/<file>.md` + `attachments/` otherwise. An existing `.md`

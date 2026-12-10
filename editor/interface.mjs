@@ -5,6 +5,7 @@ const paths = {
   search: ["m21 21-4.5-4.5", "M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0"],
   command: ["M9 7V5a2 2 0 1 0-2 2h10a2 2 0 1 0-2-2v14a2 2 0 1 0 2-2H7a2 2 0 1 0 2 2V7"],
   notes: ["M5 3h12l3 3v15H5z", "M8 3v18M12 9h5m-5 4h5m-5 4h3"],
+  library: ["M3 4h18v4H3z", "M5 8v12h14V8M10 12h4"],
   filePlus: ["M14 2H5v20h14V7z", "M14 2v5h5M8 14h8m-4-4v8"],
   file: ["M14 2H5v20h14V7z", "M14 2v5h5M8 12h8m-8 4h6"],
   folder: ["M3 7V4h6l2 3h10v13H3z", "M3 10h18"],

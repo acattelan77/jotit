@@ -12,3 +12,13 @@ export async function revealControl(page, selector) {
 }
 export async function clickControl(page, selector) { await (await revealControl(page, selector)).click(); }
 export async function selectControl(page, selector, value) { await (await revealControl(page, selector)).selectOption(value); }
+
+// Poll the resolved value: some Chromium/Playwright combinations treat an
+// async waitForFunction predicate's Promise as truthy before it resolves.
+export async function waitForAsync(page, predicate, argument) {
+  const deadline = Date.now() + 30_000;
+  while (!await page.evaluate(predicate, argument)) {
+    if (Date.now() > deadline) throw new Error("Timed out waiting for stored editor data.");
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+}

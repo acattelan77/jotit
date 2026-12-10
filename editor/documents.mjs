@@ -62,7 +62,7 @@ export function sameBytes(a, b) {
   return a.length === b.length && a.every((byte, i) => byte === b[i]);
 }
 
-export function createDocument({ name = "Untitled.txt", text = "", ...options } = {}) {
+export function createDocument({ name = "Untitled.md", text = "", ...options } = {}) {
   return {
     id: crypto.randomUUID(), name, text, savedText: null, eol: "LF", bom: false,
     language: detectLanguage(name), wrap: false, indent: "2", selection: null,

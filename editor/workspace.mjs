@@ -37,10 +37,13 @@ import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, pro
 import { applyMarkdownFormat } from "./markdown-format.mjs";
 import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "../lib/editor-zoom.mjs";
+import { createNoteLink, NOTE_CHANGE_KEY, reconcileNoteText } from "../lib/note-link.mjs";
 
 const $ = id => document.getElementById(id);
 const store = createEditorStore();
 const writeSession = createSessionWriter(store);
+const noteLink = createNoteLink({ library: window.NoteLibrary, storage: chrome.storage.local });
+let noteSyncQueue = Promise.resolve();
 const languageConfig = new Compartment(), wrapping = new Compartment(), indentation = new Compartment();
 const editability = new Compartment();
 const states = new Map();
@@ -96,17 +99,20 @@ async function persist() {
   try {
     await writeSession({ version: 1, documents, activeId, primaryId, secondaryId });
     persistedRevision = Math.max(version, persistedRevision);
-    if (version === revision) $("recoveryStatus").textContent = "Saved locally for recovery";
+    if (version === revision) document.documentElement.dataset.recoveryState = "saved";
+    if (await syncLinkedNotes()) {
+      await writeSession({ version: 1, documents, activeId, primaryId, secondaryId });
+    }
     return true;
   } catch (error) {
-    $("recoveryStatus").textContent = "Recovery save failed";
+    document.documentElement.dataset.recoveryState = "failed";
     message(`Couldn't save recovery data: ${error.message}. Keep this tab open and save your files.`, true);
     return false;
   }
 }
 function scheduleRecovery() {
   revision++;
-  $("recoveryStatus").textContent = "Saving recovery copy…";
+  document.documentElement.dataset.recoveryState = "saving";
   clearTimeout(saveTimer);
   saveTimer = setTimeout(persist, 200);
 }
@@ -130,7 +136,7 @@ function markdownWithCode() {
     return language ? languageExtension(language).language : null;
   } });
 }
-function newScratch(extension = "txt") {
+function newScratch(extension = "md") {
   let number = 1;
   while (documents.some(doc => doc.name === `Untitled ${number}.${extension}`)) number++;
   return createDocument({ name: `Untitled ${number}.${extension}` });
@@ -180,8 +186,6 @@ function updateStatus() {
   if (!doc) return;
   updateFormattingToolbar();
   document.title = `${isDirty(doc) ? "● " : ""}${doc.name} — Jot it!`;
-  $("fileStatus").textContent = doc.handle ? (isDirty(doc) ? "Unsaved file changes" : "Saved to file") : "Not saved to a file";
-  $("fileStatus").dataset.state = isDirty(doc) ? "dirty" : doc.handle ? "saved" : "scratch";
   $("encoding").textContent = `UTF-8${doc.bom ? " BOM" : ""} · ${doc.eol}`;
   $("language").value = doc.language;
   $("indent").value = doc.indent;
@@ -309,14 +313,14 @@ function addDocument(doc) {
 async function run(action, rethrow = false) {
   if (busy) { if (rethrow) throw new Error("Finish the current file operation first."); return; }
   busy = true;
-  for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "newMarkdown", "createNote", "quickOpen", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
+  for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "newMarkdown", "createNote", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
   updateDiskBanner();
   document.querySelectorAll(".close").forEach(button => button.disabled = true);
   try { return await action(); }
   catch (error) { if (rethrow) throw error; if (error.name !== "AbortError") message(error.message || "This action failed. Your document is still open.", true); }
   finally {
     busy = false;
-    for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "newMarkdown", "quickOpen", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
+    for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "newMarkdown", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
     document.querySelectorAll(".close").forEach(button => button.disabled = false);
     updateStatus();
     drainInbox();
@@ -352,7 +356,7 @@ async function closeDocument(doc) {
     activeId = nextActive;
     primaryId = nextPrimary; secondaryId = nextSecondary;
     persistedRevision = revision;
-    $("recoveryStatus").textContent = "Saved locally for recovery";
+    document.documentElement.dataset.recoveryState = "saved";
   } catch (error) {
     message(`Couldn't update recovery data: ${error.message}. Document kept open.`, true);
     return;
@@ -434,13 +438,80 @@ function drainInbox() {
     for (const payload of await store.pending()) {
       if (busy) return;
       // If the previous acknowledgement failed, the durable source ID prevents duplicates.
-      if (!documents.some(doc => doc.sourceId === payload.id)) {
+      if (payload.noteId) {
+        await openLinkedNote(payload.noteId, payload.name);
+      } else if (!documents.some(doc => doc.sourceId === payload.id)) {
         addDocument(createDocument({ name: payload.name || "Note.md", text: payload.text || "", sourceId: payload.id }));
       }
       if (await persist()) await store.acknowledge(payload.id);
     }
   });
   return inboxQueue.catch(error => message(`Couldn't open incoming text: ${error.message}`, true));
+}
+
+async function openLinkedNote(id, name) {
+  const entry = await noteLink.read(id);
+  if (!entry) throw new Error("This note is no longer in the library. Your open documents are kept.");
+  const existing = documents.find(doc => doc.noteId === id);
+  if (existing) {
+    activate(existing.id);
+    await refreshLinkedNotes();
+  } else {
+    addDocument(createDocument({ name: name || `${entry.title || "Note"}.md`, text: entry.notes,
+      noteId: id, noteBaseline: entry.notes }));
+  }
+}
+
+function showLibrary() {
+  if (busy || mutating || !palette) return;
+  palette.open({ title: "Library", placeholder: "Search notes…",
+    load: async () => {
+      const entries = await window.NoteLibrary.listEntries();
+      entries.sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+      return { hint: entries.length ? "" : "No saved notes yet.", items: entries.map(entry => ({
+        label: entry.title || "Untitled note",
+        detail: `${entry.meetingDate?.replace("T", " ") || ""} · ${entry.notes.replace(/\s+/g, " ").slice(0, 140)}`,
+        keywords: `${entry.notes} ${(entry.pageHistory || []).map(page => `${page.title || ""} ${page.url || ""}`).join(" ")}`,
+        run: () => run(async () => { await openLinkedNote(entry.id); await persist(); }, true),
+      })) };
+    },
+  });
+}
+
+function syncLinkedNotes() {
+  noteSyncQueue = noteSyncQueue.catch(() => {}).then(async () => {
+    let synced = false;
+    for (const doc of documents.filter(doc => doc.noteId && doc.text !== doc.noteBaseline)) {
+      const text = doc.text;
+      try {
+        await noteLink.save({ id: doc.noteId, text, baseline: doc.noteBaseline });
+        doc.noteBaseline = text;
+        synced = true;
+      } catch (error) {
+        message(`Couldn't sync “${doc.name}”: ${error.message}`, true);
+      }
+    }
+    return synced;
+  });
+  return noteSyncQueue;
+}
+
+async function refreshLinkedNotes() {
+  await noteSyncQueue;
+  capture();
+  for (const doc of documents.filter(doc => doc.noteId)) {
+    try {
+      const entry = await noteLink.read(doc.noteId);
+      if (!entry) continue;
+      const result = reconcileNoteText(doc.text, doc.noteBaseline, entry.notes);
+      doc.noteBaseline = result.baseline;
+      if (result.text === doc.text) continue;
+      doc.text = result.text;
+      const candidate = [primaryView, secondaryView].find(item => item && paneDocuments.get(item) === doc.id);
+      if (candidate) candidate.dispatch({ changes: { from: 0, to: candidate.state.doc.length, insert: result.text } });
+      else states.delete(doc.id);
+    } catch (error) { message(`Couldn't sync “${doc.name}”: ${error.message}`, true); }
+  }
 }
 async function selectionToNote() {
   const text = view.state.selection.ranges.map(range => view.state.sliceDoc(range.from, range.to)).filter(Boolean).join("\n");
@@ -537,7 +608,7 @@ function showCommands() {
     command("Toggle word wrap", "wrap"), command("Toggle line bookmark", "toggleBookmark"), command("List bookmarks…", "showBookmarks"),
     { label: "Next bookmark", run: () => jumpBookmark(1) }, { label: "Previous bookmark", run: () => jumpBookmark(-1) },
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
-    command("Open notes", "openNotes"),
+    command("Open notes", "openNotes"), command("Library", "openLibrary", "notes browse"),
     { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
   ];
   if (folders.getRoot()) items.push(command("Search folder", "showSearch"), command("Refresh folder files", "refreshFolder"), command("Reconnect folder", "reconnectFolder"));
@@ -684,9 +755,11 @@ async function initialize() {
   if (secondaryView) restoreScroll(documents.find(doc => doc.id === secondaryId), secondaryView);
   message("");
   renderTabs();
+  await refreshLinkedNotes();
   $("newDocument").onclick = () => run(async () => { addDocument(newScratch()); await persist(); });
   $("newMarkdown").onclick = () => run(async () => { addDocument(newScratch("md")); await persist(); });
   $("quickOpen").onclick = showQuickOpen;
+  $("openLibrary").onclick = showLibrary;
   $("commandPalette").onclick = showCommands;
   $("recentFolders").onclick = showRecentFolders;
   $("toggleBookmark").onclick = toggleLineBookmark;
@@ -746,6 +819,10 @@ async function initialize() {
     await persist();
   });
   window.addEventListener("focus", drainInbox);
+  window.addEventListener("focus", refreshLinkedNotes);
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes[NOTE_CHANGE_KEY]) refreshLinkedNotes();
+  });
   colorScheme.addEventListener("change", () => {
     for (const candidate of [primaryView, secondaryView].filter(Boolean)) candidate.dispatch({ effects: appearance.reconfigure(appearanceExtensions()) });
     if (mergeView) renderComparison();

@@ -27,7 +27,7 @@ try {
   const content = page.locator("#editor .cm-content");
   const visibleText = async () => (await content.locator(".cm-line").allTextContents()).join("\n");
   const waitMessage = text => page.waitForFunction(text => document.querySelector("#message").textContent.includes(text), text);
-  const waitRecovery = () => page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  const waitRecovery = () => page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   const diskText = name => page.evaluate(async name => {
     const root = await (await navigator.storage.getDirectory()).getDirectoryHandle("project");
     const directory = name.includes("/") ? await root.getDirectoryHandle(name.split("/")[0]) : root;

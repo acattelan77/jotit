@@ -29,7 +29,7 @@ try {
   page = await context.newPage(); await page.goto(`${origin}/editor.html`); await page.waitForSelector("#editor .cm-content");
   const content = () => page.locator("#editor .cm-content");
   const waitMessage = text => page.waitForFunction(text => document.querySelector("#message").textContent.includes(text), text);
-  const waitRecovery = () => page.waitForFunction(() => document.querySelector("#recoveryStatus").textContent === "Saved locally for recovery");
+  const waitRecovery = () => page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   const waitPalette = () => page.waitForSelector("#navigationDialog[open]");
   const choose = async query => {
     await page.fill("#navigationQuery", query); await page.locator("#navigationQuery").press("Enter");
@@ -90,7 +90,7 @@ try {
   await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "index.js");
   await content().press("ControlOrMeta+Home"); await content().press("ControlOrMeta+F2");
   assert.equal(await page.getAttribute("#toggleBookmark", "aria-pressed"), "true");
-  assert.equal(await page.textContent("#fileStatus"), "Saved to file");
+  assert.equal(await page.locator('.document-tab:has([aria-selected=true])').evaluate(el => el.classList.contains("is-dirty")), false);
   await content().press("ArrowDown"); await clickControl(page, "#toggleBookmark");
   await content().press("F2"); assert.match(await page.textContent("#position"), /Ln 1/);
   await content().press("Shift+F2"); assert.match(await page.textContent("#position"), /Ln 2/);

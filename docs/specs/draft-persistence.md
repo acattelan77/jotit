@@ -7,8 +7,8 @@ restart, or accidental navigation. Autosave is unrelated to *disk* export
 (see [export-and-save.md](export-and-save.md), which is a separate, explicit
 action) — but since
 [ADR-0007](../decisions/0007-autosave-to-library.md), autosave *is* what
-keeps the [note library](note-library.md) up to date; there's no other
-trigger for that.
+keeps the [note library](note-library.md) up to date. Linked workspace notes
+also update it under [ADR-0018](../decisions/0018-edit-the-same-note-in-the-workspace.md).
 
 ## Behavior
 
@@ -17,10 +17,10 @@ trigger for that.
   `chrome.storage.local["noteDraft"]`. Storage Promise wrappers and the
   cancellable debounce live in `panel/storage.mjs`. The same call
   (`saveDraft()`/`sidepanel.js`) also syncs the note library if the note has
-  real content — see [note-library.md](note-library.md) and
-  [ADR-0007](../decisions/0007-autosave-to-library.md) — independently of
-  the draft write (its own try/catch; one failing doesn't affect the
-  other).
+  real content or already has a library ID — see [note-library.md](note-library.md).
+  A library failure still permits a draft fallback, except a conflicting edit
+  must preserve both stored copies. Synchronization and locking are documented
+  in [architecture.md](../architecture.md#full-tab-text-workspace).
 - The draft shape is documented in
   [`../architecture.md`](../architecture.md#note-draft--chromestoragelocalnotedraft).
   It stores the **Markdown** source directly from CodeMirror.
@@ -38,6 +38,11 @@ trigger for that.
   final synchronous flush right before clearing, see
   `flushLibrarySync()`), so nothing is actually lost and the confirmation
   was removed along with the risk it existed to guard against.
+- The linked workspace updates this draft only while its library ID matches.
+  Reopening the sidebar restores the latest synchronized body. Live remote
+  edits are adopted when there is no divergent local edit; conflicts retain
+  the current text and report an error. A failed flush leaves the current
+  note open instead of clearing it or switching to another note.
 
 ## Non-goals
 
@@ -56,12 +61,9 @@ trigger for that.
 
 ## Edge cases to preserve
 
-- Draft restore must not clobber a draft update that's mid-flight from a
-  different presentation of the panel (docked vs. standalone) — in practice
-  this is naturally avoided because only one presentation is ever open at a
-  time (detaching disables the docked panel; see
-  [panel-detach-reattach.md](panel-detach-reattach.md)), but a future change
-  that allows both simultaneously would need to address draft-write races.
+- Draft restore must not clobber an edit from another surface. Linked note
+  writes use a shared lock and body baseline; conflicting local edits remain
+  available for explicit resolution. See the architecture link above.
 - Caret restore (`restoreCaretOffset`) must degrade gracefully if the saved
   `cursorOffset` no longer maps to valid content (e.g. content changed
   externally) — don't throw, just fall back to no restore.

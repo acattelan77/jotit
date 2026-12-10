@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { clickControl } from "./editor-browser-controls.mjs";
+import { clickControl, waitForAsync } from "./editor-browser-controls.mjs";
 
 const root = path.resolve(import.meta.dirname, ".."), extensionRoot = process.env.JOTIT_EXTENSION_PATH || root;
 const profile = await mkdtemp(path.join(os.tmpdir(), "jotit-interface-"));
@@ -26,6 +26,10 @@ try {
   const content = page.locator("#editor .cm-content");
   assert.equal(await page.locator("#primaryLabel").isVisible(), false, "Do not repeat a scratch filename below its tab");
   assert.equal(await page.locator(".icon-button").evaluateAll(buttons => buttons.every(button => button.getAttribute("aria-label") && button.title && button.querySelector('svg[aria-hidden="true"]'))), true);
+  assert.equal(await page.locator("#openLibrary").evaluate(button => button.previousElementSibling.id === "toggleExplorer" && button.nextElementSibling.querySelector("#fileMenu") !== null), true);
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.waitForFunction(() => document.getElementById("navigationStatus").textContent.includes("No saved notes yet"));
+  await page.keyboard.press("Escape");
   const fileSummary = page.locator("#fileMenu > summary");
   await fileSummary.focus(); await fileSummary.press("ArrowDown");
   assert.equal(await page.locator('[data-command="newDocument"]').evaluate(element => element === document.activeElement), true);
@@ -105,7 +109,7 @@ export function startEditor(container) {
   await clickControl(page, "#toggleExplorer"); assert.equal(await page.locator("#folderSidebar").isVisible(), true);
   await content.press("ControlOrMeta+End"); await page.keyboard.insertText("\n// Your next idea starts here.\n");
   await page.waitForFunction(() => document.querySelector('.document-tab:has([aria-selected=true])').classList.contains("is-dirty"));
-  await page.waitForFunction(() => document.getElementById("recoveryStatus").textContent === "Saved locally for recovery");
+  await page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   await mkdir(path.join(root, "artifacts"), { recursive: true });
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-light.png"), fullPage: true });
   await page.emulateMedia({ colorScheme: "dark" });
@@ -132,6 +136,33 @@ export function startEditor(container) {
   await page.locator("#newMarkdown").click();
   await page.waitForFunction(() => /Untitled \d+\.md$/.test(document.querySelector('[role="tab"][aria-selected="true"]')?.textContent));
   assert.equal(await page.locator("#workspaceFormatting").isVisible(), true);
+  await page.evaluate(async () => {
+    await NoteLibrary.putEntry({ id: "library-ui-note", title: "Project notes", notes: "# Project notes\n\nSearchable body marker.\n",
+      meetingDate: "2026-12-10T11:00", createdAt: 1, updatedAt: 1, pinned: true, pageHistory: [] });
+  });
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.waitForFunction(() => document.getElementById("navigationResults").textContent.includes("Project notes"));
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-library.png"), fullPage: true });
+  await page.locator("#navigationQuery").fill("body marker");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "Project notes.md" && !document.getElementById("openLibrary").disabled);
+  assert.equal(await page.inputValue("#language"), "markdown");
+  assert.match(await content.innerText(), /Searchable body marker/);
+  const libraryTabCount = await page.getByRole("tab").count();
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.waitForFunction(() => document.getElementById("navigationResults").textContent.includes("Project notes"));
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.getElementById("openLibrary").disabled);
+  assert.equal(await page.getByRole("tab").count(), libraryTabCount);
+  await content.press("ControlOrMeta+End");
+  await page.keyboard.insertText("Continued from Library.");
+  await waitForAsync(page, async () => (await NoteLibrary.getEntry("library-ui-note")).notes.endsWith("Continued from Library."));
+  await page.evaluate(() => { window.originalListEntries = NoteLibrary.listEntries; NoteLibrary.listEntries = async () => { throw new Error("Library unavailable"); }; });
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.waitForFunction(() => document.getElementById("navigationStatus").textContent.includes("Library unavailable"));
+  await page.keyboard.press("Escape");
+  assert.match(await content.innerText(), /Continued from Library/);
+  await page.evaluate(() => { NoteLibrary.listEntries = window.originalListEntries; });
   assert.deepEqual(errors, [], "No console, page or CSP errors"); assert.deepEqual(requests, [], "No HTTP requests");
   console.log("Interface flows passed: menu keyboard/focus/dismissal, disabled action mirrors, picker activation, bookmark synchronization, explorer toggle, icons, and 375–2048px layouts.");
 } catch (error) {

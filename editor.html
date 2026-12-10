@@ -18,6 +18,7 @@
       </header>
       <nav class="actions editor-controls" aria-label="File and editing actions">
         <button id="toggleExplorer" class="icon-button" data-icon="folder" aria-label="Show or hide files" aria-pressed="false" title="Files — open folder or toggle sidebar"></button>
+        <button id="openLibrary" class="icon-button" data-icon="library" aria-label="Library" title="Library"></button>
         <div class="app-menus">
           <details class="action-menu" id="fileMenu"><summary>File<span data-icon="chevron"></span></summary><div class="menu-panel">
             <button data-command="newDocument" data-icon="filePlus">New document</button>
@@ -95,7 +96,6 @@
         </div>
       </div>
       <footer class="statusbar editor-controls">
-        <div class="save-status"><span id="fileStatus"></span><span id="recoveryStatus" role="status" aria-live="polite"></span></div>
         <button id="checkDiskChanges" class="icon-button" data-icon="refresh" aria-label="Check disk changes" title="Check visible files for external changes"></button>
         <span class="spacer"></span><span id="position"></span>
         <label class="status-setting"><span class="sr-only">Language</span><select id="language" aria-label="Document language" title="Document language"></select></label>

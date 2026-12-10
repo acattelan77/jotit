@@ -10,9 +10,9 @@ import { createPanelState, resetTitleTrackingForNewNote } from "./panel/state.mj
 import { createStorage, debounce } from "./panel/storage.mjs";
 import { openEditor } from "./editor/launch.mjs";
 import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
-import { initializeMenus } from "./lib/editor-menus.mjs";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "./lib/editor-zoom.mjs";
+import { createNoteLink, NOTE_CHANGE_KEY, NoteConflictError, reconcileNoteText } from "./lib/note-link.mjs";
 
 const STORAGE_KEY = "noteDraft";
 const meetingNameInput = document.getElementById("meetingName");
@@ -42,9 +42,6 @@ const clearButton = document.getElementById("clearBtn");
 const saveAsBtn = document.getElementById("saveAsBtn");
 const toolbar = document.getElementById("noteFormatting");
 const statusMessage = document.getElementById("statusMessage");
-const saveFolderBtn = document.getElementById("saveFolderBtn");
-const saveFolderLabel = document.getElementById("saveFolderLabel");
-const saveFolderResetBtn = document.getElementById("saveFolderResetBtn");
 const wordCount = document.getElementById("wordCount");
 const characterCount = document.getElementById("characterCount");
 const selectionCapture = document.getElementById("selectionCapture");
@@ -68,8 +65,6 @@ const libraryBulkBar = document.getElementById("libraryBulkBar");
 const libraryBulkCount = document.getElementById("libraryBulkCount");
 const libraryBulkDeleteBtn = document.getElementById("libraryBulkDeleteBtn");
 const libraryBulkCancelBtn = document.getElementById("libraryBulkCancelBtn");
-const onboardingHint = document.getElementById("onboardingHint");
-const onboardingHintDismiss = document.getElementById("onboardingHintDismiss");
 
 const NoteUtils = window.NoteUtils;
 if (!NoteUtils) {
@@ -93,7 +88,6 @@ const {
 
 const DEBUG_KEY = "debugLogsEnabled";
 const TITLE_LOCK_KEY = "titleLockEnabled";
-const ONBOARDING_HINT_KEY = "onboardingHintDismissed";
 const MAX_PASTED_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGES_PER_PASTE = 8;
 const state = createPanelState();
@@ -105,6 +99,8 @@ const storageGet = storage.get;
 const storageGetMultiple = storage.get;
 const storageSet = storage.set;
 const storageRemove = storage.remove;
+const noteLink = createNoteLink({ library: NoteLibrary, storage: chrome.storage.local });
+let noteBaseline = null, openingEditor = false;
 const urlParams = new URLSearchParams(window.location.search);
 const isStandalone = urlParams.get("standalone") === "1";
 const sourceTabIdParam = Number(urlParams.get("sourceTabId"));
@@ -228,6 +224,9 @@ const showPendingPageSelection = (selection) => {
 if (chrome?.storage?.onChanged) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
+    if (changes[NOTE_CHANGE_KEY] && state.initialized && !openingEditor) {
+      refreshCurrentNote().catch(error => reportError(error instanceof NoteConflictError ? error.message : "Couldn't sync this note.", error));
+    }
     if (Object.prototype.hasOwnProperty.call(changes, DEBUG_KEY)) {
       state.debugEnabled = Boolean(changes[DEBUG_KEY].newValue);
     }
@@ -393,6 +392,7 @@ const announcePanelOpen = (tabId) => {
 };
 
 const setPanelTabId = (tabId) => {
+  if (openingEditor) return;
   if (!Number.isInteger(tabId)) return;
   if (state.page.panelTabId === tabId) return;
   if (state.page.panelTabId) {
@@ -407,6 +407,7 @@ const setPanelTabId = (tabId) => {
 };
 
 const syncPanelOpenState = () => {
+  if (openingEditor) return;
   if (state.page.panelTabId) {
     announcePanelOpen(state.page.panelTabId);
     return;
@@ -558,14 +559,24 @@ const setFormData = ({
   state.page.currentUrl = pageUrl || state.page.currentUrl;
   state.page.history = normalizePageHistory(savedPageHistory);
   state.library.currentEntryId = libraryEntryId || null;
+  noteBaseline = libraryEntryId ? (notes || "") : null;
   noteEditor.setText(notes || "");
   updateEditorStats();
 };
 
 const persistDraft = async (formData, draft, titleWasEdited) => {
-  const initialLibraryEntryId = draft.libraryEntryId;
+  if (hasRealNoteContent(formData, titleWasEdited) || draft.libraryEntryId) {
+    try {
+      await persistNoteToLibrary(formData, draft);
+      showToast("Saved locally", { timeoutMs: 1600, minIntervalMs: 5000, variant: "ambient" });
+      return;
+    } catch (error) {
+      reportError(error instanceof NoteConflictError ? error.message : "Couldn't save this note to your library.", error);
+      if (error instanceof NoteConflictError) return;
+    }
+  }
   try {
-    await storageSet({ [STORAGE_KEY]: draft });
+    await storageSet({ [STORAGE_KEY]: { ...draft, libraryEntryId: state.library.currentEntryId } });
     showToast("Saved locally", {
       timeoutMs: 1600,
       minIntervalMs: 5000,
@@ -573,26 +584,6 @@ const persistDraft = async (formData, draft, titleWasEdited) => {
     });
   } catch (error) {
     reportError("Couldn't save draft locally.", error);
-  }
-  // Every note is automatically kept in the library as the user writes —
-  // there's no explicit "save to library" action; Save/Save As only ever
-  // export to disk (see handleSave/handleSaveAs). Gated on real,
-  // user-authored content (not just an auto-filled title from the active
-  // tab — see hasRealNoteContent) so opening the panel on a page doesn't
-  // by itself spawn an empty library entry. Runs independently of the
-  // draft-storage save above (own try/catch inside saveNoteToLibrary) so a
-  // library-write failure never blocks or is blocked by the draft save.
-  if (hasRealNoteContent(formData, titleWasEdited)) {
-    await saveNoteToLibrary(formData);
-  }
-  if (state.library.currentEntryId !== initialLibraryEntryId) {
-    try {
-      await storageSet({
-        [STORAGE_KEY]: { ...draft, libraryEntryId: state.library.currentEntryId },
-      });
-    } catch (error) {
-      reportError("Couldn't save the library link in this draft.", error);
-    }
   }
 };
 
@@ -638,30 +629,39 @@ const datePickerController = createDatePicker({
 // shape getFormData() already builds (Markdown with data-URI/remote image
 // references intact, not the attachments/-rewritten export form), so a
 // library entry can be reloaded straight back into the editor via
-// Markdown with no conversion step. A failure here must
-// never prevent the draft-storage write in persistDraft, so it only ever
-// reports softly (no window.alert, no throw).
-const persistNoteToLibrary = async (data) => {
-  try {
-    const now = Date.now();
-    const existing = state.library.currentEntryId
-      ? await NoteLibrary.getEntry(state.library.currentEntryId)
-      : null;
-    const id = existing ? existing.id : NoteLibrary.generateId();
-    await NoteLibrary.putEntry(
-      buildLibraryEntry({
-        data: {
-          ...data,
-          pageHistory: normalizePageHistory(data.pageHistory),
-        },
-        existing,
-        id,
-        now,
-      })
-    );
-    state.library.currentEntryId = id;
-  } catch (error) {
-    reportError("Couldn't save this note to your library.", error);
+// Markdown with no conversion step. Conflicts preserve both editors' text;
+// other library failures still allow the independent draft fallback.
+const persistNoteToLibrary = async (data, draft) => {
+  const now = Date.now();
+  // Allocate before I/O so overlapping first saves share the same identity.
+  const id = state.library.currentEntryId || NoteLibrary.generateId();
+  state.library.currentEntryId = id;
+  const existing = await NoteLibrary.getEntry(id);
+  const metadata = buildLibraryEntry({
+    data: { ...data, pageHistory: normalizePageHistory(data.pageHistory) },
+    existing, id, now,
+  });
+  await noteLink.save({ id, text: data.notes, baseline: noteBaseline,
+    metadata, draft });
+  state.library.currentEntryId = id;
+  noteBaseline = data.notes;
+};
+
+const refreshCurrentNote = async () => {
+  await state.draftSaveQueue;
+  if (state.library.viewOpen) await loadLibraryList();
+  const id = state.library.currentEntryId;
+  if (!id) return;
+  const entry = await noteLink.read(id);
+  if (!entry || state.library.currentEntryId !== id) return;
+  const result = reconcileNoteText(noteEditor.text, noteBaseline, entry.notes);
+  noteBaseline = result.baseline;
+  if (result.text !== noteEditor.text) {
+    debouncedSaveDraft.cancel();
+    const caret = noteEditor.selection.head;
+    noteEditor.setText(result.text);
+    noteEditor.restoreCaret(Math.min(caret, result.text.length), noteEditor.hasFocus);
+    updateEditorStats();
   }
 };
 
@@ -696,7 +696,7 @@ const hasRealNoteContent = (
 const flushLibrarySync = async () => {
   await state.draftSaveQueue;
   const data = getFormData();
-  if (!hasRealNoteContent(data)) return;
+  if (!hasRealNoteContent(data) && !state.library.currentEntryId) return;
   await saveNoteToLibrary(data);
 };
 
@@ -715,9 +715,9 @@ const openLibraryEntry = async (id) => {
   // No confirmation needed: the note currently in the editor is already
   // autosaved to its own library entry (or about to be, via this flush) —
   // switching to a different one doesn't discard anything.
-  await flushLibrarySync();
   let entry;
   try {
+    await flushLibrarySync();
     entry = await NoteLibrary.getEntry(id);
   } catch (error) {
     reportError("Couldn't open that note.", error);
@@ -1040,67 +1040,16 @@ const setLibraryViewOpen = (open) => {
 // silently redirected to Downloads.
 const saveFolderStore = createSaveFolderStore();
 
-const renderSaveFolder = () => {
-  const { handle } = state.saveFolder;
-  if (saveFolderLabel) saveFolderLabel.textContent = handle ? handle.name : "Downloads";
-  if (saveFolderBtn) {
-    saveFolderBtn.title = handle
-      ? `Save writes to "${handle.name}". Click to choose another folder.`
-      : "Save writes to Downloads. Click to choose a folder.";
-  }
-  if (saveFolderResetBtn) saveFolderResetBtn.hidden = !handle;
-};
-
 const loadSaveFolder = async () => {
   try {
     state.saveFolder.handle = await saveFolderStore.get();
   } catch (error) {
     reportError("Couldn't load the save folder.", error);
   }
-  renderSaveFolder();
 };
 
 const getPickerStartIn = () =>
   state.saveFolder.handle ? { startIn: state.saveFolder.handle } : {};
-
-const chooseSaveFolder = async () => {
-  if (typeof window.showDirectoryPicker !== "function") {
-    reportError("Choosing a save folder isn't supported in this browser.");
-    return;
-  }
-  let handle;
-  try {
-    handle = await window.showDirectoryPicker({
-      mode: "readwrite",
-      ...getPickerStartIn(),
-    });
-  } catch (error) {
-    if (error?.name === "AbortError") return;
-    reportError("Couldn't open folder picker.", error);
-    return;
-  }
-  try {
-    await saveFolderStore.set(handle);
-  } catch (error) {
-    reportError("Couldn't remember that folder.", error);
-    return;
-  }
-  state.saveFolder.handle = handle;
-  renderSaveFolder();
-  showToast(`Save now writes to "${handle.name}"`, { timeoutMs: 2400 });
-};
-
-const resetSaveFolder = async () => {
-  try {
-    await saveFolderStore.clear();
-  } catch (error) {
-    reportError("Couldn't reset the save folder.", error);
-    return;
-  }
-  state.saveFolder.handle = null;
-  renderSaveFolder();
-  showToast("Save now writes to Downloads", { timeoutMs: 2400 });
-};
 
 // Resolves to the remembered folder with write access, or null when Save
 // should use Downloads. Must run before any slow await so the click's user
@@ -1116,7 +1065,7 @@ const reportSaveFolderError = (error) => {
     return;
   }
   const name = state.saveFolder.handle?.name || "the save folder";
-  const message = `Couldn't write to "${name}". It may have been moved or deleted — choose it again from the footer.`;
+  const message = `Couldn't write to "${name}". It may have been moved or deleted — use Save as to choose another folder.`;
   reportError(message, error);
   window.alert(message);
 };
@@ -1543,7 +1492,11 @@ const handleClear = async () => {
   // No confirmation needed: the current note (if any) is already autosaved
   // to its own library entry (or about to be, via this flush) — starting a
   // new note doesn't lose it, it stays findable in the library.
-  await flushLibrarySync();
+  try { await flushLibrarySync(); }
+  catch (error) {
+    reportError(error instanceof NoteConflictError ? error.message : "Couldn't save this note. Your note is kept open.", error);
+    return;
+  }
 
   setFormData({
     meetingName: "",
@@ -1730,14 +1683,14 @@ const attachTabListeners = () => {
     return;
   }
   chrome.tabs.onActivated?.addListener((info) => {
-    if (!state.initialized) return;
+    if (!state.initialized || openingEditor) return;
     if (info?.tabId) {
       setPanelTabId(info.tabId);
     }
     updateTitleFromActiveTab().catch(() => {});
   });
   chrome.tabs.onUpdated?.addListener((tabId, info) => {
-    if (!state.initialized) return;
+    if (!state.initialized || openingEditor) return;
     if (info.title || info.url) {
       updateTitleFromActiveTab().catch(() => {});
     }
@@ -1926,16 +1879,12 @@ const init = async () => {
     const result = await storageGetMultiple([
       STORAGE_KEY,
       TITLE_LOCK_KEY,
-      ONBOARDING_HINT_KEY,
     ]);
     if (
       Object.prototype.hasOwnProperty.call(result, TITLE_LOCK_KEY) &&
       !state.storage.refreshed[TITLE_LOCK_KEY]
     ) {
       state.title.locked = Boolean(result[TITLE_LOCK_KEY]);
-    }
-    if (onboardingHint && !result[ONBOARDING_HINT_KEY]) {
-      onboardingHint.hidden = false;
     }
     if (result && result[STORAGE_KEY]) {
       draft = result[STORAGE_KEY];
@@ -1993,18 +1942,49 @@ titleLockButton?.addEventListener("click", () => {
   }
 });
 
-document.getElementById("openEditorBtn").addEventListener("click", () => {
-  openEditor().catch(error => reportError("Couldn't open the text editor.", error));
-});
-document.getElementById("editNoteAsTextBtn").addEventListener("click", () => {
-  const data = getFormData();
-  openEditor({ name: `${sanitizeMeetingName(data.meetingName) || "Note"}.md`, text: data.notes })
-    .catch(error => reportError("Couldn't copy this note to the editor.", error));
+document.getElementById("openEditorBtn").addEventListener("click", async () => {
+  if (openingEditor || !state.initialized) return;
+  openingEditor = true;
+  const button = document.getElementById("openEditorBtn");
+  button.disabled = true;
+  document.querySelector("main.panel").inert = true;
+  notesInput.inert = toolbar.inert = true;
+  meetingNameInput.disabled = true;
+  debouncedSaveDraft.cancel();
+  try {
+    const originWindow = await chrome.windows.getCurrent();
+    const tabId = state.page.panelTabId || sourceTabId || (await getActiveTab())?.id;
+    await saveDraft();
+    const data = getFormData();
+    // An explicit switch to the editor also creates an empty Markdown note.
+    await saveNoteToLibrary(data);
+    await storageSet({ [STORAGE_KEY]: getDraftData(data) });
+    await openEditor({ name: `${sanitizeMeetingName(data.meetingName) || "Note"}.md`,
+      text: data.notes, noteId: state.library.currentEntryId }, { waitForImport: true });
+    if (Number.isInteger(tabId)) {
+      await chrome.runtime.sendMessage({ type: "PANEL_CLOSE", tabId,
+        ...(isStandalone && { windowId: originWindow.id }) });
+    }
+    if (!isStandalone && chrome.sidePanel.close) {
+      try { await chrome.sidePanel.close({ tabId }); }
+      catch { await chrome.sidePanel.close({ windowId: originWindow.id }); }
+    } else {
+      window.close();
+    }
+  } catch (error) {
+    reportError("Couldn't switch to the editor.", error);
+  } finally {
+    openingEditor = false;
+    button.disabled = false;
+    document.querySelector("main.panel").inert = false;
+    notesInput.inert = toolbar.inert = false;
+    meetingNameInput.disabled = false;
+  }
 });
 document.getElementById("selectionToEditorBtn").addEventListener("click", () => {
   const selection = state.editor.pendingSelection;
   if (!selection?.text) return;
-  openEditor({ name: "Page selection.txt", text: selection.text })
+  openEditor({ name: "Page selection.md", text: selection.text })
     .catch(error => reportError("Couldn't copy this selection to the editor.", error));
 });
 
@@ -2043,8 +2023,6 @@ window.addEventListener("beforeunload", () => {
 
 saveButton.addEventListener("click", handleSave);
 saveAsBtn?.addEventListener("click", handleSaveAs);
-saveFolderBtn?.addEventListener("click", chooseSaveFolder);
-saveFolderResetBtn?.addEventListener("click", resetSaveFolder);
 clearButton.addEventListener("click", handleClear);
 libraryToggleBtn?.addEventListener("click", () => {
   setLibraryViewOpen(!state.library.viewOpen);
@@ -2067,14 +2045,9 @@ libraryFilterSiteBtn?.addEventListener("click", toggleLibraryCurrentSiteFilter);
 libraryMultiSelectBtn?.addEventListener("click", toggleLibraryMultiSelectMode);
 libraryBulkCancelBtn?.addEventListener("click", exitLibraryMultiSelectMode);
 libraryBulkDeleteBtn?.addEventListener("click", deleteSelectedLibraryEntries);
-onboardingHintDismiss?.addEventListener("click", () => {
-  if (onboardingHint) onboardingHint.hidden = true;
-  storageSet({ [ONBOARDING_HINT_KEY]: true }).catch(() => {});
-});
 openWindowButton?.addEventListener("click", detachSidebar);
 attachWindowButton?.addEventListener("click", reattachSidebar);
 
-initializeMenus();
 
 window.addEventListener("focus", () => {
   if (!state.initialized) return;

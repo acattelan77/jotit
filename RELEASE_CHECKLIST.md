@@ -3,8 +3,7 @@
 ## Versioning
 
 - [ ] Bump the version in `manifest.json`.
-- [ ] Keep the visible version in `sidepanel.html` in sync, including its
-  "What's new" tooltip.
+- [ ] Keep `package.json` and `manifest.json` versions in sync.
 - [ ] Add the release's user-facing changes to `CHANGELOG.md`.
 - [ ] Update store release notes.
 
@@ -30,12 +29,13 @@
 - [ ] Paste plain multi-line text into the editor and confirm it inserts as
   normal prose (not a code block); confirm pasting into an existing code
   block still appends inline.
-- [ ] Confirm the first-run onboarding hint appears once, dismisses
-  permanently, and does not reappear after reloading the panel.
+- [ ] Confirm a fresh panel opens directly to the note without an autosave banner.
 - [ ] Confirm Escape closes the date picker when it's open, and does
   nothing else.
 - [ ] Confirm the panel toolbar does not overflow or clip any icon at the
   real side-panel width (~380px), not just at a wide test-window width.
+- [ ] Confirm all six header commands are icons on one row at 320–520px,
+  with hover/focus labels; no note menu or destination/version footer remains.
 - [ ] Select text on a webpage while the panel is open and confirm the
   **Add selection** control appears.
 - [ ] Click **Add selection** and confirm the selected text inserts with the
@@ -87,16 +87,28 @@
 
 ## Text workspace
 
+- [ ] Open Library between the folder icon and File, search title/body text,
+  and open a saved note. Reopening it reuses its linked document; edits reach
+  the same library entry. Empty/error states keep other documents intact.
+
 - [ ] Run `npm ci && npm run build && npm test` and verify committed assets match.
 - [ ] Run `npm run test:browser` against an extension-capable Chromium executable.
-- [ ] Open the editor from the panel; a repeated click activates the same tab.
+- [ ] Use the visible Editor button with a typed note; the same Markdown body
+  appears in the workspace before the sidebar closes. Reopening the same note
+  reuses its document. A launch failure keeps the sidebar and text open.
+- [ ] Edit the linked note in both surfaces and verify the same library entry
+  and matching draft update, including after reload. An unrelated draft is
+  preserved; divergent concurrent edits report a conflict without overwriting.
+- [ ] Confirm new documents default to Markdown and the footer omits routine
+  file-save/recovery labels; dirty tabs, save feedback and errors still work.
 - [ ] Open files through the actual OS picker on macOS and Windows; cancel a picker.
 - [ ] Save and Save as; deny/revoke permission and re-grant after restarting Chrome.
 - [ ] Verify conflict reporting after a native application edits the same file.
 - [ ] Reopen Chrome and verify scratch text, file changes, tabs and cursor restore.
 - [ ] Check real keyboard shortcuts, IME/RTL input, screen reader navigation,
   zoom and light/dark mode on supported platforms.
-- [ ] Copy a note/page selection to the workspace and a workspace selection to notes.
+- [ ] Continue a note in the workspace, copy a page selection to it, and copy a
+  workspace selection to a new note. Only the continued note remains linked.
 - [ ] Confirm ordinary note formatting, capture, export and library still work.
 - [ ] Confirm no workspace console errors, CSP violations or network requests.
 

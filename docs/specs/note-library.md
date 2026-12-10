@@ -48,6 +48,11 @@ ADR-0006).
   whatever's in the editor first, so there's no dependency on the
   autosave's ~300ms timing right when the content is about to be replaced.
   See `flushLibrarySync()`.
+- **Editor** in the sidebar continues the same library entry in the full
+  workspace. Body edits synchronize back to it and the matching draft;
+  existing entries can be cleared to empty. This explicit action may also
+  create an empty note. See [editor-workspace.md](editor-workspace.md) and
+  [ADR-0018](../decisions/0018-edit-the-same-note-in-the-workspace.md).
 
 ### What's stored per entry
 
@@ -62,9 +67,12 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
 
 ### Browsing
 
-- A list view, separate from the editor, reachable via Note library in the note menu (`setLibraryViewOpen`). Reverse-chronological by default (most
+- A list view, separate from the note body, reachable via the sidebar Library
+  header icon (`setLibraryViewOpen`). Reverse-chronological by default (most
   recently saved/updated first) — matches the Evernote/Apple Notes mental
   model of "what did I just work on."
+- The full editor also offers Library via its toolbar, using the existing
+  search/navigation dialog. See [editor-workspace.md](editor-workspace.md).
 - **Every action that changes which note is in the editor must also switch
   the view back to the editor** if the library view happens to be open —
   New note and opening a library entry both do this
@@ -256,13 +264,10 @@ an Obsidian vault, without opening and re-saving each note individually.
   called once per session; tested and confirmed it correctly logs a denial
   on a fresh low-engagement origin (`persisted: false`) rather than failing
   silently or throwing.
-- **Save-to-library failure handling** — caught and reported softly
-  (`reportError`, no `window.alert`, no throw) in `saveNoteToLibrary`,
-  independent of the draft-storage write it runs alongside in `saveDraft()`
-  (own try/catch either way — one failing doesn't block or hide the
-  other). Since [ADR-0007](../decisions/0007-autosave-to-library.md), this
-  is no longer coupled to a disk export at all — it's a step in the normal
-  autosave path.
+- **Save-to-library failure handling** — errors are reported without blocking
+  typing. Draft fallback and conflict protection now follow
+  [draft-persistence.md](draft-persistence.md); failed flushes keep the current
+  note open. This remains separate from explicit disk export.
 - **Where the UI lives** — a toggle button in the header
   (`#libraryToggleBtn`) swaps the entire panel body between the normal
   editor view and a new `#libraryView` section (search box + list +

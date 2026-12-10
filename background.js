@@ -641,6 +641,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === "PANEL_CLOSE" && Number.isInteger(message.tabId)) {
     openPanelTabs.delete(message.tabId);
+    if (Number.isInteger(message.windowId) && detachedWindows.get(message.windowId) === message.tabId) {
+      detachedWindows.delete(message.windowId);
+    }
     debugLog("background", "PANEL_CLOSE", { tabId: message.tabId });
     sendResponse({ ok: true });
     return;

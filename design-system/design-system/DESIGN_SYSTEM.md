@@ -111,13 +111,16 @@ These look the same on both surfaces; keep `sidepanel.css` and
   surface name ("Notes" / "Editor") 12px/400 `--muted-soft`.
 - **Icon button**: 32px circle, 18px outline icon, 1.8 stroke, `--icon` at
   rest; hover `--surface-ghost-hover` with `--accent-strong` icon.
+  The sidebar places its six note commands beside the brand, with command
+  labels on hover/focus. At widths up to 360px these buttons use 28px circles.
 - **Menu** (`details.action-menu` > `.menu-panel`): `--surface`, 1px
   `--border-soft`, `--shadow`, 6px padding; items 34px tall, 13px text, 18px
   `--icon` icon, 12px gap, hover `--surface-ghost-hover`; `hr` dividers in
   `--border-soft`. Closes on item, outside click and Escape.
 - **Status bar footer**: full width, 1px `--border-soft` top border, `--bg`,
-  11px `--muted-soft` text; status text left, settings right.
-- **Info banner** (panel onboarding hint, editor disk/message bar):
+  11px `--muted-soft` text; position/counts and settings. The workspace omits
+  routine file-save and recovery labels; failures use its message bar.
+- **Info banner** (editor disk/message bar):
   `--accent-faint`, no border, `--ink` text.
 - **Pressed toggle** (icon button with `aria-pressed="true"`, e.g. Library):
   `--accent-faint` background, `--accent` icon, as in the editor.
@@ -175,8 +178,8 @@ all of the below live, in both light and dark.
 
 **Autosave status**
 - "Saved locally" is not a snackbar. Treat it as ambient state text: 11px,
-  `--muted-soft`, regular weight (as in the editor status bar), no background, no border, no shadow. Keep it aligned
-  with the footer/version row so it reassures without asking for attention.
+  `--muted-soft`, regular weight, no background, no border, no shadow. Keep it aligned
+  near the bottom of the panel so it reassures without asking for attention.
   Reserve snackbar styling for explicit exports and errors.
 
 **Title lock toggle**
