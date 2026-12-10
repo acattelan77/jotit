@@ -14,6 +14,8 @@ folder index for anyone who lands here directly (e.g. browsing on GitHub).
 - [`decisions/`](decisions/) — ADRs: why the codebase looks the way it does.
 - [`plan/roadmap.md`](plan/roadmap.md) — current work, backlog, known
   issues, resolved-issues log.
+- [`plan/store-submission.md`](plan/store-submission.md) — Chrome Web Store
+  listing copy, permission justifications and privacy-form answers.
 - [`handoffs/`](handoffs/) — dated session logs for agent-to-agent
   continuity.
 - [`evaluations/`](evaluations/) — measured model comparisons, raw outputs and

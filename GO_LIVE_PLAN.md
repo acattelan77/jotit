@@ -30,9 +30,13 @@ privacy disclosures, verified permissions, and a clean release package.
   - `storage` for local draft and preferences.
   - `downloads` for Markdown export.
   - `tabs` for active page title and URL context.
-  - `scripting` for the selected-text helper.
-  - `http://*/*` and `https://*/*` for selected-text insertion on web pages.
-- [ ] Confirm the content security policy still avoids remote scripts,
+  - `scripting` for the selected-text helper in tabs opened before install.
+  - `contextMenus` for "Send selection to Jot it!".
+  - `http://*/*` and `https://*/*` for selected-text insertion on web pages
+    and for downloading pasted web images at export.
+  The 2026-12-10 audit maps each permission to its code in
+  [`docs/plan/store-submission.md`](docs/plan/store-submission.md).
+- [x] Confirm the content security policy still avoids remote scripts,
   `unsafe-eval`, and `unsafe-inline`. Optional inference uses only pinned,
   packaged WASM with `wasm-unsafe-eval`.
 
@@ -74,7 +78,8 @@ privacy disclosures, verified permissions, and a clean release package.
 
 ## Phase 3: Privacy And Store Disclosures
 
-- [ ] Verify `PRIVACY.md` describes the current behavior exactly:
+- [x] Verify `PRIVACY.md` describes the current behavior exactly (code review
+  2026-12-10; Network Use now names the model download and selection helper):
   - local draft storage;
   - active page title and URL context;
   - selected-text handling;
@@ -87,7 +92,8 @@ privacy disclosures, verified permissions, and a clean release package.
     uninstalled);
   - no analytics or tracking.
 - [ ] Fill Chrome Web Store privacy fields to match the policy.
-- [ ] Prepare concise permission rationale text for each requested permission.
+- [x] Prepare concise permission rationale text for each requested permission
+  (drafted in [`docs/plan/store-submission.md`](docs/plan/store-submission.md)).
 - [ ] Confirm the listing presents the extension as a single-purpose side-panel
   note-taking tool.
 
@@ -111,7 +117,8 @@ privacy disclosures, verified permissions, and a clean release package.
   owned by `RUNTIME_PATHS` in `scripts/package-release.mjs`, including editor
   bundles, the pinned local WASM and license notices. Optional model weights
   are downloaded separately and are not packaged.
-- [ ] Exclude development-only files:
+- [x] Exclude development-only files (verified 2026-12-10 with
+  `npm run package -- --list`: 39 runtime files only):
   - design-system references;
   - local settings;
   - screenshots;

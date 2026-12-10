@@ -65,7 +65,14 @@ The extension does not send data to an application server. All note editing,
 local draft saving, selected-text handling, and Markdown generation run inside
 Chrome on your device. If you export a note that references a supported web
 image URL, Chrome may download that image URL as an attachment as part of the
-user-initiated export.
+user-initiated export. If you choose Download model in the optional local
+writing tools, the extension downloads model data from Hugging Face, as
+described in [Optional Local Writing Tools](#optional-local-writing-tools).
+These are the only network requests the extension makes.
+
+A small helper script runs on ordinary web pages to notice text you select.
+It passes the selection to the extension inside Chrome; if Jot it! is not open
+for that tab, the selection is discarded. It never leaves your browser.
 
 ## Image Safety
 
