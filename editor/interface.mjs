@@ -25,7 +25,6 @@ const paths = {
   refresh: ["M20 7a9 9 0 0 0-15-2L2 8m0-5v5h5", "M4 17a9 9 0 0 0 15 2l3-3m0 5v-5h-5"],
   chevron: ["m8 10 4 4 4-4"],
   close: ["m6 6 12 12M6 18 18 6"],
-  wand: ["m4 20 12-12 3 3L7 23zM13 11l3 3M5 3v4M3 5h4m12-4v4m-2-2h4M22 18v4m-2-2h4"],
 };
 
 export function createIcon(name) {

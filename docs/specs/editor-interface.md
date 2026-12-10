@@ -24,6 +24,7 @@ offers finding, line navigation, bookmarks and copying selections to notes.
 View offers explorer, split, Markdown preview, comparison, wrapping and disk checks.
 Tools opens snippets/templates and macro recording/library, and exposes
 undoable transformations with an explanation of selection/document scope.
+Apply transformation uses a text-only button.
 The command palette also exposes the standard workspace operations.
 A vertical divider after Tools separates the shared Markdown formatting
 controls. The toolbar follows the active document in split view and appears

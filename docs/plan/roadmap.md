@@ -107,7 +107,7 @@ delete it (keeps the history legible instead of silently vanishing).
 4. **Version metadata kept in sync by hand** — `package.json` and
    `manifest.json`. A repository-integrity test fails if they drift. The
    visible sidebar version was removed on 2026-12-10, eliminating the third
-   copy. Both metadata files currently use `1.13.0`.
+   copy. Both metadata files currently use `1.13.1`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 5. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep
@@ -117,6 +117,9 @@ delete it (keeps the history legible instead of silently vanishing).
    which switch to plain text before overwriting coloured content.
 
 ## Resolved
+
+- **Text-only transformation button** — 2026-12-10, prepared for 1.13.1. Removed
+  the wand icon from Apply transformation at the owner's request.
 
 - **Notes returns to the sidebar; silent autosave** — 2026-12-10. Notes opens
   the docked panel in the current window, restores the active linked note and

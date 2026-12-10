@@ -7,6 +7,12 @@ and `docs/handoffs/log/`.
 
 ## [Unreleased]
 
+## [1.13.1] — 2026-12-10
+
+### Changed
+
+- Removed the wand icon from Apply transformation; the button uses text only.
+
 ## [1.13.0] — 2026-12-10
 
 ### Added
