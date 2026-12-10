@@ -118,7 +118,7 @@ delete it (keeps the history legible instead of silently vanishing).
 
 ## Resolved
 
-- **Text-only transformation button** — 2026-12-10, prepared for 1.13.1. Removed
+- **Text-only transformation button** — 2026-12-10, released in 1.13.1. Removed
   the wand icon from Apply transformation at the owner's request.
 
 - **Notes returns to the sidebar; silent autosave** — 2026-12-10. Notes opens
