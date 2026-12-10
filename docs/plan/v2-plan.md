@@ -49,16 +49,18 @@ here; the release stays local-first with no new runtime dependency.
 | M0 Baseline | none | Alessandro |
 | M1 Foundations | M0 | Claude |
 | M2 Brand refresh | M0 | Claude, choices by Alessandro |
-| M3 Layout (Batches B and C) | M2 tokens | Claude |
-| M4 Keyboard | shortcut map now; finalised after M3 | Claude, map approved by Alessandro |
-| M5 Writing tools: verdict and context menu | M0, M1 `tabs` spike; real text from Alessandro | Claude, verdict by Alessandro |
+| M3 Keyboard and command registry | PR 8 merged; map approved | Claude, map and Mac check by Alessandro |
+| M4 Layout (Batches B and C) | M2 tokens, M3 registry | Claude |
+| M5 Writing tools: verdict and context menu | M1 `tabs` spike, M3 registry; real text from Alessandro | Claude, verdict by Alessandro |
 | M6 Release candidate 2.0.0 | M1 to M5 | Claude, Gate 1 by Alessandro |
 | M7 Store launch | M6 | Alessandro |
 
-M1, M2 and M5 can run in parallel. M3 waits for the brand tokens so layout work
-is reviewed in the final colours once. M4's shortcut map can be agreed now, but
-the editor menus move in Batch C, so menu and palette shortcuts are finalised
-after M3. Screenshots come last, from the release candidate.
+M1, M2, M3 and the M5 evaluation can run in parallel once PR 8 is merged. M3
+comes before the layout batches because it creates the command registry that
+the Batch C menus and palette and the M5 context menu read. M4 also waits for
+the brand tokens, so layout is reviewed once in the final colours. The Mac
+keyboard check is repeated on the release candidate, after layout, so the
+shortcuts are finalised on the final UI. Screenshots come last.
 
 ## M0 Baseline
 
@@ -130,7 +132,71 @@ staleness test passes; all text and focus indicators meet WCAG AA contrast in
 both themes; the package size increase from the font is stated in the PR;
 browser checks pass.
 
-## M3 Layout (Batches B and C)
+## M3 Keyboard and command registry
+
+Owned by the "Make Jot it fully keyboard-driven" thread. The proposal is the
+doc "Jot it! keyboard shortcut map (proposal)"
+(https://claude.ai/artifact/7mZknhSZS1mDRhQqH7rN5s), waiting for Alessandro's
+OK. It lands before the layout batches because they and the context menu read
+from the registry it creates.
+
+What the map contains:
+
+* **Global keys, unchanged Chrome commands.** Open Jot it! Mod+Shift+Y, New
+  note Mod+Shift+U, Export note Mod+Shift+K, Open library Mod+Shift+L. Every
+  other stable action stays an unassigned Chrome command that can be bound in
+  `chrome://extensions/shortcuts`.
+* **Side panel keys, new, active when the panel has focus.** Command palette
+  Mod+Shift+P; shortcuts help Mod+/ (or ? outside text fields); Escape closes
+  the topmost overlay and returns focus. Export Mod+S, Save as Mod+Shift+S,
+  jump to title, body and library search with Mod+Shift+1, 2 and 3, add the
+  pending page selection with Mod+Shift+Enter. Formatting shared with Markdown
+  files in the workspace: Bold Mod+B, Italic Mod+I, Heading Mod+Alt+1, bullet
+  list Mod+Shift+8, numbered list Mod+Shift+7, inline code Mod+E, code block
+  Mod+Shift+E, highlight Mod+Shift+H, timestamp Mod+;.
+* **Date picker and library.** PageUp and PageDown change month, T today, N
+  now, Enter confirms. The library list becomes one tab stop with arrow keys,
+  Enter to open, P to pin, E to export, Delete to remove, Space and Mod+A in
+  select mode, / or Mod+F for search.
+* **Workspace additions.** Open file Mod+O, Save as Mod+Shift+S, Markdown
+  preview Mod+Shift+V, split view Mod+\\, previous and next document
+  Alt+PageUp and Alt+PageDown, help from the palette or ?.
+* **Discoverability.** Tooltips and `aria-keyshortcuts` show each key; the
+  help overlay is generated from the same table and shows live global
+  bindings from `chrome.commands.getAll()`; visible focus rings everywhere and
+  predictable focus moves.
+
+**One command registry.** The shortcut table becomes the registry for every
+command: id, label, group, surfaces, key, and whether it is a Chrome command
+or a context-menu item. Handlers, tooltips, the panel and workspace palettes,
+the help overlay, the editor menus (Batch C) and the context menu (M5) all read
+it, and a test fails if any of them lists a command the registry does not.
+**Claude.**
+
+Steps:
+
+* Approve the map, including the ADR that partly supersedes ADR-0008 for
+  in-panel keys. **Alessandro.**
+* One PR off `main`, rebased after PR 8: registry, panel keymap, palette, help
+  overlay, library navigation, date picker keys, workspace additions, focus
+  fixes, ADR, spec and browser tests. **Claude.**
+* About five minutes of real-keypress checking on his Mac with the help
+  overlay open, before merge, and again on the release candidate after the
+  layout batches. **Alessandro.**
+
+Keys to watch in that check. On 2026-07-10 Cmd+E did not reach the panel on
+his machine because something else had it, and the proposal reuses Mod+E for
+inline code; Mod+Shift+H is Chrome's Home page key on Mac; Cmd+Shift+Y can be
+taken by a macOS Services shortcut when another app has a selection. Those
+three get a fallback key if they fail. The earlier note editor was
+contenteditable; the current one is CodeMirror, which is why panel keys are
+expected to work now, but only the real check proves it.
+
+Exit criteria: map approved; every action in the panel and editor reachable
+without a mouse; the registry test passes; `keyboard-shortcuts.md` matches the
+shipped map; the Mac check recorded with no unresolved collision.
+
+## M4 Layout (Batches B and C)
 
 * **Batch B, side panel.** Word count joins the footer and zoom moves to the
   overflow menu; the formatting toolbar never wraps (least-used tools go to a
@@ -140,35 +206,15 @@ browser checks pass.
 * **Batch C, editor.** One ADR first, then three PRs: menus move into the
   header (amends ADR-0014 and ADR-0022, checked from 320 to 2048px); design
   system list rows replace the native list boxes in Projects, Snippets and
-  Macros, with keyboard navigation; the command palette shows each command's
-  group and shortcut from the same source the menus use. **Claude.**
+  Macros, with keyboard navigation; the command palette groups commands
+  and shows their keys, read from the M3 registry. The menus move after the
+  registry exists, so menu labels and shortcuts come from it too. **Claude.**
 * Open point carried from the UX doc: Batch C changes menu positions for
   existing users. The release notes say so. **Alessandro** reviews the ADR.
 
 Exit criteria: both batches merged; browser checks pass at every documented
-width; no control wraps or overflows at 280px; the palette and menus read
-shortcuts from one source, enforced by a test.
-
-## M4 Keyboard
-
-Owned by the "Make Jot it fully keyboard-driven" thread.
-
-* Shortcut map proposal, reviewed now. **Claude** drafts; **Alessandro**
-  approves.
-* Panel and command-level shortcuts (Chrome commands, ADR-0008) can be
-  implemented once the map is approved, because Batch B does not move panel
-  commands. **Claude.**
-* Editor menu and palette shortcuts, focus order and landmarks are finalised
-  after M3, because Batch C moves the menus and rebuilds the list dialogs.
-  **Claude.**
-* Real-keypress test on Alessandro's Mac and, if available, Windows. Earlier
-  shortcut schemes passed synthetic tests and failed on real hardware (see the
-  roadmap's resolved entries from 2026-07-10). **Alessandro.**
-
-Exit criteria: every action in the panel and editor is reachable without a
-mouse; no new shortcut collides with Chrome or macOS defaults on his machine;
-`keyboard-shortcuts.md` matches the shipped map; the real-keypress check is
-recorded.
+width; no control wraps or overflows at 280px; menus and palette read the M3
+registry.
 
 ## M5 Writing tools: verdict and context menu
 
@@ -223,10 +269,11 @@ it!" is the only context-menu item. The plan:
 * **Model not downloaded.** The items stay visible and lead to the Download
   model step in the panel, so the menu explains the feature instead of
   failing silently. **Claude.**
-* **Keyboard.** Each writing command is also a Chrome command (user-assignable
-  in `chrome://extensions/shortcuts`; only four can have suggested defaults,
-  and those are taken) and appears in the editor palette. The shortcut-map
-  thread includes them. **Claude.**
+* **Keyboard and registry.** The menu items are generated from the M3
+  registry, so each writing command also appears in both palettes and the
+  help overlay, and can be bound as a Chrome command in
+  `chrome://extensions/shortcuts` (the four suggested defaults are taken).
+  **Claude.**
 
 Exit criteria: results in `docs/evaluations/`; the UI labels and
 `store-submission.md` copy match the verdict for each action; the context
@@ -245,7 +292,8 @@ processed on-device only.
 * `npm run package`, `npm test`, `npm run test:browser`, and the release smoke
   test on the packaged ZIP. **Claude** for automated checks.
 * Gate 1 native QA on current Chrome stable from `GO_LIVE_PLAN.md` Phase 2,
-  using the packaged ZIP. **Alessandro.**
+  using the packaged ZIP, plus the second Mac keypress check on the final
+  layout. **Alessandro.**
 
 Exit criteria: Gates 1 to 5 in `GO_LIVE_PLAN.md` checked with evidence;
 no service-worker or panel console errors in the native pass.
@@ -276,12 +324,13 @@ passes.
   tagging `v1.18.0`.
 * M1: accept or reject any degradation from dropping `tabs`.
 * M2: choose the accent variant, reading font and signature shape.
-* M3: review the Batch C ADR.
-* M4: approve the shortcut map; real-keypress check.
+* M3: approve the shortcut map and the ADR-0008 change; Mac keypress check
+  before merge.
+* M4: review the Batch C ADR.
 * M5: supply or approve real passages; decide each tool's status; accept or
   reject the `offscreen` permission; decide on in-place replacement in web
   page fields; native check of the context menu.
-* M6: Gate 1 native QA.
+* M6: Gate 1 native QA, including the second Mac keypress check.
 * M7: developer account (any time); approve screenshots and promo tile;
   confirm the `v2.0.0` tag; submit.
 
@@ -290,8 +339,8 @@ passes.
 * **Store review of optional host access and the model download.** Covered by
   the justifications in `store-submission.md`; dropping `tabs` would shorten
   the install prompt further.
-* **Batch C and keyboard work collide.** Both touch editor menus. Mitigation:
-  the order in M3 and M4, and one shortcut source.
+* **Batch C and keyboard work collide.** Both touch editor menus and the
+  palette. Mitigation: the registry lands first (M3) and Batch C reads it.
 * **Hugging Face CORS.** If Download model needs host access, the
   writing tools depend on Page selections, which is confusing. M0 finds out
   early.
@@ -299,5 +348,5 @@ passes.
   Store's single-purpose and privacy questions. The listing must describe it as
   writing help for the user's own notes and selections, processed on-device.
 * **Real-hardware shortcut failures.** Past schemes failed on a real Mac
-  after passing synthetic tests; M4 requires a real-keypress check before
+  after passing synthetic tests; M3 and M6 require a real-keypress check before
   sign-off.
