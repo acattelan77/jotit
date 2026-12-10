@@ -5,6 +5,36 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [1.12.0] — 2026-12-10
+
+### Added
+
+- Continue the sidebar note in the full editor with **Open editor**. The
+  sidebar closes after the note is ready, and body edits stay synchronized
+  with the original library note. Reopening the note reuses its editor tab.
+- Open **Library** directly from the editor, between the folder icon and
+  File. Search saved notes by title, body or source page and continue editing
+  the same Markdown note.
+
+### Changed
+
+- New note, Library, Open editor, Save, Save as and Detach are icon buttons
+  alongside Jot it!, with command labels on hover and keyboard focus.
+- New documents and page-selection copies default to Markdown.
+- Removed the autosave introduction, sidebar destination/version footer,
+  and routine file/recovery labels in the editor. Autosave, dirty tab
+  indicators and error reporting remain available.
+- Previously remembered save destinations remain effective after removing
+  the footer controls. Save as still chooses a destination for each export.
+
+### Fixed
+
+- Conflicting note edits keep local text and report a conflict instead of
+  silently overwriting changes from another editing surface.
+- A failed editor launch keeps the sidebar and its text open.
+- Closing Library or another navigation dialog with Escape no longer lets
+  a delayed focus change interrupt the next command.
+
 ## [1.11.3] — 2026-12-08
 
 ### Added
@@ -83,6 +113,7 @@ One shared look for the side panel and the editor.
   TOML, INI/Properties and Dockerfile, with filename detection.
 - Fenced code blocks in Markdown documents are coloured in their language.
 
+[1.12.0]: https://github.com/acattelan77/jotit/compare/v1.11.3...v1.12.0
 [1.11.3]: https://github.com/acattelan77/jotit/compare/v1.11.2...v1.11.3
 [1.11.2]: https://github.com/acattelan77/jotit/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/acattelan77/jotit/compare/v1.11.0...v1.11.1
