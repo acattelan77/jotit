@@ -9,7 +9,7 @@ change.
 
 ## Now
 
-Local writing tools now use SmolLM3 3B in 1.17.1 (1.16.0 shipped Gemma): Tools → Local writing
+Local writing tools now use SmolLM3 3B in 1.17.2 (1.16.0 shipped Gemma): Tools → Local writing
 tools, with English/Italian Reorganize, Proofread and experimental Shorten, explicit model
 download, read-only review and guarded accept/reject. Reorganize retains passage
 wording. See [spec](../specs/local-writing-tools.md) and ADR-0024/0025. Quality remains
@@ -123,7 +123,7 @@ delete it (keeps the history legible instead of silently vanishing).
 4. **Version metadata kept in sync by hand** — `package.json` and
    `manifest.json`. A repository-integrity test fails if they drift. The
    visible sidebar version was removed on 2026-12-10, eliminating the third
-   copy. Both metadata files currently use `1.17.1`.
+   copy. Both metadata files currently use `1.17.2`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 5. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep

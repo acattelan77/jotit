@@ -20,6 +20,7 @@ context.on("page", page => {
 context.on("request", request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
 const page = await context.newPage();
 try {
+  if (process.env.JOTIT_TEST_CPU_RATE) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.JOTIT_TEST_CPU_RATE) });
   const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker");
   await page.goto(`chrome-extension://${new URL(worker.url()).hostname}/editor.html`);
   await page.waitForSelector("#editor .cm-content");
@@ -123,7 +124,7 @@ export function startEditor(container) {
     window.showDirectoryPicker = () => { window.folderActivation = navigator.userActivation.isActive; return Promise.resolve(root); };
   });
   await clickControl(page, "#toggleExplorer");
-  await page.waitForFunction(() => document.getElementById("folderName").textContent === "jotit-workspace");
+  await page.waitForFunction(() => document.getElementById("folderName").textContent === "jotit-workspace" && !document.getElementById("openFile").disabled);
   assert.equal(await page.evaluate(() => window.folderActivation), true);
   await page.locator("#fileTree button", { hasText: "README.md" }).click();
   await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "README.md" && !document.getElementById("openFile").disabled);

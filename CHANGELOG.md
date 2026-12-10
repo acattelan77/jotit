@@ -7,7 +7,7 @@ and `docs/handoffs/log/`.
 
 ## [Unreleased]
 
-## [1.17.1] — 2026-12-10
+## [1.17.2] — 2026-12-10
 
 ### Changed
 

@@ -153,6 +153,9 @@
 
 - [ ] Check File/Edit/View/Tools by keyboard, Escape focus restoration and menu
   dismissal; mirrors must retain disabled/pressed state and picker activation.
+- [ ] When investigating slow-runner timing, run
+  `JOTIT_TEST_CPU_RATE=4 node scripts/check-interface-browser.mjs`; folder/file
+  clicks must wait for the preceding operation to finish, not only a visible label.
 - [ ] Inspect light/dark and 375–2048px layouts, active-tab visibility and explorer
   collapse without changing open documents. See `docs/specs/editor-interface.md`.
 
