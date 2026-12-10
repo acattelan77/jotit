@@ -285,3 +285,65 @@ describe("panel save folder access", () => {
     });
   });
 });
+
+describe("panel export service: optional page access (ADR-0026)", () => {
+  const createService = async (fetchImpl) => {
+    const { createExportService } = await importPanelModule(
+      "export-service.mjs"
+    );
+    return createExportService({
+      noteUtils: NoteUtils,
+      normalizePageHistory: (entries) => entries || [],
+      chromeApi: { downloads: {}, runtime: {} },
+      fetchImpl,
+    });
+  };
+  const note = (notes) => ({
+    meetingName: "Web images",
+    meetingDate: "2026-12-10T09:00",
+    notes,
+    pageHistory: [],
+  });
+
+  it("keeps an unreachable web image as its link instead of failing", async () => {
+    let calls = 0;
+    const service = await createService(async () => {
+      calls += 1;
+      throw new TypeError("Failed to fetch");
+    });
+    const src = "https://example.com/a.png";
+    const prepared = await service.prepareNoteExport(
+      note(`One ![A](${src})\n\nTwo ![B](${src})`)
+    );
+    assert.equal(calls, 1, "a refused URL is not retried within one export");
+    assert.equal(prepared.hasAttachments, false);
+    assert.equal(prepared.exportData.remoteImagesKept, 2);
+    assert.match(prepared.exportData.markdown, /!\[A\]\(https:\/\/example\.com\/a\.png\)/);
+    assert.match(prepared.exportData.markdown, /!\[B\]\(https:\/\/example\.com\/a\.png\)/);
+  });
+
+  it("keeps a web image whose host answers with an error status", async () => {
+    const service = await createService(async () => ({
+      ok: false,
+      status: 403,
+      headers: { get: () => null },
+    }));
+    const prepared = await service.prepareNoteExport(
+      note("![C](https://example.com/c.png)")
+    );
+    assert.equal(prepared.exportData.remoteImagesKept, 1);
+    assert.equal(prepared.exportData.attachments.length, 0);
+  });
+
+  it("still rejects a reachable file that is not a supported image", async () => {
+    const service = await createService(async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: (name) => (name === "content-type" ? "text/html" : null) },
+    }));
+    await assert.rejects(
+      service.prepareNoteExport(note("![D](https://example.com/d.png)")),
+      /not a supported image/
+    );
+  });
+});

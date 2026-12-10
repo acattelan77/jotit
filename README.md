@@ -19,7 +19,8 @@ search and replace, and local recovery copies, all working offline.
   timestamp insert. Chrome-managed keyboard shortcuts are available for every
   stable action; four common actions have defaults and the rest can be assigned
   by the user.
-- Detects selected page text while the side panel or detached window is open and
+- With **Page selections** turned on (Chrome asks for access to web pages first),
+  detects selected page text while the side panel or detached window is open and
   offers an explicit **Add selection** action. You can also right-click selected
   text on any page and choose **Send selection to Jot it!**.
 - Supports images explicitly pasted from the clipboard, including images copied
@@ -243,8 +244,8 @@ Requires Chrome 116 or newer.
 2. Write in the editor and use the toolbar for formatting.
 3. Edit the context title if needed, or lock it to prevent page changes from
    replacing it.
-4. Select text on a webpage while Jot it! is open, then click **Add selection**
-   to insert it into the note with its page link.
+4. Turn on **Page selections** once, then select text on a webpage while Jot it!
+   is open and click **Add selection** to insert it with its page link.
 5. Paste an image into the editor when you want it included with the note.
 6. Use the bottom **Save file** button to export directly to
    Downloads, or **Save as…** to choose
@@ -288,8 +289,10 @@ the full policy.
 - `tabs`: reads the active tab title and URL for note context.
 - `scripting`: injects the selection helper when needed.
 - `contextMenus`: adds **Send selection to Jot it!** to the right-click menu.
-- `http://*/*`, `https://*/*`: allows selected text from ordinary web pages to
-  be inserted into the open note.
+- `http://*/*`, `https://*/*` (optional, requested only when you turn on
+  **Page selections**): lets the selection helper run on web pages and lets
+  export save pasted web images as attachments. Without it, those images stay
+  as links.
 
 ## Project Files
 

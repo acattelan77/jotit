@@ -764,7 +764,9 @@ h1 {
 .field--context { gap: 3px; }
 .field--context #meetingName { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; font-size: 24px; font-weight: 500; line-height: 1.5; }
 .field--context #meetingName:focus { outline: 2px solid var(--accent); outline-offset: 3px; box-shadow: none; }
-.note-metadata { display: flex; position: relative; align-items: center; justify-content: space-between; gap: 8px; }
+.note-metadata { display: flex; position: relative; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.note-metadata .date-display { margin-right: auto; }
+.note-toggles { display: inline-flex; align-items: center; gap: 12px; }
 .date-display { display: inline-flex; align-items: center; gap: 6px; padding: 5px 0; border: 0; background: transparent; color: var(--muted-soft); font-size: 12px; font-weight: 400; white-space: nowrap; }
 .date-display .icon { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .date-display .date-chevron { width: 12px; }

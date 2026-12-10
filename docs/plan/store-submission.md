@@ -5,18 +5,18 @@ first Chrome Web Store submission. `GO_LIVE_PLAN.md` owns the gates and
 checklist; this file owns the text that goes into the dashboard. Recheck it
 against the manifest and `PRIVACY.md` before every submission.
 
-Audited against version 1.17.3 (commit `fa73b39`) on 2026-12-10. The
-permission map below was built by reading the code, not by running the
-extension with permissions removed.
+Audited against version 1.17.3 (commit `fa73b39`) on 2026-12-10 and updated
+for 1.18.0, which makes host access optional
+([ADR-0026](../decisions/0026-optional-page-access.md)).
 
 ## Store risks found in the audit
 
-1. **Broad host access.** `host_permissions` and the static content script
-   match `http://*/*` and `https://*/*`, so the install prompt reads "Read and
-   change all your data on all websites". Chrome Web Store sends broad host
-   access to in-depth review, which is slower. The access is used, but only
-   for convenience features (see the map below). Narrowing it is a product
-   decision and is not changed here.
+1. **Broad host access.** Resolved in 1.18.0. Up to 1.17.3 the manifest
+   required `http://*/*` and `https://*/*` with a static content script, so
+   the install prompt read "Read and change all your data on all websites".
+   Both patterns are now `optional_host_permissions`, requested only from the
+   panel's **Page selections** checkbox. The optional permission may still be
+   questioned in review; the justification below covers it.
 2. **Single purpose.** The package contains a note side panel, a full-tab
    text/code workspace and optional local writing tools. The listing must
    present all three as one note-taking and writing purpose, or a reviewer may
@@ -41,16 +41,18 @@ extension with permissions removed.
 - `tabs`: reading the active tab's title and URL for note context and
   `pages_visited`, and finding or reusing the extension's own editor tab
   (`lib/note-utils.js`, `editor/launch.mjs`, `editor/workspace.mjs`).
-- `scripting`: injecting `content-selection.js` into tabs that were already
-  open before install or update, where the static content script has not run
-  (`ensureSelectionScript` in `background.js`).
+- `scripting`: registering `content-selection.js` for the granted origins
+  (`registerContentScripts`) and injecting it into tabs that were already open
+  before the grant (`ensureSelectionScript` in `background.js`).
 - `contextMenus`: the "Send selection to Jot it!" right-click item.
-- Host access `http://*/*`, `https://*/*`:
-  - the static content script that offers a pending **Add selection** while
-    Jot it! is open for the tab;
+- Optional host access `http://*/*`, `https://*/*` (granted from **Page
+  selections**):
+  - the dynamically registered selection helper that offers a pending
+    **Add selection** while Jot it! is open for the tab;
   - `scripting.executeScript` targets for the case above;
   - fetching web images that the user pasted into a note, at export time, so
-    they can be saved as attachments (`fetchRemoteAttachmentBlob`).
+    they can be saved as attachments (`fetchRemoteAttachmentBlob`). Without
+    access, images from hosts without CORS headers stay as links.
 - CSP `connect-src http: https:`: the same image export fetch and the
   explicit model download. `script-src` is `'self' 'wasm-unsafe-eval'`; there
   is no remote script, `unsafe-eval` or `unsafe-inline`.
@@ -81,9 +83,10 @@ Write and save
   tools.
 
 Capture from the page
-* Select text on a page while Jot it! is open and add it to your note with
-  one click, with a link back to the source.
-* Or right-click a selection and choose "Send selection to Jot it!".
+* Right-click a selection and choose "Send selection to Jot it!" to add it
+  with a link back to the source.
+* Optional: turn on Page selections and Chrome asks for access to web pages.
+  Then any text you select while Jot it! is open can be added with one click.
 
 Keep writing in a full editor
 * Open the same note in a full-tab Markdown and text editor with preview,
@@ -116,15 +119,16 @@ editor and the optional local writing tools edit those same notes.
 - **tabs:** Reads the active tab's title and URL to prefill the note title and
   record the pages visited in the exported note, and to reopen the
   extension's own editor tab instead of duplicating it.
-- **scripting:** Adds the selection helper to tabs that were already open when
-  the extension was installed or updated, so selected text can be added to a
-  note without reloading the page.
+- **scripting:** Registers the selection helper on the sites the user allowed
+  through the optional Page selections setting, and adds it to tabs that were
+  already open, so selected text can be added without reloading the page.
 - **contextMenus:** Provides the right-click "Send selection to Jot it!" item.
-- **Host permissions:** A small script on web pages notices text the user
-  selects and, only while Jot it! is open for that tab, offers it as a
-  pending "Add selection" action. Nothing is inserted until the user clicks.
-  Host access is also used to download images the user pasted into a note
-  when they export it. No page content is sent anywhere.
+- **Optional host permissions:** Requested only when the user turns on Page
+  selections. A small script on web pages then notices text the user selects
+  and, only while Jot it! is open for that tab, offers it as a pending "Add
+  selection" action. Nothing is inserted until the user clicks. The same
+  access lets export save images the user pasted into a note. No page content
+  is sent anywhere. Turning the setting off removes the access.
 
 **Remote code:** No. All JavaScript and the WebAssembly runtime are packaged.
 The optional writing tools download model weights (data) from Hugging Face
@@ -138,7 +142,8 @@ developer. Whether purely local handling counts as "collection" in the form is
 not settled by this audit. The conservative choice is to declare what the
 extension stores:
 
-- **Website content:** yes (selected page text the user adds, page titles).
+- **Website content:** yes (selected page text the user adds, through the
+  context menu or the optional Page selections; page titles).
 - **Web history:** yes (URLs of pages visited while writing a note, stored in
   the note's frontmatter).
 - All other categories (personal identity, health, financial, authentication,
@@ -159,4 +164,5 @@ https://github.com/acattelan77/jotit/blob/main/PRIVACY.md
   440x280 small promo tile.
 - Developer account, contact email and verification in the dashboard.
 - Gate 1 native QA on current Chrome stable (Phase 2 of `GO_LIVE_PLAN.md`).
-- The decision on whether to keep or narrow host access (risk 1).
+- Native check of the Page selections grant flow (see
+  `RELEASE_CHECKLIST.md`); the headless checks cannot accept Chrome's prompt.

@@ -32,8 +32,9 @@ privacy disclosures, verified permissions, and a clean release package.
   - `tabs` for active page title and URL context.
   - `scripting` for the selected-text helper in tabs opened before install.
   - `contextMenus` for "Send selection to Jot it!".
-  - `http://*/*` and `https://*/*` for selected-text insertion on web pages
-    and for downloading pasted web images at export.
+  - optional `http://*/*` and `https://*/*`, requested from **Page
+    selections**, for selected-text capture on web pages and for downloading
+    pasted web images at export (ADR-0026).
   The 2026-12-10 audit maps each permission to its code in
   [`docs/plan/store-submission.md`](docs/plan/store-submission.md).
 - [x] Confirm the content security policy still avoids remote scripts,
@@ -144,8 +145,10 @@ privacy disclosures, verified permissions, and a clean release package.
 ## Risks And Mitigations
 
 - Risk: Broad host permissions raise reviewer questions.
-  - Mitigation: Explain that access is used only for selected-text insertion on
-    ordinary web pages while Jot it! is open.
+  - Mitigation: Since 1.18.0 host access is optional and requested only from
+    **Page selections** (ADR-0026). Explain that it is used only for
+    selected-text capture while Jot it! is open and for saving pasted web
+    images at export.
 - Risk: Privacy copy diverges from implementation.
   - Mitigation: Recheck `PRIVACY.md` and Chrome Web Store disclosures before
     each submission.

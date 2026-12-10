@@ -169,6 +169,12 @@ const updateTitleLockButton = () => {
   titleLockButton.checked = state.title.locked;
 };
 
+// Web images that couldn't be downloaded stay as links (ADR-0026).
+const withKeptImagesNote = (message, exportData) =>
+  exportData?.remoteImagesKept
+    ? `${message.replace(/\.$/, "")}. Some web images stay as links; turn on Page selections to save them.`
+    : message;
+
 const setStatus = (message, timeoutMs = 0) => {
   showToast(message, { timeoutMs });
 };
@@ -1100,7 +1106,7 @@ const exportLibraryEntry = async (entry) => {
         reportSaveFolderError(error);
         return;
       }
-      showToast(`Exported to "${saveFolder.name}"`, { timeoutMs: 1800 });
+      showToast(withKeptImagesNote(`Exported to "${saveFolder.name}"`, exportData), { timeoutMs: 1800 });
       return;
     }
 
@@ -1125,7 +1131,7 @@ const exportLibraryEntry = async (entry) => {
       await downloadImageAttachments(exportData.attachments, exportRoot);
     }
     showToast(
-      hasAttachments ? "Exported note folder to Downloads" : "Exported to Downloads",
+      withKeptImagesNote(hasAttachments ? "Exported note folder to Downloads" : "Exported to Downloads", exportData),
       { timeoutMs: 1800 }
     );
   } catch (error) {
@@ -1363,7 +1369,7 @@ const handleSave = async () => {
       reportSaveFolderError(error);
       return;
     }
-    showToast(`Exported to "${saveFolder.name}"`, { timeoutMs: 1800 });
+    showToast(withKeptImagesNote(`Exported to "${saveFolder.name}"`, exportData), { timeoutMs: 1800 });
     noteEditor.focus();
     return;
   }
@@ -1395,7 +1401,7 @@ const handleSave = async () => {
     }
   }
   showToast(
-    hasAttachments ? "Exported note folder to Downloads" : "Exported to Downloads",
+    withKeptImagesNote(hasAttachments ? "Exported note folder to Downloads" : "Exported to Downloads", exportData),
     { timeoutMs: 1800 }
   );
   noteEditor.focus();
@@ -1446,7 +1452,7 @@ const handleSaveAs = async ({ preferDirectoryPicker = true } = {}) => {
         exportData.attachments
       );
       showToast(
-        hasAttachments ? "Saved note and attachments." : "File saved.",
+        withKeptImagesNote(hasAttachments ? "Saved note and attachments." : "File saved.", exportData),
         { timeoutMs: 1800 }
       );
       noteEditor.focus();
@@ -1466,7 +1472,7 @@ const handleSaveAs = async ({ preferDirectoryPicker = true } = {}) => {
     });
     await downloadImageAttachments(exportData.attachments, exportRoot);
     showToast(
-      hasAttachments ? "Exported note folder to Downloads" : "File saved.",
+      withKeptImagesNote(hasAttachments ? "Exported note folder to Downloads" : "File saved.", exportData),
       { timeoutMs: 1800 }
     );
     noteEditor.focus();
@@ -1949,6 +1955,41 @@ const init = async () => {
 };
 
 attachTabListeners();
+
+// Optional page access (ADR-0026): page-selection capture and web-image
+// attachments need host access that Chrome grants only on request.
+const PAGE_ACCESS = { origins: ["http://*/*", "https://*/*"] };
+const pageAccessToggle = document.getElementById("pageAccessToggle");
+
+const refreshPageAccessToggle = async () => {
+  if (!pageAccessToggle || !chrome.permissions?.contains) return;
+  try {
+    pageAccessToggle.checked = await chrome.permissions.contains(PAGE_ACCESS);
+  } catch (error) {
+    pageAccessToggle.checked = false;
+  }
+};
+
+pageAccessToggle?.addEventListener("change", () => {
+  if (!chrome.permissions?.request) return;
+  // request() must run inside the click's user gesture, before any await.
+  const action = pageAccessToggle.checked
+    ? chrome.permissions.request(PAGE_ACCESS)
+    : chrome.permissions.remove(PAGE_ACCESS);
+  action
+    .then(() => refreshPageAccessToggle())
+    .then(() => {
+      if (!pageAccessToggle.checked) clearPendingPageSelection();
+    })
+    .catch((error) => {
+      reportError("Couldn't change page access.", error);
+      refreshPageAccessToggle();
+    });
+});
+
+chrome.permissions?.onAdded?.addListener(() => refreshPageAccessToggle());
+chrome.permissions?.onRemoved?.addListener(() => refreshPageAccessToggle());
+refreshPageAccessToggle();
 
 titleLockButton?.addEventListener("click", () => {
   const nextValue = !state.title.locked;

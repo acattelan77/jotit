@@ -15,7 +15,7 @@ CodeMirror and ship as separate local bundles under
 |---|---|---|
 | Service worker (background) | `background.js` | Event-driven; Chrome can kill and respawn it at any time. Only `debugEnabled` survives respawn (reloaded from storage); `detachedWindows`, `openPanelTabs`, `debugLogs` are in-memory and lost. See [Known fragility](#known-fragility). |
 | Side panel document | `sidepanel.html`, `sidepanel.js`, `panel/*.mjs`, `lib/note-utils.js`, `note-library.js` | Loaded either docked (`chrome.sidePanel`) or as a standalone popup window (`chrome.windows.create`) pointed at the same `sidepanel.html?standalone=1&...`. `NoteUtils` and `NoteLibrary` are classic-script globals loaded before the module entry point; `sidepanel.js` and `panel/*.mjs` are native ES modules. The two presentation modes branch via `isStandalone` (URL search param). The document imports `editor/dist/note-editor.js` for its writing surface. |
-| Content script | `content-selection.js` | Declared in `manifest.json` to run on all `http(s)` pages, `all_frames: true`, `document_idle`. Also injected on-demand by background via `chrome.scripting.executeScript` when a `PING_SELECTION` probe gets no response (handles pages loaded before install/update). |
+| Content script | `content-selection.js` | Registered by background with `chrome.scripting.registerContentScripts` only for the http(s) origins the user granted through **Page selections** ([ADR-0026](decisions/0026-optional-page-access.md)), `allFrames`, `document_idle`. Also injected on demand via `chrome.scripting.executeScript` into granted tabs when a `PING_SELECTION` probe gets no response (pages loaded before the grant, install or update). |
 | Standalone window | (no separate file) | Not a traditional `default_popup` — the manifest declares none. The "standalone window" is a `chrome.windows.create({type:"popup"})` loading `sidepanel.html`, functionally a second presentation of the side panel document. |
 
 ## Message passing
@@ -61,7 +61,7 @@ Chromium variant rejects the window-scoped open, background falls back to a
 tab-scoped open; on continued failure (e.g. a competing sidebar in some
 Chromium variants), it opens a standalone window. On success: the active tab
 is added to `openPanelTabs` and `ensureSelectionScript(tabId)` injects the
-content script if needed.
+content script if needed and the tab's origin is granted.
 The panel document itself runs `init()` on load: restores
 draft/context/title-lock from storage, updates the title from the active tab
 only while the note is still empty/unstarted, and calls
@@ -354,7 +354,9 @@ module that owns it; coordination across features stays in `sidepanel.js`.
 ## Permissions (manifest.json)
 
 `sidePanel`, `storage`, `downloads`, `tabs`, `scripting`, `contextMenus`, plus
-`host_permissions: ["http://*/*", "https://*/*"]`. Each maps to a specific
+`optional_host_permissions: ["http://*/*", "https://*/*"]`, requested only from
+the panel's **Page selections** checkbox
+([ADR-0026](decisions/0026-optional-page-access.md)). Each maps to a specific
 runtime need — see the permission table in
 [ADR-0001](decisions/0001-static-unbundled-extension.md) if you're
 considering adding or removing one; permission changes need a Chrome Web
