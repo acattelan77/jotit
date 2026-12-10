@@ -258,14 +258,10 @@ it!" is the only context-menu item. The plan:
   no Markdown) without host access. The result opens in the side panel for
   review with Copy and Add to note. No Page selections grant is needed for
   this. **Claude.**
-* **Web pages, editable fields.** Replacing text inside a page's field (a mail
-  compose box, a form) needs a script in the page. With `activeTab`, a
-  context-menu click grants that for the one tab without broad host access,
-  which ties this to the M1 `tabs` spike. Rich editors in web apps often
-  ignore programmatic edits, so this is the least reliable part. Proposal:
-  2.0 ships review-and-copy on web pages, and in-place replacement in
-  editable fields follows in 2.x unless the spike shows it works on the sites
-  Alessandro uses. **Alessandro** decides after the spike.
+* **Web pages, editable fields.** Decided 2026-12-10: 2.0 ships
+  review-and-copy only. In-place replacement inside a page's field (a mail
+  compose box, a form) needs a page script, `activeTab` and per-site testing,
+  because rich web editors often ignore programmatic edits. It moves to 2.x.
 * **Model not downloaded.** The items stay visible and lead to the Download
   model step in the panel, so the menu explains the feature instead of
   failing silently. **Claude.**
@@ -328,8 +324,7 @@ passes.
   before merge.
 * M4: review the Batch C ADR.
 * M5: supply or approve real passages; decide each tool's status; accept or
-  reject the `offscreen` permission; decide on in-place replacement in web
-  page fields; native check of the context menu.
+  reject the `offscreen` permission; native check of the context menu.
 * M6: Gate 1 native QA, including the second Mac keypress check.
 * M7: developer account (any time); approve screenshots and promo tile;
   confirm the `v2.0.0` tag; submit.
