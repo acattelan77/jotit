@@ -43,12 +43,26 @@ search and replace, and local recovery copies, all working offline.
 
 ## Text and code editor
 
-Click **Editor** in the side panel to open the full-tab workspace. The
+Click the **Open editor** icon in the side panel to open the full-tab workspace. The
 **File** menu has **New document**, **Open file**, **Open folder**, **Save** and
 **Save as** for plain text and code files; Ctrl/⌘+S also saves. Document tabs
 keep separate undo histories. The editor has line numbers, code folding,
 multiple cursors, bracket matching, autocomplete, regex find/replace and go to
 line. Language, indentation and wrapping are set per document in the status bar.
+
+Use **View → Markdown preview** (the eye icon) for a live preview beside the
+source. **Tools → Snippets and templates** stores reusable text with Tab-through
+placeholders; templates start a new document. Tools also offers 30 undoable text
+transformations: case/line operations, JSON, URL/Base64/HTML and CSV/TSV tables.
+Record editing macros from Tools, then rename and play them from Saved macros.
+Playback is preflighted and can be undone in one step.
+
+**Projects** saves named workspaces with documents, settings and groups of
+folders. Choose one project folder for search/replacement, and switch back to
+the original Loose workspace at any time. Switching preserves unsaved text
+locally and reopens the editor; writing files remains an explicit Save action.
+All five features work offline. See
+[Editor productivity](docs/specs/editor-productivity.md) for behavior and limits.
 
 ### Languages
 
@@ -94,7 +108,9 @@ endings; BOM, whitespace and final-newline choices are preserved.
 Click **Open editor** in the sidebar header to continue the same Markdown note in
 the full editor. The sidebar closes once the note is ready. Body edits stay in
 sync with the original note and its library entry. New documents default to
-Markdown. Pending page selections have
+Markdown. **Notes** returns to the docked sidebar with that note and closes the
+editor tab after saving its session. Autosave runs without success messages.
+Pending page selections have
 an **Open in editor** action. In the workspace, select text and choose
 **Edit → Copy selection to a note** to add it to the note library. Copies do not
 stay linked to their source.

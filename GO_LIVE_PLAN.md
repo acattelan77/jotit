@@ -23,7 +23,7 @@ privacy disclosures, verified permissions, and a clean release package.
 ## Phase 1: Product And Manifest Review
 
 - [ ] Bump the version in `manifest.json`.
-- [ ] Keep the visible version in `sidepanel.html` in sync.
+- [ ] Keep `package.json` and its lockfile version in sync with the manifest.
 - [ ] Verify the manifest description still matches the product.
 - [ ] Recheck required permissions:
   - `sidePanel` for the Chrome side-panel UI.

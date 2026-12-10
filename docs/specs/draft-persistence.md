@@ -30,6 +30,8 @@ also update it under [ADR-0018](../decisions/0018-edit-the-same-note-in-the-work
 - Draft save failures are reported via `reportError`, not silently swallowed
   — but they don't block the user from continuing to type (autosave failure
   isn't fatal to the editing session, only to that one persistence attempt).
+- Successful autosaves show no toast or status text. Explicit exports retain
+  their confirmations, and errors remain visible.
 - **New note** (`handleClear`) clears the draft and resets the editor to an
   empty state, with no confirmation prompt. This used to be a destructive,
   un-undoable action and had a confirm dialog to match; since

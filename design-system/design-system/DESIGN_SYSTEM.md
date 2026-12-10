@@ -177,10 +177,8 @@ all of the below live, in both light and dark.
   failure states.
 
 **Autosave status**
-- "Saved locally" is not a snackbar. Treat it as ambient state text: 11px,
-  `--muted-soft`, regular weight, no background, no border, no shadow. Keep it aligned
-  near the bottom of the panel so it reassures without asking for attention.
-  Reserve snackbar styling for explicit exports and errors.
+- Autosave is silent: no success message or ambient status text. Reserve
+  snackbar styling for explicit exports and errors.
 
 **Title lock toggle**
 - Unlocked: ghost circular icon button, open-padlock icon.

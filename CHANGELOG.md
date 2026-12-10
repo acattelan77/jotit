@@ -5,6 +5,29 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [Unreleased]
+
+## [1.13.0] — 2026-12-10
+
+### Added
+
+- Live offline Markdown preview beside the source, with safe links, task lists,
+  tables and inline images; remote images remain placeholders.
+- Local snippets and document templates with editable Tab-through placeholders.
+- Richer text tools for case/lines, JSON, URL/Base64/HTML and CSV/TSV tables,
+  with preflight validation and one-step undo.
+- Saved editing macros with recording, rename/delete, caret-relative playback
+  and one-step undo; playback validates all steps before changing text.
+- Named projects with grouped folders, separate document/settings recovery,
+  and safe switching back to the original loose workspace.
+
+### Fixed
+
+- Notes returns to the docked sidebar with the current linked note and closes
+  the editor only after successful restoration and recovery saving.
+- Removed the "Saved locally" autosave message; explicit save confirmations
+  and errors remain.
+
 ## [1.12.0] — 2026-12-10
 
 ### Added

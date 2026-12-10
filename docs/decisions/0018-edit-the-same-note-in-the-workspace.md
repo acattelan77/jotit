@@ -34,6 +34,9 @@ independent-copy action does not meet that requirement.
 
 ## Consequences
 
+[ADR-0020](0020-return-to-notes-sidebar.md) adds the reciprocal Notes action:
+restore the linked note in the docked sidebar before closing the editor tab.
+
 The note can be edited in either surface without copying it into another
 library entry. Arbitrary workspace files remain independent. Existing recovery
 documents without a `noteId` keep their previous behavior; no database-version

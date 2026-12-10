@@ -14,7 +14,7 @@
       <header class="workspace-header editor-controls">
         <a class="brand" href="editor.html" aria-label="Jot it! Editor"><img src="icons/icon_48.png" width="30" height="30" alt=""><span>Jot it!<small>Editor</small></span></a>
         <button id="quickOpen" class="quick-open" data-icon="search" title="Quick Open — search files (Ctrl/⌘+P)"><span>Search files…</span><kbd data-shortcut="P">Ctrl P</kbd></button>
-        <div class="header-actions"><span class="local-label"><span class="local-dot"></span>Local &amp; offline</span><button id="commandPalette" class="icon-button" data-icon="command" aria-label="Commands" title="Command palette (Ctrl/⌘+Shift+P)"></button><button id="openNotes" class="notes-button" data-icon="notes" title="Open Jot it! notes"><span>Notes</span></button></div>
+        <div class="header-actions"><button id="projectButton" class="project-button" data-icon="folder" title="Projects"><span id="activeProjectName">Projects</span></button><span class="local-label"><span class="local-dot"></span>Local &amp; offline</span><button id="commandPalette" class="icon-button" data-icon="command" aria-label="Commands" title="Command palette (Ctrl/⌘+Shift+P)"></button><button id="openNotes" class="notes-button" data-icon="notes" title="Open Jot it! notes"><span>Notes</span></button></div>
       </header>
       <nav class="actions editor-controls" aria-label="File and editing actions">
         <button id="toggleExplorer" class="icon-button" data-icon="folder" aria-label="Show or hide files" aria-pressed="false" title="Files — open folder or toggle sidebar"></button>
@@ -25,6 +25,7 @@
             <button id="newMarkdown" data-icon="notePlus">New Markdown document</button>
             <button data-command="openFile" data-icon="file">Open file…</button>
             <button id="openFolder" data-icon="folder">Open folder…</button>
+            <button data-command="projectButton" data-icon="folder">Projects…</button>
             <button id="recentFolders" data-icon="history">Recent folders…</button><hr>
             <button data-command="saveFile" data-icon="save">Save<kbd data-shortcut="S">Ctrl S</kbd></button>
             <button id="saveAs" data-icon="saveAs">Save as…</button><hr>
@@ -40,13 +41,17 @@
           <details class="action-menu" id="viewMenu"><summary>View<span data-icon="chevron"></span></summary><div class="menu-panel">
             <button data-command="toggleExplorer" data-icon="folder">Files sidebar</button>
             <button data-command="toggleSplit" data-icon="split">Split editor</button>
+            <button data-command="togglePreview" data-icon="preview">Markdown preview</button>
             <button id="compareDocuments" data-icon="compare">Compare documents…</button>
             <button data-command="wrap" data-icon="wrap">Word wrap</button>
             <button data-command="checkDiskChanges" data-icon="refresh">Check files for changes</button>
           </div></details>
           <details class="action-menu" id="toolsMenu"><summary>Tools<span data-icon="chevron"></span></summary><div class="menu-panel tools-panel">
+            <button id="openSnippets" data-icon="notePlus">Snippets and templates…</button><hr>
+            <button id="recordMacro" data-icon="record"><span id="recordMacroLabel">Record editing macro</span></button>
+            <button id="openMacros" data-icon="history">Saved macros…</button><hr>
             <p class="menu-eyebrow">Text transformations</p>
-            <label for="textTool" class="sr-only">Text tool</label><select id="textTool"><option value="">Choose a transformation…</option><option value="sort">Sort lines</option><option value="deduplicate">Remove duplicate lines</option><option value="upper">Convert to UPPERCASE</option><option value="lower">Convert to lowercase</option><option value="trim">Trim trailing whitespace</option><option value="json">Format JSON</option></select>
+            <label for="textTool" class="sr-only">Text tool</label><select id="textTool"><option value="">Choose a transformation…</option></select>
             <p class="menu-help">Use the selection, or the whole document. Changes can be undone.</p>
             <button id="applyTextTool" class="primary" data-icon="wand">Apply transformation</button>
           </div></details>
@@ -64,8 +69,10 @@
           <button id="find" class="icon-button" data-icon="search" aria-label="Find and replace" title="Find and replace (Ctrl/⌘+F)"></button>
           <button id="toggleBookmark" class="icon-button secondary-action" data-icon="bookmark" aria-pressed="false" aria-label="Bookmark line" title="Bookmark current line (Ctrl/⌘+F2)"></button>
           <button id="toggleSplit" class="icon-button" data-icon="split" aria-pressed="false" aria-label="Split editor" title="Toggle split editor"></button>
+          <button id="togglePreview" class="icon-button" data-icon="preview" aria-pressed="false" aria-label="Markdown preview" title="Markdown preview"></button>
         </div>
       </nav>
+      <div id="projectFolderBar" class="project-folder-bar" hidden><label>Project folder <select id="projectFolder" aria-label="Project folder"></select></label><span>Search and replacements use the selected folder.</span></div>
       <div class="workspace-body">
         <aside id="folderSidebar" hidden aria-label="Folder workspace">
           <div class="folder-heading"><strong id="folderName">Folder</strong><button id="refreshFolder" class="icon-button" data-icon="refresh" aria-label="Refresh files" title="Refresh files"></button><button id="closeFolder" class="icon-button" data-icon="close" aria-label="Close folder" title="Close folder"></button></div>
@@ -91,13 +98,14 @@
           <div id="editorRow" class="editor-row">
             <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div id="editor" role="tabpanel" aria-label="Document editor"></div></section>
             <section id="secondaryPane" class="editor-pane" hidden><label class="pane-label">Right pane <select id="secondaryDocument" aria-label="Right pane document"></select></label><div id="secondaryEditor" role="tabpanel" aria-label="Second document editor"></div></section>
+            <aside id="markdownPreview" class="markdown-preview" aria-label="Markdown preview" hidden><div class="pane-label">Preview</div><article id="previewContent" tabindex="0"></article></aside>
           </div>
           <section id="comparison" hidden aria-label="Document comparison"><div class="compare-controls"><label>Left <select id="compareLeft"></select></label><label>Right <select id="compareRight"></select></label><span>Read-only snapshots</span><button id="closeComparison">Close comparison</button></div><div id="mergeView"></div></section>
         </div>
       </div>
       <footer class="statusbar editor-controls">
         <button id="checkDiskChanges" class="icon-button" data-icon="refresh" aria-label="Check disk changes" title="Check visible files for external changes"></button>
-        <span class="spacer"></span><span id="position"></span>
+        <span id="macroState" class="macro-state" role="status" hidden></span><span class="spacer"></span><span id="position"></span>
         <label class="status-setting"><span class="sr-only">Language</span><select id="language" aria-label="Document language" title="Document language"></select></label>
         <label class="status-setting"><span class="sr-only">Indentation</span><select id="indent" aria-label="Indentation" title="Indentation"><option value="2">Spaces: 2</option><option value="4">Spaces: 4</option><option value="tab">Tabs</option></select></label>
         <span id="encoding"></span><button id="wrap" class="icon-button" data-icon="wrap" aria-pressed="false" aria-label="Word wrap" title="Toggle word wrap"></button>
@@ -106,6 +114,23 @@
       <input id="fileInput" type="file" multiple hidden>
     </main>
     <p id="message" role="status" aria-live="polite">Opening your workspace…</p>
+    <dialog id="snippetDialog" aria-labelledby="snippetTitle">
+      <h2 id="snippetTitle">Snippets and templates</h2>
+      <div class="manager-grid"><div><label>Saved items<select id="snippetList" size="7"></select></label><button id="snippetNew">New item</button></div>
+      <div class="manager-fields"><label>Name<input id="snippetName" maxlength="80"></label><div class="manager-row"><label>Use as<select id="snippetKind"><option value="snippet">Insert at caret</option><option value="template">New document</option></select></label><label>Language<select id="snippetLanguage"></select></label></div>
+      <label>Text<textarea id="snippetBody" rows="10" spellcheck="false"></textarea></label><p class="menu-help">Use ${1:placeholder} and ${2:next field}; Tab moves between fields. ${0} is the final caret.</p></div></div>
+      <p id="snippetMessage" role="alert"></p><div class="dialog-actions"><button id="snippetDelete">Delete</button><button id="snippetClose">Close</button><button id="snippetSave">Save</button><button id="snippetInsert" class="primary">Save and insert</button></div>
+    </dialog>
+    <dialog id="macroDialog" aria-labelledby="macroTitle"><h2 id="macroTitle">Editing macros</h2>
+      <p class="menu-help">Record typing, deletions and caret movements in one document. File actions and project changes are excluded. Stopping saves the recording locally.</p>
+      <div class="manager-grid"><label>Saved macros<select id="macroList" size="7"></select></label><div class="manager-fields"><label>Name<input id="macroName" maxlength="80"></label><p id="macroSummary"></p><p id="macroMessage" role="alert"></p></div></div>
+      <div class="dialog-actions"><button id="macroDelete">Delete</button><button id="macroRename">Rename</button><button id="macroClose">Close</button><button id="macroPlay" class="primary">Play at caret</button></div>
+    </dialog>
+    <dialog id="projectDialog" aria-labelledby="projectTitle"><h2 id="projectTitle">Projects</h2>
+      <p class="menu-help">Each project keeps its open documents, settings and folders. Switching preserves edits locally; use Save to write files.</p>
+      <div class="manager-grid"><div><label>Workspaces<select id="projectList" size="8"></select></label><button id="projectNew">New empty project</button><button id="projectCapture">Save workspace as project</button></div><div class="manager-fields"><label>Project name<input id="projectName" maxlength="80"></label><button id="projectRename">Rename</button><label>Folders<select id="projectFolders" size="5"></select></label><div class="manager-row"><button id="projectAddFolder">Add folder…</button><button id="projectRemoveFolder">Remove folder</button></div></div></div>
+      <p id="projectMessage" role="alert"></p><div class="dialog-actions"><button id="projectDelete">Delete project</button><button id="projectClose">Close</button><button id="projectOpen" class="primary">Open workspace</button></div>
+    </dialog>
     <dialog id="closeDialog" aria-labelledby="closeTitle">
       <form method="dialog">
         <h2 id="closeTitle">Close this document?</h2>

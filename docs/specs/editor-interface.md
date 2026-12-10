@@ -2,7 +2,7 @@
 
 ## Layout and discovery
 
-The app bar contains the brand, Quick Open file search, command palette and
+The app bar contains the brand, Quick Open file search, command palette, Projects and
 Notes. A compact action row contains File, Edit, View and Tools menus, explorer
 toggle, Library button and frequent edit controls. Library sits between the
 folder toggle and File. It opens a searchable note list in the navigation
@@ -18,10 +18,11 @@ Clicking the percentage resets it to 100%. Zoom applies to the writing area
 in both split panes and comparison views. The sidebar shares the setting,
 which persists locally across reloads.
 
-File offers new Markdown documents, opening, recent folders,
+File offers new Markdown documents, opening, projects, recent folders,
 saving and replacement recovery. Edit
 offers finding, line navigation, bookmarks and copying selections to notes.
-View offers explorer, split, comparison, wrapping and disk checks. Tools exposes
+View offers explorer, split, Markdown preview, comparison, wrapping and disk checks.
+Tools opens snippets/templates and macro recording/library, and exposes
 undoable transformations with an explanation of selection/document scope.
 The command palette also exposes the standard workspace operations.
 A vertical divider after Tools separates the shared Markdown formatting
@@ -70,3 +71,13 @@ explorer collapse, active-tab visibility and widths from 375 to 2048px. It
 captures light, dark, narrow and menu views and asserts no runtime/CSP errors or
 network requests. Existing file/folder/recovery suites access the real menus
 before interacting with relocated controls.
+
+
+## Productivity controls
+
+Preview has an eye icon beside Split, mirrored in View. Projects has an app-bar
+button (icon only on narrow screens), a File entry and palette entry. A compact
+folder selector appears for grouped project folders and states the search scope.
+Snippet, macro and project managers use labeled native dialogs, error regions,
+keyboard-accessible controls and responsive stacked fields. See
+[editor-productivity.md](editor-productivity.md) for their behavior.

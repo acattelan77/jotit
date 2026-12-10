@@ -141,3 +141,13 @@ to the module that owns it. Avoid circular imports and one-function files.
 - **Disk observation** — a read-only byte comparison of a visible backing file.
 - **Local edits copy** — a separate scratch recovery document persisted before a
   dirty buffer is explicitly reloaded from disk.
+
+- **Markdown preview** — read-only rendered view of the active Markdown source.
+- **Snippet** — reusable text inserted at the primary caret/selection, optionally
+  containing editable placeholders. A **template** creates a new document.
+- **Editing macro** — locally stored caret-relative editing steps, preflighted
+  before one undoable playback; excludes file and operating-system actions.
+- **Named project** — a saved group of documents, editor settings and folder
+  handles. The **Loose workspace** is the original workspace outside a project.
+- **Project folder** — one selected root from a named project's folder group;
+  it defines the current tree, Quick Open and disk-search/replacement scope.

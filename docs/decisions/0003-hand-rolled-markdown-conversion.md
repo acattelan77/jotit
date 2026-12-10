@@ -4,6 +4,8 @@ Status: Accepted
 Date: 2026-07-09 (retroactively documented)
 
 [ADR-0017](0017-shared-codemirror-notes.md) replaced the live panel HTML round-trip with direct Markdown editing. The YAML frontmatter decision still applies.
+[ADR-0021](0021-offline-editor-productivity.md) uses the existing CodeMirror
+parser and a safe DOM renderer for preview, rather than extending this converter.
 
 ## Context
 

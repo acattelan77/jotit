@@ -400,9 +400,69 @@ try {
   await replaceText(reopened.locator("#editor .cm-content"), "## Continued after editor reload\n");
   await waitForAsync(reopened, async id => (await NoteLibrary.getEntry(id)).notes === "## Continued after editor reload\n", linkedNoteId);
   await panel.waitForFunction(() => document.querySelector("#notes .cm-content").textContent.includes("Continued after editor reload"));
+  assert.doesNotMatch(await panel.locator("#statusMessage").textContent(), /Saved locally/);
+  await reopened.evaluate(() => {
+    window.returnPanelCalls = [];
+    chrome.sidePanel.open = async options => { window.returnPanelCalls.push({ options, activation: navigator.userActivation.isActive }); };
+    window.originalTransaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      if (this.name === "jotit-editor" && args[1] === "readwrite") throw new DOMException("Storage full", "QuotaExceededError");
+      return window.originalTransaction.apply(this, args);
+    };
+  });
+  await reopened.getByRole("button", { name: "Notes", exact: true }).click();
+  await reopened.waitForFunction(() => document.getElementById("message").textContent.includes("Couldn't return to Notes"));
+  assert.equal(reopened.isClosed(), false);
+  assert.equal(await reopened.locator("#workspace").evaluate(element => element.inert), false);
+  await reopened.evaluate(() => {
+    IDBDatabase.prototype.transaction = window.originalTransaction;
+    chrome.sidePanel.open = async () => { throw new Error("Native open denied"); };
+  });
+  await reopened.getByRole("button", { name: "Notes", exact: true }).click();
+  await reopened.waitForFunction(() => document.getElementById("message").textContent.includes("Native open denied"));
+  assert.equal(reopened.isClosed(), false);
+  // Represent a docked receiver in the ordinary-page harness. Actual tab
+  // removal and the cross-context restore acknowledgement remain real.
+  await panel.addInitScript(() => { chrome.tabs.getCurrent = async () => undefined; });
+  await panel.reload();
+  await panel.waitForSelector("#notes .cm-content");
+  await panel.evaluate(() => { chrome.sidePanel.close = async () => {}; });
+  await reopened.evaluate(async () => {
+    chrome.sidePanel.open = async options => {
+      window.returnWindow = options.windowId;
+      window.returnHadActivation = navigator.userActivation.isActive;
+    };
+    await NoteLibrary.putEntry({ id: "return-note", title: "Return note", notes: "## Return to Notes\n",
+      meetingDate: "2026-12-10T12:00", createdAt: 1, updatedAt: 1, pageHistory: [] });
+  });
+  await reopened.getByRole("button", { name: "Library", exact: true }).click();
+  await reopened.waitForFunction(() => document.getElementById("navigationResults").textContent.includes("Return note"));
+  await reopened.locator("#navigationQuery").fill("Return note");
+  await reopened.keyboard.press("Enter");
+  await reopened.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "Return note.md" && !document.getElementById("openLibrary").disabled);
+  await reopened.locator("#editor .cm-content").press("ControlOrMeta+End");
+  await reopened.keyboard.insertText("Latest edit before switching.");
+  await reopened.evaluate(() => {
+    const remove = chrome.tabs.remove;
+    chrome.tabs.remove = async id => {
+      const { noteDraft } = await chrome.storage.local.get("noteDraft");
+      if (!window.returnHadActivation || noteDraft.libraryEntryId !== "return-note" || !noteDraft.notes.endsWith("Latest edit before switching.")) {
+        throw new Error("Editor closed before the sidebar restored the latest note");
+      }
+      return remove(id);
+    };
+  });
+  const editorClosed = reopened.waitForEvent("close");
+  await reopened.getByRole("button", { name: "Notes", exact: true }).click();
+  await editorClosed;
+  await panel.waitForFunction(() => document.querySelector("#notes .cm-content").textContent.includes("Latest edit before switching."));
+  assert.equal(context.pages().filter(item => item.url() === `${origin}/editor.html`).length, 0);
+  assert.doesNotMatch(await panel.locator("#statusMessage").textContent(), /Saved locally/);
+  assert.equal(await panel.locator("#libraryView").isVisible(), false);
+  await panel.screenshot({ animations: "disabled", path: path.join(root, "artifacts/sidebar-return.png") });
   assert.deepEqual(errors, [], "No page errors or CSP violations");
   assert.deepEqual(requests, [], "Editor and notes make no HTTP requests");
-  console.log("Chromium extension checks passed: editing, syntax, undo, tabs, search/replace, recovery, file fidelity/conflicts/Save as, linked notes in both directions, Markdown defaults, import-before-close, launch failure, cold launch/reuse/reload, responsive layout and offline/CSP.");
+  console.log("Chromium extension checks passed: editing, syntax, undo, search/replace, recovery, file fidelity, linked notes, Markdown defaults, import-before-close, launch failure, cold launch/reuse/reload, Notes return with real tab removal and preserved edits, silent autosave, layout and offline/CSP.");
 } catch (error) {
   console.error("Browser errors:", errors);
   throw error;

@@ -70,12 +70,13 @@ export function createFolderWorkspace({ store, openFile, assertEditable, refresh
   }
   async function selectFolder(selected, excluded = $("excludedFolders").value) {
     if (applying) throw new Error("Finish the replacement operation first.");
+    await store.saveFolder({ handle: selected, excluded });
     cancelSearch(""); cancelIndex(); cachedIndex = null; root = selected; plan = null;
     $("excludedFolders").value = excluded;
     $("folderResults").replaceChildren(); searchMode(false);
     $("folderName").textContent = root.name;
     $("folderSidebar").hidden = false; $("reconnectFolder").hidden = true;
-    await refreshTree(); await rememberFolder();
+    await refreshTree();
     await store.saveRecentFolders(await rememberRecentFolder(await store.loadRecentFolders(), selected, excluded));
   }
   function startSearch(preview = false) {
@@ -303,6 +304,9 @@ export function createFolderWorkspace({ store, openFile, assertEditable, refresh
       });
     },
     async restore() {
+      cancelSearch(""); cancelIndex(); cachedIndex = null; treeGeneration++; root = null; plan = null;
+      $("folderResults").replaceChildren(); $("fileTree").replaceChildren(); searchMode(false);
+      $("folderSidebar").hidden = true; $("reconnectFolder").hidden = true;
       const saved = await store.loadFolder();
       if (!saved?.handle) return;
       root = saved.handle;

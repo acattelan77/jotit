@@ -104,3 +104,12 @@ directory/file handles in origin-private storage, a local search worker, and
 injected API failures to exercise the UI. Native Mac/Windows picker and permission
 dialogs, actual filesystem roots and hardware shortcuts remain platform release
 checks; a Linux browser test does not establish those outcomes.
+
+
+## Project folder groups
+
+Named projects retain groups of roots, with one selected root for folder tools.
+Switching/closing roots cancels prior search/index/tree work. See
+[editor-productivity.md](editor-productivity.md#named-projects) for group selection,
+permission restoration and project storage behavior. The expanded transformation
+set is documented in that spec's richer text tools section.

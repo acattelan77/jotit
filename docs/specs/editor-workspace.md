@@ -6,7 +6,12 @@ The sidebar header provides an **Open editor** icon button.
 Pending page selections also offer **Open in editor**. Opening the editor
 activates the existing workspace or creates `editor.html` in a Chrome tab.
 A second manually opened workspace offers **Go to editor**. **Notes** opens
-the quick-note panel page, which shares the CodeMirror writing surface.
+the docked sidebar in the same window and closes the editor tab after recovery
+and sidebar restoration succeed. The active linked note is restored there with
+its latest body and caret; an ordinary file leaves the existing sidebar draft
+selected. Other workspace documents remain in recovery for the next editor
+opening. Failed saving, synchronization or sidebar opening keeps the editor
+open with an error. It never opens a standalone Notes tab as a fallback.
 The editor's **Library** button opens a searchable list of the same saved notes,
 without another page. Search covers titles, bodies and source pages. Pinned
 notes appear first, then recently updated notes. Selecting one opens or reuses
@@ -104,3 +109,13 @@ single-workspace locking, close confirmation, CSP, offline requests, and
 responsive layouts. Actual OS pickers, permission prompts across browser
 restarts, hardware international input, screen readers, and macOS/Windows
 shortcut conflicts require release testing on those platforms.
+
+
+## Productivity and projects
+
+The full editor adds live Markdown preview, local snippets/templates, richer
+undoable transformations, bounded editing macros and named projects. See
+[editor-productivity.md](editor-productivity.md) for behavior and limits. These
+features preserve source text and retain the explicit file-save model above.
+Project switching saves recovery and reloads the editor; each project retains
+its documents/settings, while undo history restarts.

@@ -42,6 +42,9 @@ search, and accessibility behavior without rebuilding those facilities.
 
 ## Consequences
 
+[ADR-0021](0021-offline-editor-productivity.md) extends the workspace with the
+authorized offline preview, snippet, text-tool, macro and project features.
+
 We reuse tested editing behavior while preserving note semantics and offline
 installation. Maintainers must run `npm ci`, build, and check in regenerated
 assets after workspace changes. CI verifies the bundle matches the source.

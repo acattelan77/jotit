@@ -1,9 +1,9 @@
-import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
+import { Compartment, EditorSelection, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers, rectangularSelection } from "@codemirror/view";
 import { defaultKeymap, historyKeymap, indentWithTab, isolateHistory } from "@codemirror/commands";
 import { bracketMatching, foldGutter, foldKeymap, indentOnInput,
   indentUnit, LanguageSupport, StreamLanguage } from "@codemirror/language";
-import { closeBrackets, closeBracketsKeymap, autocompletion, completionKeymap } from "@codemirror/autocomplete";
+import { closeBrackets, closeBracketsKeymap, autocompletion, completionKeymap, snippet } from "@codemirror/autocomplete";
 import { openSearchPanel, searchKeymap, highlightSelectionMatches, gotoLine } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
 import { json } from "@codemirror/lang-json";
@@ -28,7 +28,7 @@ import { createDocument, decodeFile, detectLanguage, encodeFile, ensureWriteAcce
   fenceLanguage, LANGUAGES, MAX_FILE_BYTES, readHandle, writeDocument } from "./documents.mjs";
 import { createEditorStore, createSessionWriter } from "./storage.mjs";
 import { createFolderWorkspace } from "./folder-workspace.mjs";
-import { transformText } from "./text-tools.mjs";
+import { transformText, TOOL_OPTIONS, isLineTool } from "./text-tools.mjs";
 import { createPalette } from "./palette.mjs";
 import { bookmarks as bookmarkField, bookmarkGutter, toggleBookmark, nextBookmark, normalizeBookmarks } from "./bookmarks.mjs";
 import { createDiskMonitor, inspectDisk } from "./disk-changes.mjs";
@@ -38,12 +38,18 @@ import { applyMarkdownFormat } from "./markdown-format.mjs";
 import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "../lib/editor-zoom.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, reconcileNoteText } from "../lib/note-link.mjs";
+import { returnToSidebar } from "./notes-navigation.mjs";
+import { renderMarkdownPreview } from "./markdown-preview.mjs";
+import { createSnippetManager, templateFilename } from "./snippets.mjs";
+import { createMacroManager, replayMacro } from "./macros.mjs";
+import { createProjectManager } from "./projects.mjs";
 
 const $ = id => document.getElementById(id);
 const store = createEditorStore();
 const writeSession = createSessionWriter(store);
 const noteLink = createNoteLink({ library: window.NoteLibrary, storage: chrome.storage.local });
 let noteSyncQueue = Promise.resolve();
+let workspaceTab, returningToNotes = false;
 const languageConfig = new Compartment(), wrapping = new Compartment(), indentation = new Compartment();
 const editability = new Compartment();
 const states = new Map();
@@ -51,7 +57,10 @@ let documents = [], activeId, view, saveTimer, busy = false, inboxQueue = Promis
 let revision = 0, persistedRevision = -1;
 let closing = false;
 let primaryView, secondaryView, primaryId, secondaryId = null, mergeView, mutating = false;
-let folders, palette, diskComparison;
+let folders, palette, diskComparison, snippets, macros, projects;
+let projectId = null;
+let previewOpen = false, previewTimer;
+const sessionSnapshot = (overrides = {}) => ({ version: 1, documents, activeId, primaryId, secondaryId, previewOpen, projectId, ...overrides });
 const paneDocuments = new WeakMap();
 
 const current = () => documents.find(doc => doc.id === activeId);
@@ -97,11 +106,11 @@ async function persist() {
   capture();
   const version = revision;
   try {
-    await writeSession({ version: 1, documents, activeId, primaryId, secondaryId });
+    await writeSession(sessionSnapshot());
     persistedRevision = Math.max(version, persistedRevision);
     if (version === revision) document.documentElement.dataset.recoveryState = "saved";
     if (await syncLinkedNotes()) {
-      await writeSession({ version: 1, documents, activeId, primaryId, secondaryId });
+      await writeSession(sessionSnapshot());
     }
     return true;
   } catch (error) {
@@ -164,6 +173,7 @@ function makeState(doc) {
       ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap,
       ...foldKeymap, ...completionKeymap, indentWithTab]),
     EditorView.updateListener.of(update => {
+      for (const transaction of update.transactions) macros?.record(transaction, paneDocuments.get(update.view));
       if (update.docChanged || update.selectionSet || update.startState.field(bookmarkField) !== update.state.field(bookmarkField)) {
         captureView(update.view);
         updateStatus();
@@ -204,6 +214,20 @@ function updateStatus() {
     }
   }
   updateDiskBanner();
+  updatePreview();
+}
+function updatePreview() {
+  const markdown = current()?.language === "markdown";
+  $("togglePreview").disabled = !markdown || mutating;
+  $("togglePreview").hidden = !markdown;
+  $("togglePreview").setAttribute("aria-pressed", String(previewOpen && markdown));
+  $("markdownPreview").hidden = !previewOpen || !markdown || !$("comparison").hidden;
+  clearTimeout(previewTimer);
+  if ($("markdownPreview").hidden) return;
+  previewTimer = setTimeout(() => {
+    try { renderMarkdownPreview($("previewContent"), view.state.doc.toString()); }
+    catch (error) { $("previewContent").textContent = error.message; }
+  }, 120);
 }
 function updateDiskBanner() {
   const doc = current(), observation = doc && diskMonitor.get(doc.id);
@@ -277,6 +301,7 @@ function createPane(parent, id) {
   candidate.scrollDOM.addEventListener("scroll", scheduleRecovery, { passive: true });
   candidate.dom.addEventListener("focusin", () => {
     if (mutating || (view === candidate && activeId === paneDocuments.get(candidate))) return;
+    if (activeId !== paneDocuments.get(candidate)) macros?.stop("Recording stopped when the document changed.");
     view = candidate; activeId = paneDocuments.get(candidate); renderTabs(); scheduleRecovery();
   });
   return candidate;
@@ -290,6 +315,7 @@ function closeComparison() {
 }
 function activate(id) {
   if (mutating) return;
+  if (id !== activeId) macros?.stop("Recording stopped when the document changed.");
   closeComparison();
   capture();
   activeId = id;
@@ -311,16 +337,17 @@ function addDocument(doc) {
   activate(doc.id);
 }
 async function run(action, rethrow = false) {
-  if (busy) { if (rethrow) throw new Error("Finish the current file operation first."); return; }
+  if (busy || closing) { if (rethrow) throw new Error("Finish the current file operation first."); return; }
   busy = true;
-  for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "newMarkdown", "createNote", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
+  for (const id of ["openFile", "openFolder", "projectButton", "projectFolder", "saveFile", "saveAs", "newDocument", "newMarkdown", "createNote", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
   updateDiskBanner();
   document.querySelectorAll(".close").forEach(button => button.disabled = true);
   try { return await action(); }
   catch (error) { if (rethrow) throw error; if (error.name !== "AbortError") message(error.message || "This action failed. Your document is still open.", true); }
   finally {
+    if (closing) return;
     busy = false;
-    for (const id of ["openFile", "saveFile", "saveAs", "newDocument", "newMarkdown", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
+    for (const id of ["openFile", "openFolder", "projectButton", "projectFolder", "saveFile", "saveAs", "newDocument", "newMarkdown", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
     document.querySelectorAll(".close").forEach(button => button.disabled = false);
     updateStatus();
     drainInbox();
@@ -351,7 +378,7 @@ async function closeDocument(doc) {
   revision++;
   try {
     // Commit the proposed session before discarding anything from the live UI.
-    await writeSession({ version: 1, documents: nextDocuments, activeId: nextActive, primaryId: nextPrimary, secondaryId: nextSecondary });
+    await writeSession(sessionSnapshot({ documents: nextDocuments, activeId: nextActive, primaryId: nextPrimary, secondaryId: nextSecondary }));
     documents = nextDocuments;
     activeId = nextActive;
     primaryId = nextPrimary; secondaryId = nextSecondary;
@@ -433,10 +460,10 @@ function downloadCopy(doc) {
   message("Downloaded a copy. The editor is not connected to that file; use Save as to download later changes.");
 }
 function drainInbox() {
-  if (busy) return Promise.resolve();
+  if (busy || closing) return Promise.resolve();
   inboxQueue = inboxQueue.catch(() => {}).then(async () => {
     for (const payload of await store.pending()) {
-      if (busy) return;
+      if (busy || closing) return;
       // If the previous acknowledgement failed, the durable source ID prevents duplicates.
       if (payload.noteId) {
         await openLinkedNote(payload.noteId, payload.name);
@@ -498,6 +525,7 @@ function syncLinkedNotes() {
 
 async function refreshLinkedNotes() {
   await noteSyncQueue;
+  if (closing) return;
   capture();
   for (const doc of documents.filter(doc => doc.noteId)) {
     try {
@@ -573,7 +601,7 @@ function applyTool() {
   const doc = view.state.doc;
   let ranges = view.state.selection.ranges.filter(range => !range.empty).map(range => ({ from: range.from, to: range.to }));
   if (!ranges.length) ranges = [{ from: 0, to: doc.length }];
-  if (["sort", "deduplicate", "trim"].includes(action)) ranges = ranges.map(range => ({ from: doc.lineAt(range.from).from, to: doc.lineAt(Math.max(range.from, range.to - 1)).to }));
+  if (isLineTool(action)) ranges = ranges.map(range => ({ from: doc.lineAt(range.from).from, to: doc.lineAt(Math.max(range.from, range.to - 1)).to }));
   ranges.sort((a, b) => a.from - b.from);
   const merged = [];
   for (const range of ranges) {
@@ -582,7 +610,7 @@ function applyTool() {
     else merged.push({ ...range });
   }
   const changes = merged.map(range => ({ ...range, insert: transformText(doc.sliceString(range.from, range.to), action, current().indent) }));
-  view.dispatch({ changes, annotations: isolateHistory.of("full") });
+  view.dispatch({ changes, annotations: [isolateHistory.of("full"), Transaction.userEvent.of("input.tool")] });
   view.focus(); message("Text tool applied. Undo reverses this change.");
 }
 function showQuickOpen() {
@@ -609,6 +637,8 @@ function showCommands() {
     { label: "Next bookmark", run: () => jumpBookmark(1) }, { label: "Previous bookmark", run: () => jumpBookmark(-1) },
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
     command("Open notes", "openNotes"), command("Library", "openLibrary", "notes browse"),
+    command("Snippets and templates", "openSnippets", "insert reusable text"), command("Markdown preview", "togglePreview"),
+    command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
     { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
   ];
   if (folders.getRoot()) items.push(command("Search folder", "showSearch"), command("Refresh folder files", "refreshFolder"), command("Reconnect folder", "reconnectFolder"));
@@ -730,6 +760,16 @@ async function withMutation(action) {
 }
 async function initialize() {
   initializeInterface();
+  $("textTool").replaceChildren(new Option("Choose a transformation…", ""));
+  for (const group of [...new Set(TOOL_OPTIONS.map(item => item[2]))]) {
+    const options = document.createElement("optgroup"); options.label = group;
+    options.append(...TOOL_OPTIONS.filter(item => item[2] === group).map(([id, label]) => new Option(label, id)));
+    $("textTool").append(options);
+  }
+  workspaceTab = await chrome.tabs.getCurrent();
+  chrome.tabs.onAttached.addListener((tabId, info) => {
+    if (tabId === workspaceTab?.id) workspaceTab.windowId = info.newWindowId;
+  });
   mountEditorZoom($("editorZoom"), () => {
     document.querySelectorAll(".cm-editor").forEach(element => EditorView.findFromDOM(element)?.requestMeasure());
   });
@@ -741,6 +781,8 @@ async function initialize() {
     throw new Error("This saved workspace has an unsupported format. Recovery data was left untouched.");
   }
   documents = session?.documents || [];
+  previewOpen = Boolean(session?.previewOpen);
+  projectId = session?.projectId ?? null;
   if (!documents.length) documents.push(newScratch());
   activeId = documents.some(doc => doc.id === session?.activeId) ? session.activeId : documents[0].id;
   for (const [value, label] of Object.entries(LANGUAGES)) $("language").add(new Option(label, value));
@@ -760,6 +802,11 @@ async function initialize() {
   $("newMarkdown").onclick = () => run(async () => { addDocument(newScratch("md")); await persist(); });
   $("quickOpen").onclick = showQuickOpen;
   $("openLibrary").onclick = showLibrary;
+  $("openSnippets").onclick = () => {
+    if (!busy && !mutating) snippets.open().catch(error => message(error.message, true));
+  };
+  $("openMacros").onclick = () => { if (!busy && !mutating) macros.open().catch(error => message(error.message, true)); };
+  $("projectButton").onclick = () => { if (!busy && !mutating) projects.open().catch(error => message(error.message, true)); };
   $("commandPalette").onclick = showCommands;
   $("recentFolders").onclick = showRecentFolders;
   $("toggleBookmark").onclick = toggleLineBookmark;
@@ -782,6 +829,17 @@ async function initialize() {
   $("find").onclick = () => { openSearchPanel(view); };
   $("goToLine").onclick = () => { gotoLine(view); };
   $("toggleSplit").onclick = toggleSplit;
+  $("togglePreview").onclick = () => { previewOpen = !previewOpen; updatePreview(); scheduleRecovery(); };
+  $("previewContent").onclick = event => {
+    const anchor = event.target.closest("a[href]");
+    if (!anchor) return;
+    event.preventDefault();
+    const href = anchor.getAttribute("href");
+    if (href.startsWith("#")) {
+      const target = [...$("previewContent").querySelectorAll("[id]")].find(node => node.id === href.slice(1));
+      target?.scrollIntoView({ block: "start" });
+    } else chrome.tabs.create({ url: href });
+  };
   $("secondaryDocument").onchange = () => {
     if (mutating) return;
     capture(); view = secondaryView; secondaryId = $("secondaryDocument").value;
@@ -792,7 +850,34 @@ async function initialize() {
   $("compareLeft").onchange = $("compareRight").onchange = renderComparison;
   $("applyTextTool").onclick = () => run(async () => applyTool());
   $("createNote").onclick = () => run(selectionToNote);
-  $("openNotes").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("sidepanel.html?standalone=1") });
+  $("openNotes").onclick = async () => {
+    if (busy || mutating || closing || returningToNotes) return;
+    returningToNotes = true;
+    $("workspace").inert = true;
+    try {
+      await returnToSidebar({
+        tab: workspaceTab,
+        openPanel: options => chrome.sidePanel.open(options),
+        prepare: async () => {
+          if (!await persist()) throw new Error("Couldn't save the editor session. Your editor is kept open.");
+          const doc = current();
+          if (doc.noteId && doc.text !== doc.noteBaseline) {
+            throw new Error("Resolve this note's synchronization error before switching to Notes. Your editor is kept open.");
+          }
+          return doc.noteId ? { noteId: doc.noteId, cursorOffset: view.state.selection.main.head } : {};
+        },
+        activate: request => chrome.runtime.sendMessage(request),
+        closeTab: async tabId => {
+          if (!await persist()) throw new Error("Couldn't save the editor session. Your editor is kept open.");
+          if (current().noteId && current().text !== current().noteBaseline) {
+            throw new Error("This note has unsynchronized edits. Your editor is kept open.");
+          }
+          await chrome.tabs.remove(tabId);
+        },
+      });
+    } catch (error) { message(`Couldn't return to Notes: ${error.message}`, true); }
+    finally { returningToNotes = false; $("workspace").inert = false; }
+  };
   $("language").onchange = () => {
     current().language = $("language").value;
     view.dispatch({ effects: languageConfig.reconfigure(documentLanguageExtensions(current().language)) });
@@ -838,9 +923,49 @@ async function initialize() {
   navigator.storage.persist().catch(() => {});
   folders = createFolderWorkspace({ store, openFile: (handle, match) => run(() => openHandle(handle, match), true), assertEditable, refreshDocument, withMutation, message });
   palette = createPalette({ onError: error => { if (error.name !== "AbortError") message(error.message, true); }, restoreFocus: () => view?.focus() });
+  snippets = createSnippetManager({ store, onError: error => message(error.message, true), onInsert: async item => {
+    if (busy || mutating) throw new Error("Finish the current operation first.");
+    const language = item.language === "any" ? current().language : item.language;
+    if (item.kind === "template") addDocument(createDocument({ name: templateFilename(item.name, language), language }));
+    const selection = view.state.selection.main;
+    view.dispatch({ annotations: isolateHistory.of("full") });
+    snippet(item.body)(view, null, selection.from, selection.to);
+    view.dispatch({ annotations: isolateHistory.of("full") });
+    await persist(); view.focus();
+  } });
+  macros = createMacroManager({ store, getDocumentId: () => activeId, focusEditor: () => view.focus(), canRecord: () => !busy && !mutating && !closing, message,
+    play: macro => {
+      if (busy || mutating) throw new Error("Finish the current operation first.");
+      const result = replayMacro(view.state, macro);
+      view.dispatch({ ...result, annotations: [isolateHistory.of("full"), Transaction.userEvent.of("input.macro")] });
+      view.focus();
+    },
+  });
+  const prepareProject = async () => {
+    await macros.stop();
+    if (!await persist()) throw new Error("Couldn't preserve this workspace. Keep it open and retry.");
+  };
+  projects = createProjectManager({ store, snapshot: () => structuredClone(sessionSnapshot()), prepare: prepareProject, message,
+    restoreFolder: () => folders.restore(), withWorkspace: action => run(action, true),
+    switchWorkspace: id => run(async () => {
+      $("workspace").inert = true;
+      try { await prepareProject(); } catch (error) { $("workspace").inert = false; throw error; }
+      capture(); clearTimeout(saveTimer);
+      closing = true; $("workspace").inert = true;
+      try {
+        await store.switchProject(id, structuredClone(sessionSnapshot()));
+        persistedRevision = revision;
+        location.reload();
+      } catch (error) { closing = false; $("workspace").inert = false; throw error; }
+    }, true),
+  });
+  const openFolder = $("openFolder").onclick;
+  $("openFolder").onclick = () => run(async () => { await openFolder(); await projects.refresh(); });
+  $("closeFolder").addEventListener("click", () => setTimeout(() => projects.refresh().catch(error => message(error.message, true)), 0));
   await folders.restore().catch(error => message(`Couldn't restore the folder: ${error.message}`, true));
   await drainInbox();
   await persist();
+  await projects.refresh();
   view.focus();
   diskMonitor.check();
   window.addEventListener("focus", () => diskMonitor.check());

@@ -2,7 +2,6 @@
 
 export const createPanelState = () => ({
   toastTimer: null,
-  lastToastAt: 0,
   title: {
     lastAutomatic: "",
     currentPage: "",

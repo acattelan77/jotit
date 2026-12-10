@@ -101,6 +101,7 @@ const storageSet = storage.set;
 const storageRemove = storage.remove;
 const noteLink = createNoteLink({ library: NoteLibrary, storage: chrome.storage.local });
 let noteBaseline = null, openingEditor = false;
+let dockedWindowId = null;
 const urlParams = new URLSearchParams(window.location.search);
 const isStandalone = urlParams.get("standalone") === "1";
 const sourceTabIdParam = Number(urlParams.get("sourceTabId"));
@@ -119,17 +120,13 @@ const TOAST_TRANSITION_MS = 160;
 
 const showToast = (
   message,
-  { timeoutMs = 1800, minIntervalMs = 0, variant = "default" } = {}
+  { timeoutMs = 1800, variant = "default" } = {}
 ) => {
   if (!statusMessage) return;
-  const now = Date.now();
-  if (minIntervalMs && now - state.lastToastAt < minIntervalMs) return;
-  state.lastToastAt = now;
   window.clearTimeout(state.toastTimer);
   statusMessage.textContent = message || "";
   statusMessage.classList.toggle("is-visible", Boolean(message));
   statusMessage.classList.toggle("is-error", variant === "error");
-  statusMessage.classList.toggle("is-ambient", variant === "ambient");
   if (timeoutMs > 0) {
     state.toastTimer = window.setTimeout(() => {
       if (statusMessage.textContent === message) {
@@ -138,7 +135,6 @@ const showToast = (
           if (statusMessage.textContent === message) {
             statusMessage.textContent = "";
             statusMessage.classList.remove("is-error");
-            statusMessage.classList.remove("is-ambient");
           }
         }, TOAST_TRANSITION_MS);
       }
@@ -178,7 +174,7 @@ const updateTitleLockButton = () => {
 };
 
 const setStatus = (message, timeoutMs = 0) => {
-  showToast(message, { timeoutMs, minIntervalMs: 0 });
+  showToast(message, { timeoutMs });
 };
 
 const reportError = (message, error) => {
@@ -568,7 +564,6 @@ const persistDraft = async (formData, draft, titleWasEdited) => {
   if (hasRealNoteContent(formData, titleWasEdited) || draft.libraryEntryId) {
     try {
       await persistNoteToLibrary(formData, draft);
-      showToast("Saved locally", { timeoutMs: 1600, minIntervalMs: 5000, variant: "ambient" });
       return;
     } catch (error) {
       reportError(error instanceof NoteConflictError ? error.message : "Couldn't save this note to your library.", error);
@@ -577,11 +572,6 @@ const persistDraft = async (formData, draft, titleWasEdited) => {
   }
   try {
     await storageSet({ [STORAGE_KEY]: { ...draft, libraryEntryId: state.library.currentEntryId } });
-    showToast("Saved locally", {
-      timeoutMs: 1600,
-      minIntervalMs: 5000,
-      variant: "ambient",
-    });
   } catch (error) {
     reportError("Couldn't save draft locally.", error);
   }
@@ -1579,6 +1569,31 @@ const consumeQueuedContextMenuSelections = () => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message) return;
+  if (message.type === "ACTIVATE_NOTES") {
+    if (sender?.id !== chrome.runtime.id || sender?.url !== chrome.runtime.getURL("editor.html") ||
+        !state.initialized || openingEditor || isStandalone || dockedWindowId !== message.windowId) return;
+    (async () => {
+      if (!message.noteId || message.noteId === state.library.currentEntryId) await refreshCurrentNote();
+      else if (message.noteId) {
+        await flushLibrarySync();
+        const entry = await NoteLibrary.getEntry(message.noteId);
+        if (!entry) throw new Error("This note is no longer in the library. Your editor is kept open.");
+        setFormData({ meetingName: entry.title, meetingDate: entry.meetingDate,
+          notes: entry.notes, pageHistory: entry.pageHistory, libraryEntryId: entry.id });
+      }
+      setLibraryViewOpen(false);
+      if (Number.isInteger(message.cursorOffset)) noteEditor.restoreCaret(message.cursorOffset, true);
+      debouncedSaveDraft.cancel();
+      await saveDraft();
+      const saved = (await storageGet(STORAGE_KEY))[STORAGE_KEY];
+      if (!saved || saved.notes !== noteEditor.text ||
+          (message.noteId && saved.libraryEntryId !== message.noteId)) {
+        throw new Error("Couldn't prepare the notes sidebar. Your editor is kept open.");
+      }
+      sendResponse({ ok: true });
+    })().catch(error => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
   if (message.type === "RUN_PANEL_COMMAND") {
     const isTrustedSender =
       sender?.id === chrome.runtime.id &&
@@ -1900,6 +1915,9 @@ const init = async () => {
   }
   updateTitleLockButton();
   state.title.userEdited = Boolean(meetingNameInput.value.trim());
+  if (!isStandalone && !await chrome.tabs.getCurrent()) {
+    dockedWindowId = (await chrome.windows.getCurrent()).id;
+  }
   state.initialized = true;
   notesInput.inert = false;
   toolbar.inert = false;

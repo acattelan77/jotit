@@ -1,13 +1,13 @@
 {
   "name": "jot-it-extension",
   "private": true,
-  "version": "1.12.0",
+  "version": "1.13.0",
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build-editor.mjs",
     "tokens": "node scripts/design-tokens.mjs",
     "package": "node scripts/package-release.mjs",
-    "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs"
+    "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs && node scripts/check-roadmap-browser.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

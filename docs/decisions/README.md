@@ -54,3 +54,5 @@ one of those don't need an ADR — put that context in the relevant
 | [0017](0017-shared-codemirror-notes.md) | Share the CodeMirror editor between notes and the workspace | Accepted |
 | [0018](0018-edit-the-same-note-in-the-workspace.md) | Continue the sidebar note in the workspace | Accepted (amends 0011 and 0017) |
 | [0019](0019-direct-note-commands-and-editor-library.md) | Direct note commands and Library access in the editor | Accepted (amends 0010 and 0016) |
+| [0020](0020-return-to-notes-sidebar.md) | Return from the workspace to the docked Notes sidebar | Accepted (amends 0018) |
+| [0021](0021-offline-editor-productivity.md) | Offline editor productivity features | Accepted (amends 0003 and 0011) |

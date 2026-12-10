@@ -30,6 +30,7 @@
   normal prose (not a code block); confirm pasting into an existing code
   block still appends inline.
 - [ ] Confirm a fresh panel opens directly to the note without an autosave banner.
+- [ ] Type in the sidebar and confirm autosave is silent, including after reload.
 - [ ] Confirm Escape closes the date picker when it's open, and does
   nothing else.
 - [ ] Confirm the panel toolbar does not overflow or clip any icon at the
@@ -96,6 +97,10 @@
 - [ ] Use the visible Editor button with a typed note; the same Markdown body
   appears in the workspace before the sidebar closes. Reopening the same note
   reuses its document. A launch failure keeps the sidebar and text open.
+- [ ] Click Notes in the editor: it opens the docked sidebar in the same window,
+  restores the current linked note/caret and closes the editor tab. Save/open
+  failures keep the editor and text intact. Reopen the editor and confirm its
+  other documents remain in recovery.
 - [ ] Edit the linked note in both surfaces and verify the same library entry
   and matching draft update, including after reload. An unrelated draft is
   preserved; divergent concurrent edits report a conflict without overwriting.
@@ -128,7 +133,7 @@
 
 ## Daily navigation and external files
 
-- [ ] Run all four Chromium suites, including the full-profile browser restart.
+- [ ] Run all five Chromium suites, including the full-profile browser restart.
 - [ ] Check Quick Open/Commands keyboard selection and native picker activation.
 - [ ] Cancel filename indexing; switch/refresh folders and confirm stale results stop.
 - [ ] Reopen recent folders, deny/regrant access and forget history without file changes.
@@ -210,3 +215,21 @@
 - [ ] Confirm there are no errors in the extension service worker console.
 - [ ] Confirm there are no errors in the side-panel console.
 - [ ] Install the packaged ZIP locally and repeat a smoke test.
+
+
+## Editor productivity
+
+- [ ] Preview Markdown in light/dark and narrow/split layouts; verify raw HTML
+  is inert and no remote images/resources load automatically.
+- [ ] Save/edit/delete a snippet, navigate placeholders with Tab/Shift+Tab and
+  create a template without changing its original document.
+- [ ] Apply case, line, encoding and table tools; check one-step undo and
+  malformed input preserving every selection.
+- [ ] Record, rename, restart and play a macro; undo once; check invalid
+  destination offsets reject the whole playback.
+- [ ] Capture/new/rename/delete projects; switch named/loose workspaces with
+  unsaved text, split panes, preview and folders; verify restart restoration.
+- [ ] Revoke folder permission and reopen a project: no automatic permission
+  prompt; Reconnect requests access and denial preserves document text.
+- [ ] Check the real Mac/Windows pickers and prompts; automated OPFS fixtures
+  do not replace these native release checks.

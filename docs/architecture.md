@@ -32,6 +32,7 @@ types (all handled centrally in background.js):
 | `PAGE_SELECTION_CANDIDATE {text, url, title}` | content script → background → panel | Background only re-broadcasts if the panel is actually visible for that tab (checks `openPanelTabs`/detached-window map); otherwise silently drops it. |
 | `RUN_PANEL_COMMAND {command}` | background → open panel | Forward a named `chrome.commands` shortcut to the open panel document. The panel accepts it only from the extension origin. |
 | `CONTEXT_MENU_SELECTION {text, url, title, tabId}` | background → open panel | Forward a "Send selection to Jot it!" context-menu click. If no panel is listening, background queues the payload, opens the panel, and flushes the queue when the panel registers with `PANEL_OPEN*`. Accepted by the panel only from the extension-origin service worker. |
+| `ACTIVATE_NOTES {windowId, noteId?, cursorOffset?}` | editor → docked panel | Restore the requested linked note, or show the existing draft for file documents. Acknowledge only after draft persistence; the editor then saves recovery and closes its own tab. |
 | `DEBUG_LOG` / `GET_DEBUG_LOGS` / `CLEAR_DEBUG_LOGS` | any → background | Debug utility channel, gated by `debugLogsEnabled` storage flag. |
 | `PING_SELECTION` | background → content script | Liveness probe used to decide whether to inject the content script on-demand. |
 
@@ -41,6 +42,9 @@ by background from senders whose `sender.id === chrome.runtime.id` and whose
 URL is the extension's own origin — i.e., only the side panel document, not
 arbitrary web pages. `RUN_PANEL_COMMAND` and `CONTEXT_MENU_SELECTION` are
 likewise accepted by the panel only from the extension-origin service worker.
+`ACTIVATE_NOTES` is accepted only from the extension's `editor.html` and only
+by an initialized docked panel in the requested window. Standalone pages and
+panels in other windows do not acknowledge it.
 `PAGE_SELECTION_CANDIDATE` is
 deliberately unrestricted since it legitimately originates from content
 scripts on arbitrary sites.
@@ -403,11 +407,18 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `lib/note-link.mjs` | Shared note identity, locked writes, body conflict checks, matching-draft updates and change notifications |
 | `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility and active-tab scrolling |
 | `editor/documents.mjs` | Document model, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
-| `editor/storage.mjs` | IndexedDB session/inbox transactions and ordered snapshot writer |
+| `editor/storage.mjs` | IndexedDB session/inbox, productivity-library and atomic project transactions; ordered snapshot writer |
+| `editor/markdown-preview.mjs` | Existing Markdown parser → bounded safe DOM model; validated links/images |
+| `editor/snippets.mjs` | Local snippet/template validation and library UI; existing CodeMirror placeholders |
+| `editor/macros.mjs` | Bounded caret-relative edit recording, preflight playback and local library UI |
+| `editor/projects.mjs` | Named-project manager, folder groups and workspace-switch coordination |
+| `lib/editor-projects.mjs` | Shared project catalog/session validation and storage key helpers; shipped for native storage imports |
 | `editor/launch.mjs` | Durable incoming text, serialized workspace tab activation/creation and optional import-acknowledgement wait, imported by the panel |
+| `editor/notes-navigation.mjs` | Start sidebar opening in the user gesture, wait for prepared-note acknowledgement and close only the originating editor tab |
 
 Database `jotit-editor` version 2 retains `state` and `inbox` and adds `batches` and
-`batchProgress` (keyPath `id`). Session shape: `{version: 1, documents, activeId, primaryId, secondaryId}`.
+`batchProgress` (keyPath `id`). Session shape: `{version: 1, documents, activeId, primaryId, secondaryId, previewOpen, projectId}`.
+Missing `previewOpen`/`projectId` in older sessions default to false/null.
 A document includes `id`, `name`, normalized-LF `text`, `savedText` (null for
 scratch documents), `eol`, `bom`, `language`, `wrap`, `indent`, `selection`,
 `scrollTop`, `scrollLeft`, `bookmarks` (line-start offsets), optional file `handle`, byte `baseline`, and optional
@@ -441,6 +452,16 @@ This adds no storage key or cross-context message. The sidebar commands and
 footer removal are documented in
 [ADR-0019](decisions/0019-direct-note-commands-and-editor-library.md).
 
+Notes starts `sidePanel.open` synchronously from the click using the editor
+tab's cached window ID, then persists the workspace and synchronizes its
+active linked note. `ACTIVATE_NOTES` is retried while the panel initializes.
+The panel flushes its prior note before switching, restores the requested
+library entry and acknowledges its saved draft. The editor saves recovery
+again before `tabs.remove` closes only that editor tab. Any failure keeps
+the editor open. A panel is identified by its non-tab context and window;
+ordinary extension tabs and detached windows cannot acknowledge the switch.
+See [ADR-0020](decisions/0020-return-to-notes-sidebar.md).
+
 Text files never pass through NoteUtils or get note frontmatter. Selection to
 note writes a fresh NoteLibrary entry, without replacing the panel's active
 note. Recovery data remains separate from backing files and from note storage;
@@ -460,7 +481,7 @@ iteration, bounded scanning and byte previews. The separately bundled
 a dedicated worker, posting results/progress/done/errors. Cancellation terminates
 that worker; no regex executes on the UI thread after compilation.
 
-`state["folder"]` contains `{handle, excluded}` or null. Version 2 upgrades keep
+`state["folder"]` contains `{handle, excluded, id?}` or null. Version 2 upgrades keep
 all existing session/inbox data. `batches` contains `{id,createdAt,root,status,
 entries}`; immutable original/replacement bytes are stored once.
 `batchProgress` holds `{id,status,statuses}` for small per-file progress updates
@@ -520,3 +541,41 @@ collapse uses an in-memory CSS class; selecting a folder resets it. A resize
 observer keeps the active tab within its scroll strip. The two editing surfaces use the same disclosure-menu interaction and formatting controls. The editor stylesheet
 uses the shared `theme.css` (Roboto, generated tokens); no external assets or storage changes.
 See [editor-interface.md](specs/editor-interface.md) for interaction behavior.
+
+
+### Editor productivity
+
+[ADR-0021](decisions/0021-offline-editor-productivity.md) extends the editor without
+new dependencies. Behavior/limits belong in
+[editor-productivity.md](specs/editor-productivity.md). `workspace.mjs` connects
+these modules to the focused CodeMirror view. Preview uses the existing
+Markdown parser and fixed DOM creation, never source HTML. Its visibility is
+stored in the recovery session. Snippet insertions use CodeMirror's existing
+placeholder support; macros compose validated changes before a single dispatch.
+
+Additional records in the existing version-2 database's `state` store:
+
+| Key | Shape / purpose |
+|---|---|
+| `snippets` | `{version:1,items:[{id,name,kind,language,body}]}`; absent initializes examples, empty does not |
+| `macros` | `{version:1,items:[{id,name,steps}]}`; steps hold caret-relative `changes:[{from,to,insert}]`, relative selection `ranges:[{anchor,head}]` and `main` |
+| `projects` | `{version:1,activeId:null\|string,items:[{id,name,folders,activeFolderId}]}`; folders are `{id,handle,excluded}` |
+| `project-session:<id>` / `project-session:loose` | Version-1 recovery session per named/loose workspace |
+| `project-folder:<id>` / `project-folder:loose` | Selected folder snapshot for that workspace |
+
+`state["session"]` and `state["folder"]` remain the active runtime recovery
+records, compatible with the launcher and existing folder UI. Every session
+write atomically refreshes its per-project snapshot; stale writes for a different
+active project are rejected. Switching first awaits recovery, freezes the editor,
+then atomically snapshots the previous workspace and installs the validated
+selected session, catalog active ID and folder. Only after commit does the page
+reload; failed transactions keep the current editor alive. Undo histories reset
+with that reload. Loose recovery/folder state is retained on first use.
+
+Folder selection updates active project metadata; roots are checked/deduplicated
+by handle identity. A group has one selected root, shared by the tree, Quick Open,
+search and replacements. Restoring resets/cancels prior tree/search/index state,
+checks permission without requesting it and offers Reconnect when needed.
+Project removal deletes only its catalog/session/folder records. Linked library
+notes, disk files, shared snippets/macros, recent roots and replacement backups
+remain independent. No disk write occurs inside a project transaction.
