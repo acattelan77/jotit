@@ -150,7 +150,8 @@ to the module that owns it. Avoid circular imports and one-function files.
 - **Editing macro** — locally stored caret-relative editing steps, preflighted
   before one undoable playback; excludes file and operating-system actions.
 - **Named project** — a saved group of documents, editor settings and folder
-  handles. The **Loose workspace** is the original workspace outside a project.
+  handles. The **Loose workspace** is the original workspace outside a project; the
+  Projects list shows it as "No project".
 - **Project folder** — one selected root from a named project's folder group;
   it defines the current tree, Quick Open and disk-search/replacement scope.
 

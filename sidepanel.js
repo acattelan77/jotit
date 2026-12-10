@@ -865,7 +865,7 @@ const renderLibraryList = (searchTerm) => {
     if (!state.library.entries.length) {
       libraryEmptyState.hidden = false;
       libraryEmptyState.textContent =
-        "No saved notes yet. Every note saves automatically as you type — notes you save will show up here.";
+        "Notes save here automatically as you write.";
     } else if (!ordered.length && term) {
       libraryEmptyState.hidden = false;
       libraryEmptyState.textContent = "No notes match your search.";
@@ -875,6 +875,10 @@ const renderLibraryList = (searchTerm) => {
     } else {
       libraryEmptyState.hidden = true;
     }
+    const emptyWrapper = document.getElementById("libraryEmpty");
+    if (emptyWrapper) emptyWrapper.hidden = libraryEmptyState.hidden;
+    const emptyImport = document.getElementById("libraryEmptyImportBtn");
+    if (emptyImport) emptyImport.hidden = state.library.entries.length > 0;
   }
 
   ordered.forEach((entry) => {
@@ -902,25 +906,6 @@ const renderLibraryList = (searchTerm) => {
         updateLibraryBulkBar();
       });
       row.appendChild(checkbox);
-    } else {
-      const pin = document.createElement("button");
-      pin.type = "button";
-      pin.className = "library-row__pin";
-      pin.classList.toggle("is-pinned", Boolean(entry.pinned));
-      pin.setAttribute("aria-pressed", String(Boolean(entry.pinned)));
-      const pinLabel = entry.pinned ? "Unpin note" : "Pin note";
-      pin.setAttribute("aria-label", pinLabel);
-      pin.title = pinLabel;
-      pin.innerHTML =
-        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-        '<path d="M12 17v5" />' +
-        '<path d="M9 3h6l1 5 3 2-1 3H6l-1-3 3-2z" />' +
-        "</svg>";
-      pin.addEventListener("click", (event) => {
-        event.stopPropagation();
-        toggleLibraryEntryPinned(entry);
-      });
-      row.appendChild(pin);
     }
 
     const open = document.createElement("button");
@@ -954,6 +939,25 @@ const renderLibraryList = (searchTerm) => {
     row.appendChild(open);
 
     if (!state.library.multiSelect) {
+      const pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "library-row__pin";
+      pin.classList.toggle("is-pinned", Boolean(entry.pinned));
+      pin.setAttribute("aria-pressed", String(Boolean(entry.pinned)));
+      const pinLabel = entry.pinned ? "Unpin note" : "Pin note";
+      pin.setAttribute("aria-label", pinLabel);
+      pin.title = pinLabel;
+      pin.innerHTML =
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+        '<path d="M12 17v5" />' +
+        '<path d="M9 3h6l1 5 3 2-1 3H6l-1-3 3-2z" />' +
+        "</svg>";
+      pin.addEventListener("click", (event) => {
+        event.stopPropagation();
+        toggleLibraryEntryPinned(entry);
+      });
+      row.appendChild(pin);
+
       const save = document.createElement("button");
       save.type = "button";
       save.className = "library-row__save";
@@ -2089,6 +2093,7 @@ librarySearchInput?.addEventListener("input", () => {
 });
 libraryExportAllBtn?.addEventListener("click", exportAllNotes);
 libraryImportBtn?.addEventListener("click", () => libraryImportInput?.click());
+document.getElementById("libraryEmptyImportBtn")?.addEventListener("click", () => libraryImportInput?.click());
 libraryImportInput?.addEventListener("change", () => {
   const file = libraryImportInput.files?.[0];
   libraryImportInput.value = "";

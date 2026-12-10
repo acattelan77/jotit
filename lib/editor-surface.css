@@ -1,5 +1,7 @@
 /* Shared CodeMirror surface and Markdown toolbar. */
 .cm-editor { height: 100%; font-size: 14px; }
+/* CodeMirror draws a dotted focus box by default; the caret and active line show focus. */
+.cm-editor.cm-focused { outline: none; }
 .cm-editor .cm-scroller { overflow: auto; font-family: var(--font-mono); font-size: var(--editor-zoom, 100%); line-height: 1.65; }
 .cm-editor.cm-prose .cm-content { font-family: var(--font-sans); }
 .cm-content { padding-block: 20px; }
@@ -24,8 +26,8 @@
 .editor-zoom button {
   display: grid;
   place-items: center;
-  min-width: 24px;
-  height: 24px;
+  min-width: 28px;
+  height: 28px;
   padding: 0 3px;
   border: 0;
   border-radius: 4px;

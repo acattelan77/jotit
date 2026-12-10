@@ -14,7 +14,7 @@
       <header class="workspace-header editor-controls">
         <a class="brand" href="editor.html" aria-label="Jot it! Editor"><img src="icons/icon_48.png" width="30" height="30" alt=""><span>Jot it!<small>Editor</small></span></a>
         <button id="quickOpen" class="quick-open" data-icon="search" title="Quick Open — search files (Ctrl/⌘+P)"><span>Search files…</span><kbd data-shortcut="P">Ctrl P</kbd></button>
-        <div class="header-actions"><button id="projectButton" class="project-button" data-icon="folder" title="Projects"><span id="activeProjectName">Projects</span></button><button id="commandPalette" class="icon-button" data-icon="command" aria-label="Commands" title="Command palette (Ctrl/⌘+Shift+P)"></button><button id="openNotes" class="notes-button" data-icon="notes" title="Open Jot it! notes"><span>Notes</span></button></div>
+        <div class="header-actions"><button id="projectButton" class="project-button" data-icon="projects" title="Projects"><span id="activeProjectName">Projects</span></button><button id="commandPalette" class="notes-button" data-icon="command" aria-label="Commands" title="Command palette (Ctrl/⌘+Shift+P)"><span>Commands</span></button><button id="openNotes" class="notes-button" data-icon="notes" title="Open Jot it! notes"><span>Notes</span></button></div>
       </header>
       <nav class="actions editor-controls" aria-label="Navigation and commands">
         <div class="app-menus">
@@ -23,7 +23,7 @@
             <button id="openFile" data-icon="file">Open file…</button>
             <button id="openLibrary" data-icon="library">Open library</button>
             <button id="openFolder" data-icon="folder">Open folder…</button>
-            <button data-command="projectButton" data-icon="folder">Projects…</button>
+            <button data-command="projectButton" data-icon="projects">Projects…</button>
             <button id="recentFolders" data-icon="history">Recent folders…</button><hr>
             <button data-command="saveFile" data-icon="save">Save<kbd data-shortcut="S">Ctrl S</kbd></button>
             <button data-command="saveAs" data-icon="saveAs">Save as…</button><hr>
@@ -45,10 +45,10 @@
             <button data-command="checkDiskChanges" data-icon="refresh">Check files for changes</button>
           </div></details>
           <details class="action-menu" id="toolsMenu"><summary>Tools<span data-icon="chevron"></span></summary><div class="menu-panel tools-panel">
-            <button id="openWritingTools">Local writing tools…</button><hr>
-            <button id="openSnippets" data-icon="notePlus">Snippets and templates…</button><hr>
+            <button id="openWritingTools" data-icon="sparkle">Local writing tools…</button><hr>
+            <button id="openSnippets" data-icon="snippet">Snippets and templates…</button><hr>
             <button id="recordMacro" data-icon="record"><span id="recordMacroLabel">Record editing macro</span></button>
-            <button id="openMacros" data-icon="history">Saved macros…</button><hr>
+            <button id="openMacros" data-icon="macros">Saved macros…</button><hr>
             <p class="menu-eyebrow">Text transformations</p>
             <label for="textTool" class="sr-only">Text tool</label><select id="textTool"><option value="">Choose a transformation…</option></select>
             <p class="menu-help">Use the selection, or the whole document. Changes can be undone.</p>
@@ -164,8 +164,8 @@
     </dialog>
     <dialog id="projectDialog" aria-labelledby="projectTitle"><h2 id="projectTitle">Projects</h2>
       <p class="menu-help">Each project keeps its open documents, settings and folders. Switching preserves edits locally; use Save to write files.</p>
-      <div class="manager-grid"><div><label>Workspaces<select id="projectList" size="8"></select></label><button id="projectNew">New empty project</button><button id="projectCapture">Save workspace as project</button></div><div class="manager-fields"><label>Project name<input id="projectName" maxlength="80"></label><button id="projectRename">Rename</button><label>Folders<select id="projectFolders" size="5"></select></label><div class="manager-row"><button id="projectAddFolder">Add folder…</button><button id="projectRemoveFolder">Remove folder</button></div></div></div>
-      <p id="projectMessage" role="alert"></p><div class="dialog-actions"><button id="projectDelete">Delete project</button><button id="projectClose">Close</button><button id="projectOpen" class="primary">Open workspace</button></div>
+      <div class="manager-grid"><div><label>Projects<select id="projectList" size="8"></select></label><button id="projectNew">New empty project</button><button id="projectCapture">Save workspace as project</button></div><div class="manager-fields"><label>Project name<input id="projectName" maxlength="80"></label><button id="projectRename">Rename</button><label>Folders<select id="projectFolders" size="5"></select></label><div class="manager-row"><button id="projectAddFolder">Add folder…</button><button id="projectRemoveFolder">Remove folder</button></div></div></div>
+      <p id="projectMessage" role="alert"></p><div class="dialog-actions"><button id="projectDelete">Delete project</button><button id="projectClose">Close</button><button id="projectOpen" class="primary">Open project</button></div>
     </dialog>
     <dialog id="closeDialog" aria-labelledby="closeTitle">
       <form method="dialog">

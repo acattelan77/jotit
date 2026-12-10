@@ -1,9 +1,9 @@
 # Spec: Markdown note editor
 
 The docked panel and detached window open directly to the active note in
-CodeMirror, with no first-run autosave banner. The writing surface uses Roboto, line
-numbers, active-line highlight and light/dark colours, with wrapping on to
-fit the panel. The labeled title, compact date control, title-lock checkbox and pending capture
+CodeMirror, with no first-run autosave banner. The writing surface uses Roboto, no
+line-number gutter or focus outline (the workspace keeps line numbers), active-line highlight and light/dark colours, with wrapping on to
+fit the panel. The title heading, compact date control, padlock title-lock toggle and pending capture
 sit above the document.
 The status bar shows the Markdown format and counts for the current
 selection or body. It also has the shared [text zoom controls](editor-interface.md#layout-and-discovery).
