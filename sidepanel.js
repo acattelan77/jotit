@@ -896,25 +896,6 @@ const renderLibraryList = (searchTerm) => {
         updateLibraryBulkBar();
       });
       row.appendChild(checkbox);
-    } else {
-      const pin = document.createElement("button");
-      pin.type = "button";
-      pin.className = "library-row__pin";
-      pin.classList.toggle("is-pinned", Boolean(entry.pinned));
-      pin.setAttribute("aria-pressed", String(Boolean(entry.pinned)));
-      const pinLabel = entry.pinned ? "Unpin note" : "Pin note";
-      pin.setAttribute("aria-label", pinLabel);
-      pin.title = pinLabel;
-      pin.innerHTML =
-        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-        '<path d="M12 17v5" />' +
-        '<path d="M9 3h6l1 5 3 2-1 3H6l-1-3 3-2z" />' +
-        "</svg>";
-      pin.addEventListener("click", (event) => {
-        event.stopPropagation();
-        toggleLibraryEntryPinned(entry);
-      });
-      row.appendChild(pin);
     }
 
     const open = document.createElement("button");
@@ -948,6 +929,25 @@ const renderLibraryList = (searchTerm) => {
     row.appendChild(open);
 
     if (!state.library.multiSelect) {
+      const pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "library-row__pin";
+      pin.classList.toggle("is-pinned", Boolean(entry.pinned));
+      pin.setAttribute("aria-pressed", String(Boolean(entry.pinned)));
+      const pinLabel = entry.pinned ? "Unpin note" : "Pin note";
+      pin.setAttribute("aria-label", pinLabel);
+      pin.title = pinLabel;
+      pin.innerHTML =
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+        '<path d="M12 17v5" />' +
+        '<path d="M9 3h6l1 5 3 2-1 3H6l-1-3 3-2z" />' +
+        "</svg>";
+      pin.addEventListener("click", (event) => {
+        event.stopPropagation();
+        toggleLibraryEntryPinned(entry);
+      });
+      row.appendChild(pin);
+
       const save = document.createElement("button");
       save.type = "button";
       save.className = "library-row__save";

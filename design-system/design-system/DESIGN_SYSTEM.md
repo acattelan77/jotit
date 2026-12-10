@@ -68,6 +68,14 @@ Scale:
 - Body / editor text: 15px / 400, line-height 1.7
 - Field text: 14px / 500
 - Caption / metadata / version number: 11–12px / 500, `--muted-soft`
+- Minimum: 11px for captions and shortcut hints only; controls, help text and
+  status bars use at least 12px.
+- Chrome injects `body { font-size: 75% }` into extension pages, so each page's
+  `body` must restate its font size and family; never rely on the inherited
+  default.
+
+Menu items carry an icon when any sibling in the same menu does, and each icon
+is used for one command only (`editor/interface.mjs` holds the set).
 
 ## Color tokens
 

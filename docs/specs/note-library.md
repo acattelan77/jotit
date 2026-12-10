@@ -88,7 +88,8 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
   rather than building a second renderer), and two per-row actions — a
   **Save** button and a **Delete** button (see below). On devices with
   hover, row actions (and the pin of an unpinned row) appear on hover or
-  keyboard focus; touch devices always show them. The note currently open
+  keyboard focus; touch devices always show them. The pin sits with the
+  trailing row actions so titles stay aligned with the search field. The note currently open
   in the editor has an `is-current` tint, and the header's section label
   reads "Library" while the view is open.
 - **Save** (per row) exports that single note straight to disk without

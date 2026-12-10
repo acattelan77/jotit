@@ -7,7 +7,9 @@ body {
   min-height: 100vh;
   background: var(--surface);
   color: var(--ink);
+  /* Chrome injects `body { font-size: 75% }` into extension pages; restate the scale. */
   font-family: var(--font-sans);
+  font-size: 13px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow: hidden;
@@ -197,7 +199,7 @@ h1 {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
@@ -327,10 +329,10 @@ h1 {
   border-top: 1px solid var(--border);
   background: var(--bg);
   color: var(--muted-soft);
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.file-format { margin-right: auto; color: var(--muted-soft); font-size: 11px; }
+.file-format { margin-right: auto; color: var(--muted-soft); font-size: 12px; }
 .note-counts { display: inline-flex; gap: 6px; white-space: nowrap; margin-right: auto; }
 .editor-stats__separator { color: var(--icon-muted); }
 
@@ -768,7 +770,7 @@ h1 {
 .date-display { display: inline-flex; align-items: center; gap: 6px; padding: 5px 0; border: 0; background: transparent; color: var(--muted-soft); font-size: 12px; font-weight: 400; white-space: nowrap; }
 .date-display .icon { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .date-display .date-chevron { width: 12px; }
-.title-lock { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted-soft); white-space: nowrap; cursor: pointer; }
+.title-lock { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted-soft); white-space: nowrap; cursor: pointer; }
 .title-lock input { margin: 0; width: 14px; height: 14px; accent-color: var(--accent); }
 #panelFileActions { flex-shrink: 0; }
 #panelFileActions[hidden] { display: none; }
@@ -967,7 +969,7 @@ button {
   cursor: pointer;
   border-radius: var(--radius-sm);
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease,
     color 140ms ease, border-color 140ms ease;
@@ -1147,7 +1149,7 @@ body:not(.standalone) #attachWindow {
 .selection-capture__preview { flex: 1 1 100%; }
 .selection-capture__dismiss { margin-left: auto; }
 .date-picker__actions { flex-wrap: wrap; gap: 6px; }
-.date-picker__actions #setNow { margin-right: auto; font-size: 12px; padding-inline: 8px; }
+.date-picker__actions #setNow { margin-right: auto; padding-inline: 8px; }
 @media (max-width: 360px) {
   .panel__header { padding-inline: 8px; gap: 4px; }
   .meta { padding-inline: 14px; }
