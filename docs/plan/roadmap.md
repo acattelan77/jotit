@@ -119,7 +119,7 @@ delete it (keeps the history legible instead of silently vanishing).
 
 ## Resolved
 
-- **Writing first sidebar and editor** — 2026-12-10, prepared for 1.14.0.
+- **Writing first sidebar and editor** — 2026-12-10, released in 1.14.0.
   Removed duplicate docked branding, clarified metadata and grouped formatting;
   placed navigation above and file actions below writing. See ADR-0022.
 
