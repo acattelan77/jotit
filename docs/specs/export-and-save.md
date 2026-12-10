@@ -31,6 +31,13 @@ they're easy to regress:
   Notes with no images export as a single `.md` file — don't force the
   folder structure unconditionally, it's specifically gated on
   `hasAttachments`.
+- A web image that cannot be fetched (network or CORS refusal, or an error
+  status) stays as its original `![alt](url)` link instead of failing the
+  export; `exportData.remoteImagesKept` counts them and the success message
+  says so. Without the optional page access from **Page selections**, most
+  hosts refuse the read ([ADR-0026](../decisions/0026-optional-page-access.md)).
+  A reachable file that is not a supported image, or is too large, still
+  fails the export.
 - Export preserves body whitespace and adds a final line break when needed.
 
 ## Save vs. Save As

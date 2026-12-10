@@ -1,4 +1,4 @@
-# 0026. Quieter note chrome and consistent editor commands
+# 0027. Quieter note chrome and consistent editor commands
 
 Status: Accepted (amends 0022)
 Date: 2026-12-10

@@ -38,6 +38,15 @@
 - [ ] Confirm labeled New note/Library and Open editor/Detach icons fit at
   320–520px; Save as/Save file stay below writing. The docked header has no
   duplicate brand; detached windows retain one. No destination/version text.
+- [ ] On a fresh install, confirm Chrome's install prompt does not mention
+  website data, **Page selections** is off, and selecting page text offers
+  nothing. Right-click **Send selection to Jot it!** still inserts text.
+- [ ] Turn on **Page selections**, accept Chrome's prompt, and without
+  reloading the page confirm selecting text shows **Add selection**. Turn it
+  off and confirm the checkbox clears and new selections are not offered.
+- [ ] Export a note with a pasted web image with page access off; confirm the
+  export succeeds and the image stays a link. Repeat with access on and
+  confirm it becomes an attachment.
 - [ ] Select text on a webpage while the panel is open and confirm the
   **Add selection** control appears.
 - [ ] Click **Add selection** and confirm the selected text inserts with the

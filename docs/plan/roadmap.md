@@ -44,6 +44,12 @@ See [editor-workspace.md](../specs/editor-workspace.md) and
 [ADR-0011](../decisions/0011-codemirror-workspace.md). Release validation and
 Chrome Web Store publication remain separate from implementation.
 
+Chrome Web Store readiness: the 2026-12-10 audit mapped every permission to
+its code and drafted listing copy, permission justifications and privacy-form
+answers in [store-submission.md](store-submission.md). 1.18.0 makes host access
+optional behind the panel's **Page selections** checkbox (ADR-0026). Open:
+screenshots, native Gate 1 QA and a native check of the grant flow.
+
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)
 

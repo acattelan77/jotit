@@ -779,20 +779,24 @@ h1 {
 .field--context { gap: 3px; }
 .field--context #meetingName { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; font-size: 24px; font-weight: 500; line-height: 1.5; }
 .field--context #meetingName:focus { outline: 2px solid var(--accent); outline-offset: 3px; box-shadow: none; }
-.note-metadata { display: flex; position: relative; align-items: center; justify-content: space-between; gap: 8px; }
+.note-metadata { display: flex; position: relative; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.note-metadata .date-display { margin-right: auto; }
+.note-toggles { display: inline-flex; align-items: center; gap: 12px; }
 .date-display { display: inline-flex; align-items: center; gap: 6px; padding: 5px 0; border: 0; background: transparent; color: var(--muted-soft); font-size: 12px; font-weight: 400; white-space: nowrap; }
 .date-display .icon { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .date-display .date-chevron { width: 12px; }
+.title-lock { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted-soft); white-space: nowrap; cursor: pointer; }
+.title-lock input { margin: 0; width: 14px; height: 14px; accent-color: var(--accent); }
 /* Title lock: circular ghost toggle, open padlock at rest, closed and engaged when locked. */
-.title-lock { position: relative; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--icon); cursor: pointer; transition: background 140ms ease, color 140ms ease; }
-.title-lock:hover { background: var(--surface-ghost-hover); color: var(--accent-strong); }
-.title-lock:has(input:checked) { background: var(--surface-muted); color: var(--icon-strong); }
-.title-lock:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.title-lock-toggle { position: relative; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--icon); cursor: pointer; transition: background 140ms ease, color 140ms ease; }
+.title-lock-toggle:hover { background: var(--surface-ghost-hover); color: var(--accent-strong); }
+.title-lock-toggle:has(input:checked) { background: var(--surface-muted); color: var(--icon-strong); }
+.title-lock-toggle:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* The real checkbox covers the toggle, invisible, so clicks and keys reach it directly. */
-.title-lock input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.title-lock .icon { pointer-events: none; grid-area: 1 / 1; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.title-lock__closed, .title-lock:has(input:checked) .title-lock__open { display: none; }
-.title-lock:has(input:checked) .title-lock__closed { display: block; }
+.title-lock-toggle input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.title-lock-toggle .icon { pointer-events: none; grid-area: 1 / 1; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.title-lock__closed, .title-lock-toggle:has(input:checked) .title-lock__open { display: none; }
+.title-lock-toggle:has(input:checked) .title-lock__closed { display: block; }
 #panelFileActions { flex-shrink: 0; }
 /* Notes are prose: no line-number gutter in the panel. */
 #notes .cm-gutters { display: none; }
@@ -1179,5 +1183,6 @@ body:not(.standalone) #attachWindow {
 }
 @media (pointer: coarse) {
   .panel__actions .icon-button, .date-display, .title-lock { min-height: 44px; }
+  .title-lock-toggle { width: 44px; height: 44px; }
   .panel__actions .icon-button { min-width: 44px; }
 }

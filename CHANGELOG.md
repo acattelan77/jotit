@@ -29,6 +29,18 @@ and `docs/handoffs/log/`.
   dialogs sit apart on the left, the header has a labelled Commands button,
   and the default project is called "No project".
 
+## [1.18.0] — 2026-12-10
+
+### Changed
+
+- Jot it! no longer asks for access to all websites at install. Capturing
+  selected page text is now opt-in: turn on **Page selections** in the panel
+  and Chrome asks for access first. Turning it off removes the access.
+- Exporting a note keeps a web image as a link, instead of failing, when the
+  site does not let the extension download it. With **Page selections** on,
+  web images are saved as attachments as before.
+- The right-click **Send selection to Jot it!** item works without page access.
+
 ## [1.17.3] — 2026-12-10
 
 ### Changed
