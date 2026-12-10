@@ -12,7 +12,7 @@ const profile = await mkdtemp(path.join(os.tmpdir(), "jotit-shortcuts-"));
 const context = await chromium.launchPersistentContext(profile, {
   executablePath: process.env.CHROMIUM_PATH || chromium.executablePath(), headless: true,
   ignoreDefaultArgs: ["--disable-extensions"], args: ["--no-sandbox", `--disable-extensions-except=${extensionRoot}`, `--load-extension=${extensionRoot}`],
-  viewport: { width: 400, height: 900 },
+  viewport: { width: 400, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 1),
 });
 const errors = [];
 context.on("page", page => {
