@@ -10,8 +10,22 @@ export async function revealControl(page, selector) {
   if (menu && !await page.locator(`#${menu}`).evaluate(element => element.open)) await page.locator(`#${menu} > summary`).click();
   return control;
 }
-export async function clickControl(page, selector) { await (await revealControl(page, selector)).click(); }
-export async function selectControl(page, selector, value) { await (await revealControl(page, selector)).selectOption(value); }
+// The workspace closes action menus on any focusin outside them
+// (lib/editor-menus.mjs), so focus that lands late after a reload can close a
+// menu the check just opened. Reopen and retry instead of waiting 30s on a
+// control that can no longer become visible.
+async function withRevealedControl(page, selector, action) {
+  for (let attempt = 0; ; attempt++) {
+    const control = await revealControl(page, selector);
+    try {
+      return await action(control, attempt < 3 ? { timeout: 5_000 } : {});
+    } catch (error) {
+      if (attempt >= 3 || error?.name !== "TimeoutError") throw error;
+    }
+  }
+}
+export async function clickControl(page, selector) { await withRevealedControl(page, selector, (control, options) => control.click(options)); }
+export async function selectControl(page, selector, value) { await withRevealedControl(page, selector, (control, options) => control.selectOption(value, options)); }
 
 // Poll the resolved value: some Chromium/Playwright combinations treat an
 // async waitForFunction predicate's Promise as truthy before it resolves.

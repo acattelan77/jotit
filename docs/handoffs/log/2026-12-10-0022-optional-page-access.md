@@ -41,3 +41,8 @@ and only served two convenience features.
 ## Left for next time
 
 - Screenshots, promo tile and developer account for the store listing.
+- CI's folder check timed out once clicking `#compareDocuments` after a reload
+  (menu closed, control never visible); it did not reproduce in four local
+  runs. `lib/editor-menus.mjs` closes menus on any outside `focusin`, so late
+  focus after reload is the likely cause (inferred, not observed).
+  `clickControl`/`selectControl` now reopen the menu and retry on a timeout.
