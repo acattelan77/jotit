@@ -50,6 +50,14 @@ answers in [store-submission.md](store-submission.md). 1.18.0 makes host access
 optional behind the panel's **Page selections** checkbox (ADR-0026). Open:
 screenshots, native Gate 1 QA and a native check of the grant flow.
 
+Keyboard-driven Jot it! is in progress
+([ADR-0028](../decisions/0028-command-registry-and-key-test.md), proposed).
+Step one ships the command registry and the Keyboard shortcuts dialog with a
+key test; the owner runs the test on their Mac, and step two binds the keys
+that pass (panel keymap and palette, library arrow navigation, date picker
+keys, workspace additions, tooltips and focus fixes). Lands before UX
+Batches B and C.
+
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)
 

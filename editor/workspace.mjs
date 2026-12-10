@@ -30,6 +30,7 @@ import { createEditorStore, createSessionWriter } from "./storage.mjs";
 import { createFolderWorkspace } from "./folder-workspace.mjs";
 import { transformText, TOOL_OPTIONS, isLineTool } from "./text-tools.mjs";
 import { createPalette } from "./palette.mjs";
+import { createShortcutDialog } from "../lib/shortcut-dialog.mjs";
 import { bookmarks as bookmarkField, bookmarkGutter, toggleBookmark, nextBookmark, normalizeBookmarks } from "./bookmarks.mjs";
 import { createDiskMonitor, inspectDisk } from "./disk-changes.mjs";
 import { createIcon, initializeInterface, revealActiveTab, mountPreviewResizer, normalizePreviewSplit } from "./interface.mjs";
@@ -640,7 +641,7 @@ function showCommands() {
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
     command("Open notes", "openNotes"), command("Open library", "openLibrary", "notes browse"),
     command("Local writing tools", "openWritingTools", "SmolLM3 AI reorganize proofread shorten"),
-    command("Snippets and templates", "openSnippets", "insert reusable text"), command("Markdown preview", "togglePreview"),
+    command("Snippets and templates", "openSnippets", "insert reusable text"), command("Keyboard shortcuts", "openShortcuts", "keys help test"), command("Markdown preview", "togglePreview"),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
     { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
   ];
@@ -842,6 +843,8 @@ async function initialize() {
   $("openSnippets").onclick = () => {
     if (!busy && !mutating) snippets.open().catch(error => message(error.message, true));
   };
+  const shortcutDialog = createShortcutDialog({ surface: "workspace", restoreFocus: () => view?.focus() });
+  $("openShortcuts").onclick = () => { shortcutDialog.open(); };
   $("openMacros").onclick = () => { if (!busy && !mutating) macros.open().catch(error => message(error.message, true)); };
   $("projectButton").onclick = () => { if (!busy && !mutating) projects.open().catch(error => message(error.message, true)); };
   $("commandPalette").onclick = showCommands;

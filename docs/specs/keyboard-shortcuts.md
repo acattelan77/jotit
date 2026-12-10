@@ -56,14 +56,30 @@ library actions such as pin/open/delete, because those need a direct file-picker
 gesture or a specific row target. Date-grid day selection remains keyboard
 accessible with the existing arrow-key navigation after opening the picker.
 
+## Keyboard shortcuts dialog and key test
+
+A keyboard icon in the panel header and **Keyboard shortcuts…** in the
+workspace Tools menu (also in its command palette) open a dialog that lists,
+by group, the keys that work today and the live global bindings read from
+`chrome.commands.getAll()`. **Change global keys** opens
+`chrome://extensions/shortcuts`.
+
+**Test keys** lists every proposed Cmd/Ctrl, Alt or function-key binding for
+that surface from `lib/shortcuts.mjs`. Each real key press that reaches the
+page ticks its row; nothing runs while testing, and other modifier keys that
+arrive are listed for choosing replacements. **Copy results** copies a plain
+text report. Escape closes the dialog and focus returns to the trigger.
+Proposed keys are bound only after this test passes on real hardware
+([ADR-0028](../decisions/0028-command-registry-and-key-test.md)).
+
 ## Implementation boundary
 
 `background.js` receives `chrome.commands.onCommand`; it opens the panel and
 queues a command when needed for `open-jot-it`, `new-note`, or `open-library`,
 otherwise relays `RUN_PANEL_COMMAND {command}` to the open panel. The panel
 rejects messages not sent from the extension origin before calling
-`runPanelCommand()`. Add a stable UI action to both `manifest.json` and
-background's `PANEL_COMMANDS` allow-list, then document it here.
+`runPanelCommand()`. Add a stable UI action to `manifest.json`, background's `PANEL_COMMANDS`
+allow-list and the registry in `lib/shortcuts.mjs`, then document it here.
 
 See [ADR-0008](../decisions/0008-chrome-extension-commands.md) for the design
 trade-offs.

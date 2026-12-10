@@ -168,6 +168,13 @@ the remaining panel-local commands require it to already be open. See
 [keyboard-shortcuts.md](specs/keyboard-shortcuts.md) and
 [ADR-0008](decisions/0008-chrome-extension-commands.md).
 
+`lib/shortcuts.mjs` is the command registry: ids, labels, groups, surfaces and
+keys for every command, checked against the manifest and the service worker's
+forwarding list. The Keyboard shortcuts dialog (`lib/shortcut-dialog.mjs`, in
+the panel header and the workspace Tools menu) lists confirmed keys and live
+global bindings and runs a key test for proposed keys. See
+[ADR-0028](decisions/0028-command-registry-and-key-test.md).
+
 CodeMirror handles Cmd/Ctrl+B/I inside Markdown editors and Cmd/Ctrl+S inside either editing surface.
 Escape closes the date picker if open. The earlier page-level shortcut attempts
 remain historical context in the 2026-07-10 handoff entries; do not add new
@@ -398,6 +405,7 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `editor/note-editor.mjs` | Panel editor lifecycle, image thumbnails, Markdown link clicks and note insertion |
 | `lib/formatting-toolbar.mjs`, `lib/editor-surface.css` | Shared formatting controls and editor surface styles |
 | `lib/editor-menus.mjs` | Shared keyboard and pointer interaction for disclosure menus |
+| `lib/shortcuts.mjs`, `lib/shortcut-dialog.mjs` | Command registry, key matching and labels; Keyboard shortcuts dialog and key test |
 | `lib/note-link.mjs` | Shared note identity, locked writes, body conflict checks, matching-draft updates and change notifications |
 | `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility, active-tab scrolling and preview divider interaction/bounds |
 | `editor/documents.mjs` | Document model, new-file type/name validation, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |

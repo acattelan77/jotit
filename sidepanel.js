@@ -13,6 +13,7 @@ import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "./lib/editor-zoom.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, NoteConflictError, reconcileNoteText } from "./lib/note-link.mjs";
+import { createShortcutDialog } from "./lib/shortcut-dialog.mjs";
 
 const STORAGE_KEY = "noteDraft";
 const meetingNameInput = document.getElementById("meetingName");
@@ -2102,6 +2103,9 @@ libraryFilterSiteBtn?.addEventListener("click", toggleLibraryCurrentSiteFilter);
 libraryMultiSelectBtn?.addEventListener("click", toggleLibraryMultiSelectMode);
 libraryBulkCancelBtn?.addEventListener("click", exitLibraryMultiSelectMode);
 libraryBulkDeleteBtn?.addEventListener("click", deleteSelectedLibraryEntries);
+const shortcutsButton = document.getElementById("shortcutsBtn");
+const shortcutDialog = createShortcutDialog({ surface: "panel", restoreFocus: () => shortcutsButton?.focus() });
+shortcutsButton?.addEventListener("click", () => shortcutDialog.open());
 openWindowButton?.addEventListener("click", detachSidebar);
 attachWindowButton?.addEventListener("click", reattachSidebar);
 

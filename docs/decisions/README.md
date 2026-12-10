@@ -61,3 +61,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0024](0024-local-gemma-writing-review.md) | Optional local Gemma writing tools with explicit review | Accepted (model choice superseded by 0025; amends 0001, 0004 and 0011) |
 | [0025](0025-smollm-writing-preservation.md) | Use SmolLM3 with structural Markdown checks before acceptance | Accepted (supersedes model choice in 0024) |
 | [0026](0026-optional-page-access.md) | Ask for page access only when the user turns on Page selections | Accepted |
+| [0028](0028-command-registry-and-key-test.md) | One command registry, and in-panel keys only after a real key test | Proposed (partly amends 0008) |
