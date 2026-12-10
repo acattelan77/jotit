@@ -80,9 +80,9 @@ the final UI. Screenshots come last.
   Alessandro (accent variant, reading font, signature shape, Batch C ADR,
   `tabs` outcome, writing-tool status), Claude takes the recommended option,
   records it in the ADR as provisional, and lists it in the review guide.
-  He confirms or changes it during the review. Two inputs are needed before
-  the build is complete: approval of the shortcut map, and the real passages
-  for the writing-tools evaluation (or permission to use a stated substitute).
+  He confirms or changes it during the review. One input is needed before
+  the build is complete: approval of the shortcut map. The writing-tools
+  evaluation uses an openly licensed substitute set (M5).
 * **The build.** `npm run package` on `release/2.0` gives the 2.0.0 ZIP, put
   in the project files with a review guide: how to load it unpacked, a
   checklist that merges Gate 1, the Page selections and model-download checks,
@@ -247,11 +247,20 @@ registry.
 
 ## M5 Writing tools: verdict and context menu
 
-* **Test set.** 20 to 30 passages of Alessandro's own English and Italian
-  notes, covering Reorganize, Proofread and Shorten, with Markdown links, code
-  and lists. Passages stay out of the repository unless he clears them;
-  the repository gets the rubric and the scores. **Alessandro** supplies or
-  approves the passages.
+* **Test set.** Decided 2026-12-10: Alessandro's own notes are not used; a
+  substitute set stands in. 24 to 30 English and Italian passages from openly
+  licensed real-world text, so the evaluation is not synthetic again:
+  * Proofread: the pre-edit text of real typo and grammar fixes from English
+    and Italian Wikipedia revision histories (CC BY-SA 4.0), so the errors are
+    ones people actually made, with the post-edit text as reference.
+  * Reorganize and Shorten: Wikipedia and Wikivoyage passages (CC BY-SA 4.0)
+    and Markdown from MIT or Apache-2.0 READMEs and issue threads, reshaped
+    into note form (bullets, headings, links, inline code, fenced code).
+  * Each passage records its source URL, revision and licence. The set is
+    committed under `docs/evaluations/` with attribution; CC BY-SA applies to
+    those files only, not to the extension code.
+  This tests real prose and real errors, but not Alessandro's own writing
+  style; the review of the 2.0 build is where he judges that.
 * **Run and score.** Same harness and rubric as the 2026-12-10 benchmarks,
   plus a pass threshold agreed before the run (proposal: Proofread fully
   correct on at least 90% of passages, no lost links or code, and Reorganize
@@ -345,7 +354,6 @@ Before the build:
 
 * Merge PR 8, and give a standing OK for merges into `release/2.0`.
 * Approve the shortcut map and the ADR-0008 change.
-* Supply or approve real passages for the writing-tools evaluation.
 * Decide whether to tag `v1.18.0` (optional).
 * Open the developer account (any time).
 
