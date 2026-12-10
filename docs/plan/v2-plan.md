@@ -159,7 +159,7 @@ What the map contains:
   Enter to open, P to pin, E to export, Delete to remove, Space and Mod+A in
   select mode, / or Mod+F for search.
 * **Workspace additions.** Open file Mod+O, Save as Mod+Shift+S, Markdown
-  preview Mod+Shift+V, split view Mod+\\, previous and next document
+  preview Mod+Shift+V, split view `Mod+\`, previous and next document
   Alt+PageUp and Alt+PageDown, help from the palette or ?.
 * **Discoverability.** Tooltips and `aria-keyshortcuts` show each key; the
   help overlay is generated from the same table and shows live global
