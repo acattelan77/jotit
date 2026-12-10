@@ -41,10 +41,10 @@ do; this isn't a mandate)
 
 The product owner approved this order after comparing the editor with Sublime
 Text and Notepad++, and explicitly added richer text tools. On 2026-12-10 the
-owner authorized the full five-feature implementation. All five are implemented
-and prepared for release 1.13.0; see [editor-productivity.md](../specs/editor-productivity.md) and
-[ADR-0021](../decisions/0021-offline-editor-productivity.md). Publication and
-native hardware release checks remain separate.
+owner authorized the full five-feature implementation. All five shipped in
+[GitHub release 1.13.0](https://github.com/acattelan77/jotit/releases/tag/v1.13.0); see [editor-productivity.md](../specs/editor-productivity.md) and
+[ADR-0021](../decisions/0021-offline-editor-productivity.md). Chrome Web Store
+publication and native hardware checks remain separate.
 
 1. **Implemented: Markdown preview** — a local preview alongside the source; keep untrusted
    markup and remote content safe and respect the local-first policy.
