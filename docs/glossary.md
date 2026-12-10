@@ -143,6 +143,8 @@ to the module that owns it. Avoid circular imports and one-function files.
   dirty buffer is explicitly reloaded from disk.
 
 - **Markdown preview** — read-only rendered view of the active Markdown source.
+- **Preview divider** — draggable, keyboard-accessible separator between the
+  source pane group and Markdown preview; its width preference belongs to the workspace.
 - **Snippet** — reusable text inserted at the primary caret/selection, optionally
   containing editable placeholders. A **template** creates a new document.
 - **Editing macro** — locally stored caret-relative editing steps, preflighted

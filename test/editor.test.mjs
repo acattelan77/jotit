@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { IDBFactory } from "fake-indexeddb";
 import { createDocument, decodeFile, detectLanguage, encodeFile, fenceLanguage, ensureWriteAccess, isDirty,
-  MAX_FILE_BYTES, readHandle, writeDocument } from "../editor/documents.mjs";
+  MAX_FILE_BYTES, NEW_FILE_TYPES, newFileName, untitledFileName, readHandle, writeDocument } from "../editor/documents.mjs";
 import { createEditorStore, createSessionWriter } from "../editor/storage.mjs";
 
 const bytes = text => new TextEncoder().encode(text);
@@ -155,5 +155,29 @@ describe("workspace recovery", () => {
     await assert.rejects(first, /Quota/);
     await second;
     assert.equal(written[0].documents[0].text, "snapshot");
+  });
+});
+
+describe("new file choices", () => {
+  it("creates names with the selected extension and uses an available language", () => {
+    for (const type of NEW_FILE_TYPES) {
+      const name = newFileName(type.extension ? "example" : "Dockerfile", type.id);
+      assert.equal(name, type.extension ? `example.${type.extension}` : "Dockerfile");
+      assert.equal(detectLanguage(name), type.language);
+      assert.equal(newFileName(name.toUpperCase(), type.id), name.toUpperCase());
+    }
+    assert.equal(newFileName(" plan ", "json"), "plan.json");
+  });
+  it("rejects paths, empty names, unsupported types and names over the limit", () => {
+    for (const name of ["", " ", ".", "..", "../a", "a/b", "a\\b", "a:b", "a\u0000b", "a".repeat(180)]) assert.throws(() => newFileName(name, "json"));
+    assert.throws(() => newFileName("example", "unsupported"));
+    assert.equal(newFileName("a".repeat(175), "json").length, 180);
+  });
+  it("avoids collisions without changing existing documents", () => {
+    const docs = [{ name: "UNTITLED 1.MD" }, { name: "Untitled 3.md" }, { name: "Dockerfile" }];
+    assert.equal(untitledFileName("markdown", docs), "Untitled 2.md");
+    assert.equal(untitledFileName("json", docs), "Untitled 1.json");
+    assert.equal(untitledFileName("dockerfile", docs), "Dockerfile 2");
+    assert.equal(docs.length, 3);
   });
 });

@@ -15,8 +15,9 @@ and style in the full editor.
 ## Decision
 
 - Separate navigation at the top, note/document details, editing controls beside
-  the source and explicit file actions at the bottom. Keep one-click access to
-  all existing commands. Native File menu mirrors and the command palette stay.
+  the source and explicit file actions at the bottom. Keep existing commands
+  available. Native File menus and the command palette stay. Workspace
+  navigation placement is amended by [0023](0023-preview-width-and-new-file-controls.md).
 - Rely on Chrome's brand header when docked. Keep one internal brand in detached
   windows and the workspace. Label New note/Library and bottom Save as/Save file;
   use icons/tooltips for secondary workspace navigation.
@@ -27,8 +28,10 @@ and style in the full editor.
   the existing formatting toolbar module and editor-surface stylesheet. Keep
   established tokens, fonts, editor behavior and source-based Markdown.
 - Move the editor's formatting/local tools below its document tabs and its
-  Save as/Save file actions to the footer. Opening, Library and New document are
-  labeled navigation actions. Preserve file picker user activation and all
+  Save as/Save file actions to the footer. ~~Opening, Library and New document
+  are labeled navigation actions.~~ Placement superseded by
+  [0023](0023-preview-width-and-new-file-controls.md): use File menu entries.
+  Preserve file picker user activation and all
   disabled-state mirrors/mutation locks.
 - Treat the old v3.1 static screens as historical references rather than a second
   live UI specification. The interface spec and actual shared components own the

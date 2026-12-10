@@ -7,6 +7,39 @@ export const LANGUAGES = {
   toml: "TOML", ini: "INI / Properties", dockerfile: "Dockerfile",
 };
 
+export const NEW_FILE_TYPES = [
+  ["markdown", "md"], ["text", "txt"], ["json", "json"],
+  ["javascript", "js"], ["typescript", "ts"], ["html", "html"], ["css", "css"],
+  ["xml", "xml"], ["python", "py"], ["sql", "sql"], ["yaml", "yaml"],
+  ["shell", "sh"], ["cpp", "cpp"], ["java", "java"], ["php", "php"],
+  ["go", "go"], ["rust", "rs"], ["toml", "toml"], ["ini", "ini"], ["dockerfile", ""],
+].map(([id, extension]) => ({ id, extension, language: id, label: `${LANGUAGES[id]}${extension ? ` (.${extension})` : " (no extension)"}` })).concat([
+  { id: "csv", extension: "csv", language: "text", label: "CSV (.csv)" },
+  { id: "tsv", extension: "tsv", language: "text", label: "TSV (.tsv)" },
+]);
+
+export function newFileType(id) {
+  const type = NEW_FILE_TYPES.find(type => type.id === id);
+  if (!type) throw new Error("Choose a supported file type.");
+  return type;
+}
+
+export function newFileName(value, typeId) {
+  const type = newFileType(typeId);
+  let name = typeof value === "string" ? value.trim() : "";
+  if (!name || name === "." || name === ".." || /[<>:"/\\|?*\u0000-\u001f]/.test(name)) throw new Error("Enter a file name without path separators or reserved characters.");
+  if (type.extension && !name.toLowerCase().endsWith(`.${type.extension}`)) name += `.${type.extension}`;
+  if (name.length > 180) throw new Error("Use a file name up to 180 characters.");
+  return name;
+}
+
+export function untitledFileName(typeId, documents) {
+  const type = newFileType(typeId), names = new Set(documents.map(doc => doc.name.toLowerCase()));
+  let number = 1, name;
+  do { name = type.extension ? `Untitled ${number}.${type.extension}` : number === 1 ? "Dockerfile" : `Dockerfile ${number}`; number++; } while (names.has(name.toLowerCase()));
+  return name;
+}
+
 const EXTENSIONS = {
   md: "markdown", markdown: "markdown", js: "javascript", mjs: "javascript", cjs: "javascript",
   jsx: "javascript", ts: "typescript", mts: "typescript", cts: "typescript", tsx: "typescript",

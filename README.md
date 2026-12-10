@@ -44,15 +44,18 @@ search and replace, and local recovery copies, all working offline.
 ## Text and code editor
 
 Click the **Open editor** icon in the side panel to open the full-tab workspace. The
-navigation labels **New document**, **Library** and **Open file**; **Save as** and
-**Save file** sit at the bottom. The **File** menu also offers folder/file
-commands, and Ctrl/⌘+S saves. Document tabs
+**File** menu contains **New file…**, **Open file…** and **Open library**.
+New file lets you choose the name and type (Markdown by default, plain text,
+JSON and other code/data types). **Save as** and **Save file** sit at the bottom;
+Ctrl/⌘+S saves. Document tabs
 keep separate undo histories. The editor has line numbers, code folding,
 multiple cursors, bracket matching, autocomplete, regex find/replace and go to
 line. Language, indentation and wrapping are set per document in the status bar.
 
 Use **View → Markdown preview** (the eye icon) for a live preview beside the
-source. **Tools → Snippets and templates** stores reusable text with Tab-through
+source. Drag the divider left/right to adjust its width; the workspace remembers
+your choice. Focus it for arrow-key resizing; Enter resets equal widths.
+**Tools → Snippets and templates** stores reusable text with Tab-through
 placeholders; templates start a new document. Tools also offers 30 undoable text
 transformations: case/line operations, JSON, URL/Base64/HTML and CSV/TSV tables.
 Record editing macros from Tools, then rename and play them from Saved macros.

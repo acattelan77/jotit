@@ -1,4 +1,4 @@
-import { clickControl, selectControl, waitForAsync } from "./editor-browser-controls.mjs";
+import { createNewFile, clickControl, selectControl, waitForAsync } from "./editor-browser-controls.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
@@ -50,7 +50,7 @@ try {
   await page.waitForFunction(() => document.querySelector(".cm-line span"));
   await clickControl(page, "#wrap");
   await selectControl(page, "#indent", "4");
-  await clickControl(page, "#newDocument");
+  await createNewFile(page);
   await content.fill("# Notes\n\n```js\nconst fenced = 1;\n```\n\n```bash\nexport PATH\n```\n\n```haskell\nlet plain = 2\n```\n");
   await selectControl(page, "#language", "markdown");
   assert.match(await content.evaluate(element => getComputedStyle(element).fontFamily), /^"?Roboto\b/);
@@ -360,7 +360,7 @@ try {
   await page.waitForFunction(() => document.querySelector(".cm-scroller").scrollTop > 100_000);
   await expectText(page.locator("#position"), "Ln 50001");
   // Selection replacement applies at both cursors, including non-Latin text.
-  await clickControl(page, "#newDocument");
+  await createNewFile(page);
   await content.fill("one\ntwo");
   await content.press("ControlOrMeta+Home");
   await content.press("ControlOrMeta+Alt+ArrowDown");
@@ -456,7 +456,7 @@ try {
     await NoteLibrary.putEntry({ id: "return-note", title: "Return note", notes: "## Return to Notes\n",
       meetingDate: "2026-12-10T12:00", createdAt: 1, updatedAt: 1, pageHistory: [] });
   });
-  await reopened.getByRole("button", { name: "Library", exact: true }).click();
+  await clickControl(reopened, "#openLibrary");
   await reopened.waitForFunction(() => document.getElementById("navigationResults").textContent.includes("Return note"));
   await reopened.locator("#navigationQuery").fill("Return note");
   await reopened.keyboard.press("Enter");

@@ -17,16 +17,11 @@
         <div class="header-actions"><button id="projectButton" class="project-button" data-icon="folder" title="Projects"><span id="activeProjectName">Projects</span></button><button id="commandPalette" class="icon-button" data-icon="command" aria-label="Commands" title="Command palette (Ctrl/⌘+Shift+P)"></button><button id="openNotes" class="notes-button" data-icon="notes" title="Open Jot it! notes"><span>Notes</span></button></div>
       </header>
       <nav class="actions editor-controls" aria-label="Navigation and commands">
-        <div class="navigation-actions">
-          <button id="newDocument" class="writing-action writing-action--tonal" data-icon="filePlus" title="New Markdown document">New document</button>
-          <button id="openLibrary" class="writing-action" data-icon="library" title="Library">Library</button>
-          <button id="openFile" class="writing-action" data-icon="file" title="Open file">Open file</button>
-        </div>
         <div class="app-menus">
           <details class="action-menu" id="fileMenu"><summary>File<span data-icon="chevron"></span></summary><div class="menu-panel">
-            <button data-command="newDocument" data-icon="filePlus">New document</button>
-            <button id="newMarkdown" data-icon="notePlus">New Markdown document</button>
-            <button data-command="openFile" data-icon="file">Open file…</button>
+            <button id="newDocument" data-icon="filePlus">New file…</button>
+            <button id="openFile" data-icon="file">Open file…</button>
+            <button id="openLibrary" data-icon="library">Open library</button>
             <button id="openFolder" data-icon="folder">Open folder…</button>
             <button data-command="projectButton" data-icon="folder">Projects…</button>
             <button id="recentFolders" data-icon="history">Recent folders…</button><hr>
@@ -97,8 +92,11 @@
         </div>
           </nav>
           <div id="editorRow" class="editor-row">
-            <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div id="editor" role="tabpanel" aria-label="Document editor"></div></section>
-            <section id="secondaryPane" class="editor-pane" hidden><label class="pane-label">Right pane <select id="secondaryDocument" aria-label="Right pane document"></select></label><div id="secondaryEditor" role="tabpanel" aria-label="Second document editor"></div></section>
+            <div id="sourcePanes" class="source-panes">
+              <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div id="editor" role="tabpanel" aria-label="Document editor"></div></section>
+              <section id="secondaryPane" class="editor-pane" hidden><label class="pane-label">Right pane <select id="secondaryDocument" aria-label="Right pane document"></select></label><div id="secondaryEditor" role="tabpanel" aria-label="Second document editor"></div></section>
+            </div>
+            <div id="previewDivider" class="preview-divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize Markdown preview" aria-controls="sourcePanes markdownPreview" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" title="Drag left or right to resize preview. Arrow keys resize; Enter resets." hidden></div>
             <aside id="markdownPreview" class="markdown-preview" aria-label="Markdown preview" hidden><div class="pane-label">Preview</div><article id="previewContent" tabindex="0"></article></aside>
           </div>
           <section id="comparison" hidden aria-label="Document comparison"><div class="compare-controls"><label>Left <select id="compareLeft"></select></label><label>Right <select id="compareRight"></select></label><span>Read-only snapshots</span><button id="closeComparison">Close comparison</button></div><div id="mergeView"></div></section>
@@ -121,6 +119,15 @@
       <input id="fileInput" type="file" multiple hidden>
     </main>
     <p id="message" role="status" aria-live="polite">Opening your workspace…</p>
+    <dialog id="newDocumentDialog" aria-labelledby="newDocumentTitle">
+      <form id="newDocumentForm">
+        <h2 id="newDocumentTitle">New file</h2>
+        <label class="new-file-field">File type<select id="newDocumentType"></select></label>
+        <label class="new-file-field">File name<input id="newDocumentName" maxlength="180" autocomplete="off" required></label>
+        <p id="newDocumentError" class="new-file-error" role="alert"></p>
+        <div class="dialog-actions"><button id="cancelNewDocument" type="button">Cancel</button><button type="submit" class="primary">Create</button></div>
+      </form>
+    </dialog>
     <dialog id="snippetDialog" aria-labelledby="snippetTitle">
       <h2 id="snippetTitle">Snippets and templates</h2>
       <div class="manager-grid"><div><label>Saved items<select id="snippetList" size="7"></select></label><button id="snippetNew">New item</button></div>

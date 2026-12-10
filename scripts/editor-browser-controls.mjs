@@ -22,3 +22,13 @@ export async function waitForAsync(page, predicate, argument) {
     await new Promise(resolve => setTimeout(resolve, 50));
   }
 }
+
+export async function createNewFile(page, type = "markdown", name) {
+  await clickControl(page, "#newDocument");
+  await page.waitForSelector("#newDocumentDialog[open]");
+  await page.selectOption("#newDocumentType", type);
+  if (name !== undefined) await page.fill("#newDocumentName", name);
+  await page.locator('#newDocumentForm button[type="submit"]').click();
+  await page.waitForSelector("#newDocumentDialog[open]", { state: "hidden" });
+  await page.waitForFunction(() => !document.getElementById("newDocument").disabled);
+}

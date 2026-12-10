@@ -7,6 +7,20 @@ and `docs/handoffs/log/`.
 
 ## [Unreleased]
 
+## [1.15.0] — 2026-12-10
+
+### Added
+
+- Resize Markdown preview by dragging its divider or using the keyboard;
+  preferred widths are remembered per workspace.
+- Choose the file type and name when creating a file, including Markdown,
+  plain text, JSON and other code/data types.
+
+### Changed
+
+- Removed duplicate New document/Open file navigation buttons in the editor.
+- Moved Library into the File menu and renamed it Open library.
+
 ## [1.14.0] — 2026-12-10
 
 ### Changed

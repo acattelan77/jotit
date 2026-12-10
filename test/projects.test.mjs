@@ -6,7 +6,7 @@ import { validateProjectCatalog, validateProjectSession } from "../lib/editor-pr
 import { createDocument } from "../editor/documents.mjs";
 const session = (text, projectId = null) => {
   const doc = createDocument({ text, language: "markdown", indent: "tab", wrap: true, bookmarks: [1], selection: { ranges: [{ anchor: 1, head: 1 }], main: 0 } });
-  return { version: 1, documents: [doc], activeId: doc.id, primaryId: doc.id, secondaryId: null, previewOpen: true, projectId };
+  return { version: 1, documents: [doc], activeId: doc.id, primaryId: doc.id, secondaryId: null, previewOpen: true, previewSplit: projectId ? .62 : .38, projectId };
 };
 const project = (id = "alpha") => ({ id, name: id, folders: [], activeFolderId: null });
 test("projects preserve loose and named workspaces, settings and exact text across ordered saves", async () => {

@@ -12,7 +12,7 @@ its latest body and caret; an ordinary file leaves the existing sidebar draft
 selected. Other workspace documents remain in recovery for the next editor
 opening. Failed saving, synchronization or sidebar opening keeps the editor
 open with an error. It never opens a standalone Notes tab as a fallback.
-The editor's labeled **Library** navigation button opens a searchable list of the same saved notes,
+**File → Open library** opens a searchable list of the same saved notes,
 without another page. Search covers titles, bodies and source pages. Pinned
 notes appear first, then recently updated notes. Selecting one opens or reuses
 its linked Markdown document without replacing other open text. Empty and
@@ -36,7 +36,17 @@ Each document tab retains its own undo history, selections, and scroll while
 the workspace is open. The editor supports line numbers, folding, multiple and
 rectangular selections, bracket matching/closing, autocomplete, regex search
 and replace, go to line, wrapping, and tabs/2/4-space indentation settings.
-New documents default to Markdown (`.md`), as does the sidebar. Existing files
+**File → New file…** opens a dialog with File type and File name. Markdown
+(`.md`) is selected initially; plain text (`.txt`), JSON, the supported code/data
+languages, CSV and TSV are also offered. Changing type updates the suggested
+extension and initial language. Create opens a blank unsaved document; Cancel
+or Escape leaves the workspace unchanged. Names reject path separators/reserved
+characters and are limited to 180 characters including the extension. Missing
+selected extensions are appended, without duplicating matching suffixes.
+Suggested Untitled names avoid existing tab names. Explicit Save/Save as writes
+the file; no disk file is created by the dialog. Implicit empty workspaces and
+the sidebar still default to Markdown. Templates keep their selected language.
+Existing files
 use filename-based language detection; the language selector overrides it.
 Plain text and Markdown use Roboto. Code and data modes use the system
 monospace stack. Typography follows the selected language in each pane.

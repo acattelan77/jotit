@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { clickControl, waitForAsync } from "./editor-browser-controls.mjs";
+import { createNewFile, clickControl, waitForAsync } from "./editor-browser-controls.mjs";
 
 const root = path.resolve(import.meta.dirname, ".."), extensionRoot = process.env.JOTIT_EXTENSION_PATH || root;
 const profile = await mkdtemp(path.join(os.tmpdir(), "jotit-interface-"));
@@ -26,20 +26,20 @@ try {
   const content = page.locator("#editor .cm-content");
   assert.equal(await page.locator("#primaryLabel").isVisible(), false, "Do not repeat a scratch filename below its tab");
   assert.equal(await page.locator(".icon-button").evaluateAll(buttons => buttons.every(button => button.getAttribute("aria-label") && button.title && button.querySelector('svg[aria-hidden="true"]'))), true);
-  assert.equal(await page.locator("#openLibrary").evaluate(button => button.closest(".navigation-actions") !== null), true);
+  assert.equal(await page.locator("#openLibrary").evaluate(button => button.closest("#fileMenu") !== null), true);
   assert.equal(await page.locator("#workspaceFormatting").evaluate(button => button.closest(".document-toolbar") !== null), true);
   assert.equal(await page.locator("#saveFile").evaluate(button => button.closest(".workspace-footer") !== null), true);
   assert.equal(await page.locator("#saveAs").isVisible(), true);
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await clickControl(page, "#openLibrary");
   await page.waitForFunction(() => document.getElementById("navigationStatus").textContent.includes("No saved notes yet"));
   await page.keyboard.press("Escape");
   const fileSummary = page.locator("#fileMenu > summary");
   await fileSummary.focus(); await fileSummary.press("ArrowDown");
-  assert.equal(await page.locator('[data-command="newDocument"]').evaluate(element => element === document.activeElement), true);
+  assert.equal(await page.locator("#newDocument").evaluate(element => element === document.activeElement), true);
   await page.keyboard.press("ArrowDown");
-  assert.equal(await page.locator("#newMarkdown").evaluate(element => element === document.activeElement), true);
+  assert.equal(await page.locator("#openFile").evaluate(element => element === document.activeElement), true);
   await page.keyboard.press("ArrowDown");
-  assert.equal(await page.locator('[data-command="openFile"]').evaluate(element => element === document.activeElement), true);
+  assert.equal(await page.locator("#openLibrary").evaluate(element => element === document.activeElement), true);
   await page.keyboard.press("Escape");
   assert.equal(await fileSummary.evaluate(element => element === document.activeElement && !element.parentElement.open), true);
   await fileSummary.click(); await page.locator("#editMenu > summary").click();
@@ -50,16 +50,47 @@ try {
   await page.evaluate(() => { window.showOpenFilePicker = () => new Promise(resolve => { window.finishPicker = resolve; }); });
   await clickControl(page, "#openFile"); await page.waitForFunction(() => document.getElementById("openFile").disabled);
   await fileSummary.click();
-  assert.equal(await page.locator('[data-command="openFile"]').isDisabled(), true);
+  assert.equal(await page.locator("#openFile").isDisabled(), true);
   assert.equal(await page.locator('[data-command="saveFile"]').isDisabled(), true);
   await page.evaluate(() => window.finishPicker([]));
-  await page.waitForFunction(() => !document.getElementById("openFile").disabled && !document.querySelector('[data-command="openFile"]').disabled);
+  await page.waitForFunction(() => !document.getElementById("openFile").disabled);
   await page.keyboard.press("Escape");
   await page.evaluate(() => { window.showOpenFilePicker = () => { window.menuPickerActivation = navigator.userActivation.isActive; return Promise.resolve([]); }; });
-  await fileSummary.click(); await page.locator('[data-command="openFile"]').click();
+  await fileSummary.click(); await page.locator("#openFile").click();
   assert.equal(await page.evaluate(() => window.menuPickerActivation), true, "Menu mirrors retain native picker activation");
   assert.equal(await page.locator(".action-menu[open]").count(), 0);
   await page.waitForFunction(() => !document.getElementById("openFile").disabled);
+  assert.equal(await page.locator('.actions #newDocument, .actions #openFile, .actions #openLibrary').evaluateAll(buttons => buttons.every(button => button.closest("#fileMenu"))), true);
+  const initialTabs = await page.getByRole("tab").count();
+  await clickControl(page, "#newDocument");
+  assert.equal(await page.inputValue("#newDocumentType"), "markdown");
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-new-file.png") });
+  await page.setViewportSize({ width: 320, height: 900 });
+  const dialogBounds = await page.locator("#newDocumentDialog").boundingBox();
+  assert.ok(dialogBounds.x >= 0 && dialogBounds.x + dialogBounds.width <= 320);
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.fill("#newDocumentName", "draft.md");
+  await page.selectOption("#newDocumentType", "json");
+  assert.equal(await page.inputValue("#newDocumentName"), "draft.json");
+  await page.fill("#newDocumentName", "bad/name");
+  await page.locator('#newDocumentForm button[type="submit"]').click();
+  assert.match(await page.textContent("#newDocumentError"), /file name/);
+  assert.equal(await page.getByRole("tab").count(), initialTabs);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getByRole("tab").count(), initialTabs);
+  for (const [type, name, filename, language] of [["json", "settings", "settings.json", "json"], ["text", "notes", "notes.txt", "text"], ["csv", "data", "data.csv", "text"], ["dockerfile", "Dockerfile", "Dockerfile", "dockerfile"], ["markdown", "writing", "writing.md", "markdown"]]) {
+    await createNewFile(page, type, name);
+    assert.equal(await page.locator('[role=tab][aria-selected=true]').textContent(), filename);
+    assert.equal(await page.inputValue("#language"), language);
+    assert.equal((await content.locator(".cm-line").allTextContents()).join("\n"), "");
+    assert.equal(await page.locator("#workspaceFormatting").isVisible(), type === "markdown");
+  }
+  await page.evaluate(() => {
+    window.showSaveFilePicker = options => { window.createdSuggestedName = options.suggestedName; throw new DOMException("Cancelled", "AbortError"); };
+  });
+  await clickControl(page, "#saveAs");
+  await page.waitForFunction(() => !document.getElementById("saveAs").disabled);
+  assert.equal(await page.evaluate(() => window.createdSuggestedName), "writing.md");
   await page.evaluate(async () => {
     const root = await (await navigator.storage.getDirectory()).getDirectoryHandle("jotit-workspace", { create: true });
     const src = await root.getDirectoryHandle("src", { create: true });
@@ -135,8 +166,7 @@ export function startEditor(container) {
   await fileSummary.click();
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-menu.png"), fullPage: true });
   await page.keyboard.press("Escape");
-  await fileSummary.click();
-  await page.locator("#newMarkdown").click();
+  await createNewFile(page);
   await page.waitForFunction(() => /Untitled \d+\.md$/.test(document.querySelector('[role="tab"][aria-selected="true"]')?.textContent));
   assert.equal(await page.locator("#workspaceFormatting").isVisible(), true);
   await content.focus(); await page.keyboard.insertText("# Project notes\n\n- Keep navigation above the document\n- Keep file actions below it\n");
@@ -148,7 +178,7 @@ export function startEditor(container) {
     await NoteLibrary.putEntry({ id: "library-ui-note", title: "Project notes", notes: "# Project notes\n\nSearchable body marker.\n",
       meetingDate: "2026-12-10T11:00", createdAt: 1, updatedAt: 1, pinned: true, pageHistory: [] });
   });
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await clickControl(page, "#openLibrary");
   await page.waitForFunction(() => document.getElementById("navigationResults").textContent.includes("Project notes"));
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-library.png"), fullPage: true });
   await page.locator("#navigationQuery").fill("body marker");
@@ -157,7 +187,7 @@ export function startEditor(container) {
   assert.equal(await page.inputValue("#language"), "markdown");
   assert.match(await content.innerText(), /Searchable body marker/);
   const libraryTabCount = await page.getByRole("tab").count();
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await clickControl(page, "#openLibrary");
   await page.waitForFunction(() => document.getElementById("navigationResults").textContent.includes("Project notes"));
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => !document.getElementById("openLibrary").disabled);
@@ -166,7 +196,7 @@ export function startEditor(container) {
   await page.keyboard.insertText("Continued from Library.");
   await waitForAsync(page, async () => (await NoteLibrary.getEntry("library-ui-note")).notes.endsWith("Continued from Library."));
   await page.evaluate(() => { window.originalListEntries = NoteLibrary.listEntries; NoteLibrary.listEntries = async () => { throw new Error("Library unavailable"); }; });
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await clickControl(page, "#openLibrary");
   await page.waitForFunction(() => document.getElementById("navigationStatus").textContent.includes("Library unavailable"));
   await page.keyboard.press("Escape");
   assert.match(await content.innerText(), /Continued from Library/);
@@ -206,7 +236,7 @@ export function startEditor(container) {
   await detached.screenshot({ animations: "disabled", path: path.join(root, "artifacts/writing-first-detached.png") });
   await detached.close();
   assert.deepEqual(errors, [], "No console, page or CSP errors"); assert.deepEqual(requests, [], "No HTTP requests");
-  console.log("Interface flows passed: menu keyboard/focus/dismissal, disabled action mirrors, picker activation, bookmark synchronization, explorer toggle, icons, and 320–2048px layouts.");
+  console.log("Interface flows passed: menu keyboard/focus/dismissal, disabled action mirrors, file types/names/cancellation, picker activation, bookmark synchronization, explorer toggle, icons, and 320–2048px layouts.");
 } catch (error) {
   await mkdir(path.join(root, "artifacts"), { recursive: true });
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/interface-failure.png"), fullPage: true }).catch(() => {});

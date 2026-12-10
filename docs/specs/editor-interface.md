@@ -28,9 +28,13 @@ Library hides current-note metadata, source and file actions while open.
 ### Full editor
 
 The app bar has one brand, Quick Open, Projects, Commands and Notes. A separate
-navigation row labels New document, Library and Open file, followed by native
-File/Edit/View/Tools menus and the explorer toggle. Library opens the existing
-searchable linked-note palette; identity and synchronization are unchanged.
+navigation row contains native File/Edit/View/Tools menus and the explorer
+toggle. New file, Open file and Open library appear once, inside File.
+Open library opens the existing searchable linked-note palette; identity and
+synchronization are unchanged.
+File → New file opens a name/type dialog; see [editor-workspace.md](editor-workspace.md).
+[ADR-0023](../decisions/0023-preview-width-and-new-file-controls.md) amends the
+workspace navigation placement in ADR-0022.
 
 Document tabs identify the active note/file. The grouped Markdown formatting bar
 and Find/Bookmark/Split/Preview controls sit directly below the tabs, next to the
@@ -77,7 +81,8 @@ retains a useful writing area.
 
 `scripts/check-interface-browser.mjs` verifies menu keyboard/focus behavior,
 single-menu/outside dismissal, disabled/pressed mirrors, picker activation,
-explorer collapse, active-tab visibility and widths from 375 to 2048px. It
+explorer collapse, file creation/types/validation/cancellation, active-tab
+visibility and widths from 320 to 2048px. It
 captures light, dark, narrow and menu views and asserts no runtime/CSP errors or
 network requests. Existing file/folder/recovery suites access the real menus
 before interacting with relocated controls.
@@ -85,7 +90,9 @@ before interacting with relocated controls.
 
 ## Productivity controls
 
-Preview has an eye icon beside Split in the document toolbar, mirrored in View. Projects has an app-bar
+Preview has an eye icon beside Split in the document toolbar, mirrored in View.
+Its focusable divider supports pointer dragging and keyboard resizing; see
+[editor-productivity.md](editor-productivity.md#markdown-preview). Projects has an app-bar
 button (icon only on narrow screens), a File entry and palette entry. A compact
 folder selector appears for grouped project folders and states the search scope.
 Snippet, macro and project managers use labeled native dialogs, error regions,

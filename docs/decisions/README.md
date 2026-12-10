@@ -56,4 +56,5 @@ one of those don't need an ADR — put that context in the relevant
 | [0019](0019-direct-note-commands-and-editor-library.md) | Direct note commands and Library access in the editor | Accepted (placement superseded by 0022) |
 | [0020](0020-return-to-notes-sidebar.md) | Return from the workspace to the docked Notes sidebar | Accepted (amends 0018) |
 | [0021](0021-offline-editor-productivity.md) | Offline editor productivity features | Accepted (amends 0003 and 0011) |
-| [0022](0022-writing-first-layout.md) | Writing first across the sidebar and workspace | Accepted (amends 0014, 0016 and 0019) |
+| [0022](0022-writing-first-layout.md) | Writing first across the sidebar and workspace | Accepted (amends 0014, 0016 and 0019; workspace navigation placement superseded by 0023) |
+| [0023](0023-preview-width-and-new-file-controls.md) | Remember preview width and choose new-file types in File | Accepted (amends 0021 and 0022) |

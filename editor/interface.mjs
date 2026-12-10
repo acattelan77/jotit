@@ -45,6 +45,85 @@ export function revealActiveTab() {
   else if (selected.right > bounds.right) tabs.scrollLeft += selected.right - bounds.right;
 }
 
+export function normalizePreviewSplit(value) {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(.8, Math.max(.2, value)) : .5;
+}
+
+export function previewSplitBounds(width, sources = 1) {
+  const available = Math.max(1, width - 8), sourceMinimum = 140 * sources, previewMinimum = 180;
+  const min = Math.max(.2, sourceMinimum / available), max = Math.min(.8, 1 - previewMinimum / available);
+  if (min <= max) return { min, max };
+  const ratio = normalizePreviewSplit(sourceMinimum / (sourceMinimum + previewMinimum));
+  return { min: ratio, max: ratio };
+}
+
+// Use the existing nonce instead of element style attributes under the extension CSP.
+export function mountPreviewResizer({ container, separator, source, onChange, onResize = () => {} }) {
+  const style = document.createElement("style"); style.nonce = "jotit-codemirror";
+  style.textContent = "#editorRow{--preview-source:1fr;--preview-panel:1fr}";
+  document.head.append(style);
+  const rule = style.sheet.cssRules[0].style, media = matchMedia("(min-width: 801px)"), controller = new AbortController();
+  let desired = .5, enabled = false, drag = null, last;
+  const bounds = () => previewSplitBounds(container.getBoundingClientRect().width, [...source.children].filter(element => !element.hidden).length);
+  const active = () => enabled && media.matches && !container.hidden;
+  const constrained = value => { const { min, max } = bounds(); return Math.min(max, Math.max(min, value)); };
+  function render() {
+    const available = active(), value = constrained(desired), { min, max } = bounds();
+    separator.hidden = !available;
+    separator.tabIndex = available ? 0 : -1;
+    container.classList.toggle("preview-visible", enabled);
+    separator.setAttribute("aria-valuemin", String(Math.round(min * 100)));
+    separator.setAttribute("aria-valuemax", String(Math.round(max * 100)));
+    separator.setAttribute("aria-valuenow", String(Math.round(value * 100)));
+    separator.setAttribute("aria-valuetext", `${Math.round(value * 100)}% source, ${Math.round((1 - value) * 100)}% preview`);
+    if (last !== value) {
+      rule.setProperty("--preview-source", `${value}fr`); rule.setProperty("--preview-panel", `${1 - value}fr`);
+      last = value; onResize();
+    }
+  }
+  function finish() {
+    if (!drag) return;
+    const previous = drag.initial, id = drag.id; drag = null;
+    container.classList.remove("is-resizing");
+    if (separator.hasPointerCapture(id)) separator.releasePointerCapture(id);
+    if (previous !== desired) onChange(desired);
+  }
+  const listen = (target, event, callback) => target.addEventListener(event, callback, { signal: controller.signal });
+  listen(separator, "pointerdown", event => {
+    if (!active() || event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault(); separator.focus();
+    drag = { id: event.pointerId, initial: desired };
+    separator.setPointerCapture(event.pointerId); container.classList.add("is-resizing");
+  });
+  listen(separator, "pointermove", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const rect = container.getBoundingClientRect();
+    desired = constrained((event.clientX - rect.left - 4) / Math.max(1, rect.width - 8)); render();
+  });
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) listen(separator, event, finish);
+  listen(window, "blur", finish);
+  listen(separator, "dblclick", () => { if (!active()) return; desired = .5; render(); onChange(desired); });
+  listen(separator, "keydown", event => {
+    if (!active()) return;
+    let value = constrained(desired);
+    if (event.key === "ArrowLeft") value -= event.shiftKey ? .1 : .02;
+    else if (event.key === "ArrowRight") value += event.shiftKey ? .1 : .02;
+    else if (event.key === "Home") value = bounds().min;
+    else if (event.key === "End") value = bounds().max;
+    else if (event.key === "Enter") value = .5;
+    else return;
+    event.preventDefault(); desired = constrained(value); render(); onChange(desired);
+  });
+  const observer = new ResizeObserver(() => { if (!active()) finish(); render(); }); observer.observe(container);
+  listen(media, "change", () => { finish(); render(); });
+  render();
+  return {
+    setValue(value) { desired = normalizePreviewSplit(value); render(); },
+    setEnabled(value) { if (!value) finish(); enabled = Boolean(value); render(); },
+    destroy() { finish(); observer.disconnect(); controller.abort(); style.remove(); },
+  };
+}
+
 export function initializeInterface() {
   for (const element of document.querySelectorAll("[data-icon]")) element.prepend(createIcon(element.dataset.icon));
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);

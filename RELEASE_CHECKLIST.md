@@ -89,13 +89,13 @@
 
 ## Text workspace
 
-- [ ] Open Library from labeled editor navigation, search title/body text,
+- [ ] Use File → Open library, search title/body text,
   and open a saved note. Reopening it reuses its linked document; edits reach
   the same library entry. Empty/error states keep other documents intact.
 
 - [ ] Run `npm ci && npm run build && npm test` and verify committed assets match.
 - [ ] Run `npm run test:browser` against an extension-capable Chromium executable.
-- [ ] Use the visible Editor button with a typed note; the same Markdown body
+- [ ] Use the Open editor icon with a typed note; the same Markdown body
   appears in the workspace before the sidebar closes. Reopening the same note
   reuses its document. A launch failure keeps the sidebar and text open.
 - [ ] Click Notes in the editor: it opens the docked sidebar in the same window,
@@ -105,7 +105,8 @@
 - [ ] Edit the linked note in both surfaces and verify the same library entry
   and matching draft update, including after reload. An unrelated draft is
   preserved; divergent concurrent edits report a conflict without overwriting.
-- [ ] Confirm new documents default to Markdown and the footer omits routine
+- [ ] Confirm File → New file defaults to Markdown, offers txt/json/code types,
+  updates the name extension and language, and cancels without creating a tab. Confirm the footer omits routine
   file-save/recovery labels; dirty tabs, save feedback and errors still work.
 - [ ] Open files through the actual OS picker on macOS and Windows; cancel a picker.
 - [ ] Save and Save as; deny/revoke permission and re-grant after restarting Chrome.
@@ -220,6 +221,8 @@
 
 ## Editor productivity
 
+- [ ] Drag the preview divider in both directions; check arrow/Shift/Home/End
+  resizing, Enter/double-click reset, reload/project restoration and narrow stacking.
 - [ ] Preview Markdown in light/dark and narrow/split layouts; verify raw HTML
   is inert and no remote images/resources load automatically.
 - [ ] Save/edit/delete a snippet, navigate placeholders with Tab/Shift+Tab and

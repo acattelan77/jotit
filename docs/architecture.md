@@ -405,8 +405,8 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `lib/formatting-toolbar.mjs`, `lib/editor-surface.css` | Shared formatting controls and editor surface styles |
 | `lib/editor-menus.mjs` | Shared keyboard and pointer interaction for disclosure menus |
 | `lib/note-link.mjs` | Shared note identity, locked writes, body conflict checks, matching-draft updates and change notifications |
-| `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility and active-tab scrolling |
-| `editor/documents.mjs` | Document model, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
+| `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility, active-tab scrolling and preview divider interaction/bounds |
+| `editor/documents.mjs` | Document model, new-file type/name validation, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
 | `editor/storage.mjs` | IndexedDB session/inbox, productivity-library and atomic project transactions; ordered snapshot writer |
 | `editor/markdown-preview.mjs` | Existing Markdown parser → bounded safe DOM model; validated links/images |
 | `editor/snippets.mjs` | Local snippet/template validation and library UI; existing CodeMirror placeholders |
@@ -417,8 +417,10 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `editor/notes-navigation.mjs` | Start sidebar opening in the user gesture, wait for prepared-note acknowledgement and close only the originating editor tab |
 
 Database `jotit-editor` version 2 retains `state` and `inbox` and adds `batches` and
-`batchProgress` (keyPath `id`). Session shape: `{version: 1, documents, activeId, primaryId, secondaryId, previewOpen, projectId}`.
+`batchProgress` (keyPath `id`). Session shape: `{version: 1, documents, activeId, primaryId, secondaryId, previewOpen, previewSplit, projectId}`.
 Missing `previewOpen`/`projectId` in older sessions default to false/null.
+`previewSplit` is the preferred source-group fraction, normalized to 0.2–0.8
+with default 0.5 for absent/invalid values (ADR-0023).
 A document includes `id`, `name`, normalized-LF `text`, `savedText` (null for
 scratch documents), `eol`, `bom`, `language`, `wrap`, `indent`, `selection`,
 `scrollTop`, `scrollLeft`, `bookmarks` (line-start offsets), optional file `handle`, byte `baseline`, and optional
@@ -540,9 +542,10 @@ Header, menu, toolbar and status controls share the batch mutation lock. Explore
 collapse uses an in-memory CSS class; selecting a folder resets it. A resize
 observer keeps the active tab within its scroll strip. The two editing surfaces use the same grouped Markdown formatting controls and
 shared navigation/file-button styles in `lib/editor-surface.css`. The editor stylesheet
-uses the shared `theme.css` (Roboto, generated tokens); no external assets or storage changes.
+uses the shared `theme.css` (Roboto, generated tokens) with local assets.
 [ADR-0022](decisions/0022-writing-first-layout.md) separates top navigation,
 note/document context, source-local editing tools and bottom file actions. The
+workspace File menu placement is amended by [ADR-0023](decisions/0023-preview-width-and-new-file-controls.md). The
 sidebar suppresses its internal brand only when docked; title locking still uses
 `titleLockEnabled`, and the custom date picker still writes `meetingDate`.
 See [editor-interface.md](specs/editor-interface.md) for interaction behavior.

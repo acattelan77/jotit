@@ -44,7 +44,10 @@ try {
   assert.equal(await page.locator("#navigationDialog").isVisible(), false);
   const initialTabs = await page.getByRole("tab").count();
   await content().press("ControlOrMeta+Shift+P"); await waitPalette();
-  assert.equal(await page.textContent("#navigationTitle"), "Commands"); await choose("New document");
+  assert.equal(await page.textContent("#navigationTitle"), "Commands"); await choose("New file");
+  await page.waitForSelector("#newDocumentDialog[open]");
+  assert.equal(await page.inputValue("#newDocumentType"), "markdown");
+  await page.locator('#newDocumentForm button[type="submit"]').click();
   await page.waitForFunction(count => document.querySelectorAll("[role=tab]").length === count + 1, initialTabs);
   await page.evaluate(async () => {
     const base = await navigator.storage.getDirectory();

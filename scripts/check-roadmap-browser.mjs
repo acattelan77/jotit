@@ -38,14 +38,31 @@ try {
   assert.match(await page.locator("#previewContent").textContent(), /<script>/);
   await content.press("ControlOrMeta+End"); await page.keyboard.insertText("\n## Live update\n");
   await page.waitForFunction(() => document.getElementById("previewContent").textContent.includes("Live update"));
+  // Drag the actual separator, including its pointer capture outside the divider.
+  const divider = page.locator("#previewDivider"), source = page.locator("#sourcePanes");
+  const beforeDrag = await source.boundingBox(), grip = await divider.boundingBox();
+  const sourceText = await content.innerText();
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + 80); await page.mouse.down();
+  await page.mouse.move(grip.x + 180, grip.y + 80, { steps: 8 }); await page.mouse.up();
+  assert.ok((await source.boundingBox()).width > beforeDrag.width + 150);
+  assert.equal(await content.innerText(), sourceText);
+  assert.equal(await page.locator(".is-resizing").count(), 0);
+  await divider.press("Home"); assert.equal(await divider.getAttribute("aria-valuenow"), "20");
+  await divider.press("End"); assert.equal(await divider.getAttribute("aria-valuenow"), "80");
+  await divider.press("Enter"); assert.equal(await divider.getAttribute("aria-valuenow"), "50");
+  await divider.press("ArrowLeft"); assert.equal(await divider.getAttribute("aria-valuenow"), "48");
+  await divider.press("Shift+ArrowRight"); assert.equal(await divider.getAttribute("aria-valuenow"), "58");
   await page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   await page.reload(); await page.waitForSelector("#previewContent h2");
   assert.equal(await page.getAttribute("#togglePreview", "aria-pressed"), "true");
+  assert.equal(await page.getAttribute("#previewDivider", "aria-valuenow"), "58");
   await mkdir(path.join(root, "artifacts"), { recursive: true });
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/roadmap-preview.png") });
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.waitForFunction(wide => document.getElementById("previewDivider").hidden === !wide, width > 800);
+    assert.equal(await page.locator("#previewDivider").isVisible(), width > 800);
   }
   await clickControl(page, "#togglePreview");
   assert.equal(await page.locator("#markdownPreview").isVisible(), false);
@@ -125,7 +142,17 @@ try {
   await page.getByRole("button", { name: "file-0.md", exact: true }).click();
   await page.waitForFunction(() => !document.getElementById("projectButton").disabled && document.querySelector('[role=tab][aria-selected=true]')?.textContent === "file-0.md");
   await page.selectOption("#language", "markdown"); await clickControl(page, "#togglePreview");
-  await replaceText(content, "# Research edits"); await waitSaved();
+  await clickControl(page, "#toggleSplit");
+  await page.waitForSelector("#secondaryEditor .cm-content");
+  await page.locator("#previewDivider").press("Home");
+  for (const pane of ["#primaryPane", "#secondaryPane"]) assert.ok((await page.locator(pane).boundingBox()).width >= 139, "Both source panes retain useful minimum widths");
+  await page.locator("#previewDivider").dblclick();
+  assert.equal(await page.getAttribute("#previewDivider", "aria-valuenow"), "50");
+  await page.locator("#previewDivider").press("Shift+ArrowRight");
+  await page.locator("#previewDivider").press("ArrowLeft");
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-resizable-preview-split.png") });
+  await clickControl(page, "#toggleSplit");
+  await replaceText(content, "# Research edits"); await page.locator("#previewDivider").press("ArrowLeft"); await waitSaved();
   await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]");
   page.once("dialog", dialog => dialog.accept("Writing"));
   await clickControl(page, "#projectNew");
@@ -137,6 +164,7 @@ try {
   assert.equal(await text(), "# Research edits");
   assert.equal(await page.textContent("#folderName"), "Sources");
   assert.equal(await page.locator("#markdownPreview").isVisible(), true);
+  assert.equal(await page.getAttribute("#previewDivider", "aria-valuenow"), "56", "Each project restores its divider preference");
   // A failed switch transaction leaves the editor and target snapshots untouched.
   await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.selectOption("#projectList", { label: "Writing" });
   await page.evaluate(() => {
@@ -177,7 +205,7 @@ try {
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/roadmap-projects-dark.png") });
   await page.setViewportSize({ width: 375, height: 900 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById("projectDialog").scrollWidth <= document.getElementById("projectDialog").clientWidth), true);
-  console.log("Roadmap features passed: safe offline preview, persistent snippets/Tab placeholders, isolated templates, rich tools/undo/errors, saved macros/playback/undo, grouped folders, named/loose workspace recovery and failed-switch rollback, full browser restart and revoked permissions.");
+  console.log("Roadmap features passed: safe offline preview, draggable/keyboard divider and per-project widths, persistent snippets/Tab placeholders, isolated templates, rich tools/undo/errors, saved macros/playback/undo, grouped folders, named/loose workspace recovery and failed-switch rollback, full browser restart and revoked permissions.");
   assert.deepEqual(errors, [], "No console, runtime or CSP errors");
   assert.deepEqual(requests, [], "Roadmap features make no network requests");
 

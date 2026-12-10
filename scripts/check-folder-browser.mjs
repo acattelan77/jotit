@@ -1,4 +1,4 @@
-import { clickControl, selectControl } from "./editor-browser-controls.mjs";
+import { createNewFile, clickControl, selectControl } from "./editor-browser-controls.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
@@ -121,9 +121,9 @@ try {
   await page.fill("#folderQuery", "["); await clickControl(page, "#searchFolder"); await waitMessage("Invalid regular expression");
   await page.fill("#folderQuery", "cat"); await page.uncheck("#folderRegex"); await page.fill("#filenameFilter", "");
   // Split panes edit independent buffers and route Save to the focused pane.
-  await clickControl(page, "#newDocument"); const leftName = (await page.locator('[role=tab][aria-selected=true]').textContent()).replace(/^● /, "");
+  await createNewFile(page); const leftName = (await page.locator('[role=tab][aria-selected=true]').textContent()).replace(/^● /, "");
   await content.fill("left\nalpha");
-  await clickControl(page, "#newDocument"); const rightName = (await page.locator('[role=tab][aria-selected=true]').textContent()).replace(/^● /, "");
+  await createNewFile(page); const rightName = (await page.locator('[role=tab][aria-selected=true]').textContent()).replace(/^● /, "");
   await content.fill("right\nbeta");
   await page.getByRole("tab", { name: leftName, exact: true }).click();
   await clickControl(page, "#toggleSplit");

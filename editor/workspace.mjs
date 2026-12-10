@@ -25,14 +25,14 @@ import { properties } from "@codemirror/legacy-modes/mode/properties";
 import { dockerFile } from "@codemirror/legacy-modes/mode/dockerfile";
 import { MergeView } from "@codemirror/merge";
 import { createDocument, decodeFile, detectLanguage, encodeFile, ensureWriteAccess, isDirty,
-  fenceLanguage, LANGUAGES, MAX_FILE_BYTES, readHandle, writeDocument } from "./documents.mjs";
+  fenceLanguage, LANGUAGES, MAX_FILE_BYTES, NEW_FILE_TYPES, newFileType, newFileName, untitledFileName, readHandle, writeDocument } from "./documents.mjs";
 import { createEditorStore, createSessionWriter } from "./storage.mjs";
 import { createFolderWorkspace } from "./folder-workspace.mjs";
 import { transformText, TOOL_OPTIONS, isLineTool } from "./text-tools.mjs";
 import { createPalette } from "./palette.mjs";
 import { bookmarks as bookmarkField, bookmarkGutter, toggleBookmark, nextBookmark, normalizeBookmarks } from "./bookmarks.mjs";
 import { createDiskMonitor, inspectDisk } from "./disk-changes.mjs";
-import { createIcon, initializeInterface, revealActiveTab } from "./interface.mjs";
+import { createIcon, initializeInterface, revealActiveTab, mountPreviewResizer, normalizePreviewSplit } from "./interface.mjs";
 import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, proseTypography, sourceEditorExtensions } from "./source-editor.mjs";
 import { applyMarkdownFormat } from "./markdown-format.mjs";
 import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
@@ -59,8 +59,8 @@ let closing = false;
 let primaryView, secondaryView, primaryId, secondaryId = null, mergeView, mutating = false;
 let folders, palette, diskComparison, snippets, macros, projects;
 let projectId = null;
-let previewOpen = false, previewTimer;
-const sessionSnapshot = (overrides = {}) => ({ version: 1, documents, activeId, primaryId, secondaryId, previewOpen, projectId, ...overrides });
+let previewOpen = false, previewTimer, previewSplit = .5, previewResizer;
+const sessionSnapshot = (overrides = {}) => ({ version: 1, documents, activeId, primaryId, secondaryId, previewOpen, previewSplit, projectId, ...overrides });
 const paneDocuments = new WeakMap();
 
 const current = () => documents.find(doc => doc.id === activeId);
@@ -222,6 +222,7 @@ function updatePreview() {
   $("togglePreview").hidden = !markdown;
   $("togglePreview").setAttribute("aria-pressed", String(previewOpen && markdown));
   $("markdownPreview").hidden = !previewOpen || !markdown || !$("comparison").hidden;
+  previewResizer?.setEnabled(!$("markdownPreview").hidden && !mutating);
   clearTimeout(previewTimer);
   if ($("markdownPreview").hidden) return;
   previewTimer = setTimeout(() => {
@@ -339,7 +340,7 @@ function addDocument(doc) {
 async function run(action, rethrow = false) {
   if (busy || closing) { if (rethrow) throw new Error("Finish the current file operation first."); return; }
   busy = true;
-  for (const id of ["openFile", "openFolder", "projectButton", "projectFolder", "saveFile", "saveAs", "newDocument", "newMarkdown", "createNote", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
+  for (const id of ["openFile", "openFolder", "projectButton", "projectFolder", "saveFile", "saveAs", "newDocument", "createNote", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = true;
   updateDiskBanner();
   document.querySelectorAll(".close").forEach(button => button.disabled = true);
   try { return await action(); }
@@ -347,7 +348,7 @@ async function run(action, rethrow = false) {
   finally {
     if (closing) return;
     busy = false;
-    for (const id of ["openFile", "openFolder", "projectButton", "projectFolder", "saveFile", "saveAs", "newDocument", "newMarkdown", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
+    for (const id of ["openFile", "openFolder", "projectButton", "projectFolder", "saveFile", "saveAs", "newDocument", "quickOpen", "openLibrary", "commandPalette", "recentFolders", "checkDiskChanges"]) $(id).disabled = false;
     document.querySelectorAll(".close").forEach(button => button.disabled = false);
     updateStatus();
     drainInbox();
@@ -629,14 +630,14 @@ function showQuickOpen() {
 function showCommands() {
   if (busy || mutating || !palette) return;
   const command = (label, id, keywords = "") => ({ label, keywords, run: () => $(id).click() });
-  const items = [command("New document", "newDocument"), command("Open file…", "openFile"), command("Open folder…", "openFolder"),
+  const items = [command("New file…", "newDocument", "create txt md json"), command("Open file…", "openFile"), command("Open folder…", "openFolder"),
     command("Quick Open…", "quickOpen", "file find navigation"), command("Recent folders…", "recentFolders"),
     command("Save file", "saveFile"), command("Save file as…", "saveAs"), command("Find and replace", "find", "regex search"),
     command("Go to line", "goToLine"), command("Toggle split view", "toggleSplit"), command("Compare open documents", "compareDocuments"),
     command("Toggle word wrap", "wrap"), command("Toggle line bookmark", "toggleBookmark"), command("List bookmarks…", "showBookmarks"),
     { label: "Next bookmark", run: () => jumpBookmark(1) }, { label: "Previous bookmark", run: () => jumpBookmark(-1) },
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
-    command("Open notes", "openNotes"), command("Library", "openLibrary", "notes browse"),
+    command("Open notes", "openNotes"), command("Open library", "openLibrary", "notes browse"),
     command("Snippets and templates", "openSnippets", "insert reusable text"), command("Markdown preview", "togglePreview"),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
     { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
@@ -782,6 +783,12 @@ async function initialize() {
   }
   documents = session?.documents || [];
   previewOpen = Boolean(session?.previewOpen);
+  previewSplit = normalizePreviewSplit(session?.previewSplit);
+  previewResizer = mountPreviewResizer({ container: $("editorRow"), separator: $("previewDivider"), source: $("sourcePanes"),
+    onChange: ratio => { previewSplit = ratio; scheduleRecovery(); },
+    onResize: () => { primaryView?.requestMeasure(); secondaryView?.requestMeasure(); },
+  });
+  previewResizer.setValue(previewSplit);
   projectId = session?.projectId ?? null;
   if (!documents.length) documents.push(newScratch());
   activeId = documents.some(doc => doc.id === session?.activeId) ? session.activeId : documents[0].id;
@@ -798,8 +805,35 @@ async function initialize() {
   message("");
   renderTabs();
   await refreshLinkedNotes();
-  $("newDocument").onclick = () => run(async () => { addDocument(newScratch()); await persist(); });
-  $("newMarkdown").onclick = () => run(async () => { addDocument(newScratch("md")); await persist(); });
+  let previousFileType = "markdown";
+  $("newDocumentType").append(...NEW_FILE_TYPES.map(type => new Option(type.label, type.id)));
+  $("newDocument").onclick = () => {
+    if (busy || mutating || closing) return;
+    previousFileType = "markdown"; $("newDocumentType").value = previousFileType;
+    $("newDocumentName").value = untitledFileName(previousFileType, documents);
+    $("newDocumentError").textContent = "";
+    $("newDocumentDialog").showModal(); $("newDocumentName").select();
+  };
+  $("newDocumentType").onchange = () => {
+    const next = $("newDocumentType").value, previous = newFileType(previousFileType), field = $("newDocumentName");
+    if (field.value === untitledFileName(previousFileType, documents)) field.value = untitledFileName(next, documents);
+    else {
+      const stem = previous.extension && field.value.toLowerCase().endsWith(`.${previous.extension}`) ? field.value.slice(0, -previous.extension.length - 1) : field.value;
+      try { field.value = newFileName(stem, next); } catch {}
+    }
+    previousFileType = next; $("newDocumentError").textContent = "";
+  };
+  $("cancelNewDocument").onclick = () => $("newDocumentDialog").close();
+  $("newDocumentDialog").addEventListener("close", () => view.focus());
+  $("newDocumentForm").onsubmit = event => {
+    event.preventDefault();
+    if (busy || mutating || closing) return;
+    try {
+      const type = newFileType($("newDocumentType").value), name = newFileName($("newDocumentName").value, type.id);
+      $("newDocumentDialog").close();
+      run(async () => { addDocument(createDocument({ name, language: type.language })); await persist(); });
+    } catch (error) { $("newDocumentError").textContent = error.message; }
+  };
   $("quickOpen").onclick = showQuickOpen;
   $("openLibrary").onclick = showLibrary;
   $("openSnippets").onclick = () => {

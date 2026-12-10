@@ -4,6 +4,9 @@ Status: Accepted
 Date: 2026-12-10
 Amends: [0003](0003-hand-rolled-markdown-conversion.md), [0011](0011-codemirror-workspace.md)
 
+Preview sizing and its optional recovery field are added by
+[0023](0023-preview-width-and-new-file-controls.md).
+
 ## Context
 
 The product owner authorized implementation of the five agreed priorities:

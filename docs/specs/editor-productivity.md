@@ -8,8 +8,16 @@ same Markdown source; it does not gain a separate rich-document format.
 ## Markdown preview
 
 Use the eye icon or View → Markdown preview to show rendered Markdown beside
-the active source. On narrow screens the preview stacks below it. The preference
-survives recovery and is remembered per project. Non-Markdown language modes
+the active source. Above 800px, drag the separator left/right to resize the source
+group against preview. Both split source panes stay together. Focus the divider
+and use Left/Right for 2% steps, Shift+Left/Right for 10%, Home/End for bounds,
+and Enter or double-click to reset to equal widths. Limits reserve at least 20%
+for either side, 140px per source pane and 180px for preview when space permits.
+The divider announces the proportions and keeps visible keyboard focus.
+On narrow screens the preview stacks below the source and the horizontal
+divider is hidden. Visibility and preferred width survive recovery and are
+remembered per project; viewport constraints preserve the preferred width.
+Older sessions default to equal widths. Non-Markdown language modes
 hide it without changing the source or the preference. Split view previews the
 focused document; comparison temporarily hides the editor row.
 
@@ -101,7 +109,7 @@ including unsaved text, and never deletes disk files or library notes.
 
 Each project remembers open documents (including unsaved contents, file handles,
 linked notes, selections, bookmarks and scroll), focused/split panes, language,
-indentation, wrapping and preview visibility. Text zoom and the shared snippets,
+indentation, wrapping, preview visibility and preferred width. Text zoom and the shared snippets,
 macro library, recent folders and replacement backups remain global.
 
 Switching saves current recovery first, freezes editing, commits the previous
@@ -128,7 +136,8 @@ versions and quota failures are reported without replacing existing recovery.
 
 Pure tests cover safe preview models, schemes, limits, snippet validation and
 persistence, text/CSV/JSON fidelity, macro preflight and atomic project storage.
-The roadmap browser suite checks live preview and layout, placeholder editing,
+The roadmap browser suite checks live preview, actual pointer dragging, keyboard
+resizing, per-project width restoration and narrow/split layout, placeholder editing,
 template isolation, transform undo/errors, saved macro playback/undo, grouped
 folders, project switching/rollback, browser restart and revoked permissions.
 Native Mac/Windows picker and permission prompts remain hardware release checks.
