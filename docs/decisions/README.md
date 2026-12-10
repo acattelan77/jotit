@@ -60,3 +60,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0023](0023-preview-width-and-new-file-controls.md) | Remember preview width and choose new-file types in File | Accepted (amends 0021 and 0022) |
 | [0024](0024-local-gemma-writing-review.md) | Optional local Gemma writing tools with explicit review | Accepted (model choice superseded by 0025; amends 0001, 0004 and 0011) |
 | [0025](0025-smollm-writing-preservation.md) | Use SmolLM3 with structural Markdown checks before acceptance | Accepted (supersedes model choice in 0024) |
+| [0026](0026-ux-ownership-polish.md) | Quieter note chrome and consistent editor commands | Accepted (amends 0022) |

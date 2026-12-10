@@ -20,6 +20,15 @@ and `docs/handoffs/log/`.
 - Library rows keep the pin with the other row actions, so titles align with
   the search field instead of leaving an empty gap.
 
+### Changed
+
+- The side panel note drops the line-number gutter, the visible "Note title"
+  label and the dotted focus box; Lock title is a padlock toggle.
+- The empty library is centred, with an Import action.
+- In the editor, View menu toggles show a check when on, Delete actions in
+  dialogs sit apart on the left, the header has a labelled Commands button,
+  and the default project is called "No project".
+
 ## [1.17.3] — 2026-12-10
 
 ### Changed

@@ -21,7 +21,8 @@ and style in the full editor.
 - Rely on Chrome's brand header when docked. Keep one internal brand in detached
   windows and the workspace. Label New note/Library and bottom Save as/Save file;
   use icons/tooltips for secondary workspace navigation.
-- Use a labeled title, native Lock title checkbox and one compound date trigger.
+- Use a ~~labeled title, native Lock title checkbox~~ (amended by
+  [0026](0026-ux-ownership-polish.md): placeholder title and padlock toggle) and one compound date trigger.
   Keep the existing custom picker and commands; put Use current time inside it.
   Expose expanded state, selected date/time and keyboard focus restoration.
 - Share grouped text/list/code formatting and a Timestamp action through

@@ -25,7 +25,7 @@
         </div>
         <div class="panel__actions panel__workspace-actions" role="group" aria-label="Workspace">
           <button id="openEditorBtn" class="ghost icon-button" type="button" aria-label="Open editor" title="Open editor" data-label="Open editor">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h12l3 3v15H5zM8 3v18M12 9h5m-5 4h5m-5 4h3"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v16H3zM3 8h18M8 8v12"/></svg>
           </button>
           <button id="openWindow" class="ghost icon-button" type="button" aria-label="Detach panel" title="Detach panel" data-label="Detach panel">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="m10 14 11-11M15 3h6v6"/></svg>
@@ -37,7 +37,7 @@
       </nav>
       <section id="metaSection" class="meta" aria-label="Note details">
         <label class="field field--context" for="meetingName">
-          <span class="note-title-label">Note title</span>
+          <span class="note-title-label sr-only">Note title</span>
           <input id="meetingName" type="text" placeholder="Untitled note" autocomplete="off" aria-label="Note title">
         </label>
         <div class="note-metadata">
@@ -47,7 +47,7 @@
             <svg class="icon date-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 10 4 4 4-4"/></svg>
           </button>
           <input id="meetingDate" type="hidden">
-          <label class="title-lock" title="Keep this title when switching browser tabs"><input id="titleLockButton" type="checkbox">Lock title</label>
+          <label class="title-lock" title="Lock title: keep it when switching browser tabs"><input id="titleLockButton" type="checkbox" aria-label="Lock title"><svg class="icon title-lock__open" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg><svg class="icon title-lock__closed" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></label>
           <div id="datePicker" class="date-picker" role="dialog" aria-label="Note date and time" aria-hidden="true">
                 <div class="date-picker__header">
                   <button type="button" id="datePrev" class="ghost icon-button" aria-label="Previous month">
@@ -239,7 +239,11 @@
           </div>
         </div>
         <div id="libraryList" class="library-list"></div>
-        <p id="libraryEmptyState" class="library-empty" hidden></p>
+        <div id="libraryEmpty" class="library-empty" hidden>
+          <span class="library-empty__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg></span>
+          <p id="libraryEmptyState" hidden></p>
+          <button id="libraryEmptyImportBtn" class="ghost" type="button" hidden>Import a note</button>
+        </div>
       </section>
 
       <div id="statusMessage" class="toast" role="status" aria-live="polite"></div>

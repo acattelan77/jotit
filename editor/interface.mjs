@@ -3,7 +3,7 @@ import { initializeMenus } from "../lib/editor-menus.mjs";
 // Small, local outline icons. No font, external asset or runtime dependency.
 const paths = {
   search: ["m21 21-4.5-4.5", "M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0"],
-  command: ["M9 7V5a2 2 0 1 0-2 2h10a2 2 0 1 0-2-2v14a2 2 0 1 0 2-2H7a2 2 0 1 0 2 2V7"],
+  command: ["M3 5h18v14H3z", "m7 10 3 2-3 2M12 15h5"],
   notes: ["M5 3h12l3 3v15H5z", "M8 3v18M12 9h5m-5 4h5m-5 4h3"],
   library: ["M3 4h18v4H3z", "M5 8v12h14V8M10 12h4"],
   preview: ["M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z", "M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"],

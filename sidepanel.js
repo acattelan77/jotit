@@ -859,7 +859,7 @@ const renderLibraryList = (searchTerm) => {
     if (!state.library.entries.length) {
       libraryEmptyState.hidden = false;
       libraryEmptyState.textContent =
-        "No saved notes yet. Every note saves automatically as you type — notes you save will show up here.";
+        "Notes save here automatically as you write.";
     } else if (!ordered.length && term) {
       libraryEmptyState.hidden = false;
       libraryEmptyState.textContent = "No notes match your search.";
@@ -869,6 +869,10 @@ const renderLibraryList = (searchTerm) => {
     } else {
       libraryEmptyState.hidden = true;
     }
+    const emptyWrapper = document.getElementById("libraryEmpty");
+    if (emptyWrapper) emptyWrapper.hidden = libraryEmptyState.hidden;
+    const emptyImport = document.getElementById("libraryEmptyImportBtn");
+    if (emptyImport) emptyImport.hidden = state.library.entries.length > 0;
   }
 
   ordered.forEach((entry) => {
@@ -2048,6 +2052,7 @@ librarySearchInput?.addEventListener("input", () => {
 });
 libraryExportAllBtn?.addEventListener("click", exportAllNotes);
 libraryImportBtn?.addEventListener("click", () => libraryImportInput?.click());
+document.getElementById("libraryEmptyImportBtn")?.addEventListener("click", () => libraryImportInput?.click());
 libraryImportInput?.addEventListener("change", () => {
   const file = libraryImportInput.files?.[0];
   libraryImportInput.value = "";

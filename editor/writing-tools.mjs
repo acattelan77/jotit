@@ -112,7 +112,7 @@ export function createWritingTools({ getContext, client = createWritingClient() 
     if (dialog.open) return;
     discard(); target = null;
     try { capture(); status("Choose an action and language. Suggestions are never applied automatically."); }
-    catch (error) { status(error.message, true); }
+    catch (error) { status(error.message); }
     $("writingModel").textContent = WRITING_MODEL.label;
     dialog.showModal(); actionHelp(); controls();
     // Cache lookup has no download and does not initialize a GPU model.

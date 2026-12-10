@@ -15,8 +15,10 @@ windows retain one internal Jot it! brand. New note and Library are labeled at
 the top; Open editor and Detach/Reattach remain adjacent icons with hover/focus
 labels. No navigation command is hidden in a sandwich menu.
 
-Note title has a visible label and an editable heading. Lock title is a native
-checkbox retaining the existing stored title-lock behavior. One calendar/date/time
+Note title is an editable heading whose label is screen-reader only; the
+"Untitled note" placeholder names it. Lock title is a circular padlock toggle
+(open at rest, closed and engaged when locked) backed by a visually hidden
+checkbox that keeps the stored title-lock behavior. One calendar/date/time
 button opens the existing picker; Use current time is inside that picker.
 See [date-time-picker.md](date-time-picker.md). The formatting bar sits below
 metadata/capture, directly above the source. Its groups are Text style, Lists,
