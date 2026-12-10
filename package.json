@@ -1,7 +1,7 @@
 {
   "name": "jot-it-extension",
   "private": true,
-  "version": "1.17.2",
+  "version": "1.17.3",
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build-editor.mjs",

@@ -156,6 +156,8 @@
 - [ ] When investigating slow-runner timing, run
   `JOTIT_TEST_CPU_RATE=4 node scripts/check-interface-browser.mjs`; folder/file
   clicks must wait for the preceding operation to finish, not only a visible label.
+  The same environment setting is supported by `scripts/check-roadmap-browser.mjs`;
+  snippet/template typing must wait for editor focus after insertion.
 - [ ] Inspect light/dark and 375–2048px layouts, active-tab visibility and explorer
   collapse without changing open documents. See `docs/specs/editor-interface.md`.
 

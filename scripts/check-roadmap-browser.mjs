@@ -23,6 +23,7 @@ const replaceText = async (locator, text) => {
   await locator.evaluate((element, value) => { const clipboardData = new DataTransfer(); clipboardData.setData("text/plain", value); element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true })); }, text);
 };
 try {
+  if (process.env.JOTIT_TEST_CPU_RATE) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.JOTIT_TEST_CPU_RATE) });
   const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker");
   await page.goto(`chrome-extension://${new URL(worker.url()).hostname}/editor.html`);
   await page.waitForSelector("#editor .cm-content");
@@ -68,6 +69,7 @@ try {
   assert.equal(await page.locator("#markdownPreview").isVisible(), false);
   const waitSaved = () => page.waitForFunction(() => document.documentElement.dataset.recoveryState === "saved");
   const text = async () => (await content.locator(".cm-line").allTextContents()).join("\n");
+  const waitEditorFocus = () => page.waitForFunction(() => document.activeElement?.matches("#editor .cm-content"));
   // Snippet placeholders, local CRUD, template isolation and reload.
   await replaceText(content, "");
   await clickControl(page, "#openSnippets"); await page.waitForSelector("#snippetDialog[open]"); await page.waitForSelector("#snippetDialog[open]");
@@ -76,6 +78,7 @@ try {
   await page.fill("#snippetBody", "Hello ${1:name}, ${2:message}!${0}");
   await clickControl(page, "#snippetInsert");
   await page.waitForSelector("#snippetDialog[open]", { state: "hidden" });
+  await waitEditorFocus();
   await page.keyboard.insertText("Alessandro"); await page.keyboard.press("Tab"); await page.keyboard.insertText("welcome"); await page.keyboard.press("Tab");
   assert.equal(await text(), "Hello Alessandro, welcome!");
   await waitSaved(); await page.reload(); await page.waitForSelector("#editor .cm-content");
@@ -83,6 +86,7 @@ try {
   assert.equal(await page.locator("#snippetList option").filter({ hasText: "Greeting" }).count(), 1);
   await page.selectOption("#snippetList", "meeting"); await clickControl(page, "#snippetInsert");
   await page.waitForFunction(() => document.querySelectorAll("[role=tab]").length === 2);
+  await waitEditorFocus();
   await page.keyboard.insertText("Planning");
   assert.match(await text(), /^# Planning/);
   await page.getByRole("tab", { name: "Untitled 1.md", exact: true }).click();
@@ -103,6 +107,7 @@ try {
   await replaceText(content, "base"); await content.press("ControlOrMeta+End");
   await clickControl(page, "#recordMacro");
   await page.waitForSelector("#macroState:not([hidden])");
+  await waitEditorFocus();
   await page.keyboard.type("!abc");
   await clickControl(page, "#recordMacro");
   await page.waitForSelector("#macroState", { state: "hidden" });
@@ -116,6 +121,7 @@ try {
   await clickControl(page, "#macroClose"); await waitSaved(); await page.reload(); await page.waitForSelector("#editor .cm-content");
   await replaceText(content, "other"); await content.press("ControlOrMeta+End");
   await clickControl(page, "#openMacros"); await page.waitForSelector("#macroDialog[open]"); await clickControl(page, "#macroPlay");
+  await waitEditorFocus();
   assert.equal(await text(), "other!abc");
   await content.press("ControlOrMeta+z"); assert.equal(await text(), "other");
   // Save the current workspace, including two folders, and create an independent empty project.
@@ -138,7 +144,7 @@ try {
   await page.waitForFunction(() => document.getElementById("projectFolders").options.length === 2 && !document.getElementById("projectAddFolder").disabled);
   await clickControl(page, "#projectClose");
   await page.selectOption("#projectFolder", { label: "Sources" });
-  await page.waitForFunction(() => document.getElementById("folderName").textContent === "Sources");
+  await page.waitForFunction(() => document.getElementById("folderName").textContent === "Sources" && !document.getElementById("projectButton").disabled);
   await page.getByRole("button", { name: "file-0.md", exact: true }).click();
   await page.waitForFunction(() => !document.getElementById("projectButton").disabled && document.querySelector('[role=tab][aria-selected=true]')?.textContent === "file-0.md");
   await page.selectOption("#language", "markdown"); await clickControl(page, "#togglePreview");
