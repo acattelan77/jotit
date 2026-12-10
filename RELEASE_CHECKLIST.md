@@ -35,8 +35,9 @@
   nothing else.
 - [ ] Confirm the panel toolbar does not overflow or clip any icon at the
   real side-panel width (~380px), not just at a wide test-window width.
-- [ ] Confirm all six header commands are icons on one row at 320–520px,
-  with hover/focus labels; no note menu or destination/version footer remains.
+- [ ] Confirm labeled New note/Library and Open editor/Detach icons fit at
+  320–520px; Save as/Save file stay below writing. The docked header has no
+  duplicate brand; detached windows retain one. No destination/version text.
 - [ ] Select text on a webpage while the panel is open and confirm the
   **Add selection** control appears.
 - [ ] Click **Add selection** and confirm the selected text inserts with the
@@ -88,7 +89,7 @@
 
 ## Text workspace
 
-- [ ] Open Library between the folder icon and File, search title/body text,
+- [ ] Open Library from labeled editor navigation, search title/body text,
   and open a saved note. Reopening it reuses its linked document; edits reach
   the same library entry. Empty/error states keep other documents intact.
 
@@ -233,3 +234,15 @@
   prompt; Reconnect requests access and denial preserves document text.
 - [ ] Check the real Mac/Windows pickers and prompts; automated OPFS fixtures
   do not replace these native release checks.
+
+
+## Writing first presentation
+
+- [ ] Verify compact date trigger, native Lock title state and existing shortcuts.
+  Use current time is inside the picker; Done/Escape restore trigger focus.
+- [ ] Check formatting groups and labeled Timestamp at 320px and with touch input.
+- [ ] Check top navigation, tabs/local tools and bottom Save as/Save file in
+  Markdown, code, preview, split and comparison views; file-menu mirrors keep
+  user activation and disabled state.
+- [ ] Check docked/detached/light/dark and short/tall layouts. Library hides
+  current-note file actions; autosave remains silent and notes remain in sync.

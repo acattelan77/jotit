@@ -10,16 +10,17 @@ change.
 ## Now
 
 The sidebar and workspace share CodeMirror and Markdown formatting. The
-sidebar opens directly to the draft and exposes six note commands as header
-icons with hover labels. The formatting bar sits at the top of the writing area, below the
+sidebar opens directly to the draft with Writing first navigation: labeled
+New note/Library, Open editor/Detach icons, and bottom Save as/Save file buttons. The formatting bar sits at the top of the writing area, below the
 note title and date. Notes, Markdown and plain text use Roboto in the writing
 area. See [ADR-0017](../decisions/0017-shared-codemirror-notes.md).
 Both writing surfaces share a persistent text zoom control.
 The sidebar's Open editor icon continues the same Markdown note in the
 workspace and closes the sidebar after import; body edits synchronize to the
 library and matching draft. New workspace documents default to Markdown.
-The editor also opens Library from the icon between Files and File. The
-sidebar destination/version footer has been removed.
+The editor exposes Library in labeled navigation, source-local formatting/tools
+and bottom file actions. The sidebar has no destination/version display.
+See [ADR-0022](../decisions/0022-writing-first-layout.md).
 
 CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
 The 1.8.1 editor redesign adds compact menus/icons, status controls and a
@@ -107,7 +108,7 @@ delete it (keeps the history legible instead of silently vanishing).
 4. **Version metadata kept in sync by hand** — `package.json` and
    `manifest.json`. A repository-integrity test fails if they drift. The
    visible sidebar version was removed on 2026-12-10, eliminating the third
-   copy. Both metadata files currently use `1.13.1`.
+   copy. Both metadata files currently use `1.14.0`.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 5. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep
@@ -117,6 +118,10 @@ delete it (keeps the history legible instead of silently vanishing).
    which switch to plain text before overwriting coloured content.
 
 ## Resolved
+
+- **Writing first sidebar and editor** — 2026-12-10, prepared for 1.14.0.
+  Removed duplicate docked branding, clarified metadata and grouped formatting;
+  placed navigation above and file actions below writing. See ADR-0022.
 
 - **Text-only transformation button** — 2026-12-10, released in 1.13.1. Removed
   the wand icon from Apply transformation at the owner's request.

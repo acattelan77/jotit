@@ -10,7 +10,14 @@ raw datetime string, and have that value flow into the exported frontmatter.
 - Custom picker UI (`panel/date-picker.mjs`, a 42-cell month grid), not the
   native `<input type="date">` picker — gives consistent cross-platform
   styling.
-- Opens/closes via explicit trigger and click-outside-to-close.
+- One compound calendar/date/time button opens the picker. It exposes expanded
+  state and the full selected date/time to assistive technology. There are no
+  separate calendar/now icons in the metadata row.
+- Use current time lives inside the picker, resets the value and displayed
+  month to now. Existing Today and all Chrome date commands remain available.
+- Done/Escape close and restore focus to the trigger; outside click closes
+  without moving focus away from the newly clicked control. Opening focuses
+  the selected day so arrow navigation is immediately available.
 - Material 3 styling: circular day cells, the selected day filled with the
   primary colour, today outlined (`is-today`), "Today" as a text button and
   "Done" as the filled button.

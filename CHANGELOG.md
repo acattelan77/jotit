@@ -7,6 +7,17 @@ and `docs/handoffs/log/`.
 
 ## [Unreleased]
 
+## [1.14.0] — 2026-12-10
+
+### Changed
+
+- Writing first layout in the sidebar and editor: labeled navigation above,
+  grouped editing tools beside the document, and Save as/Save file below.
+- Removed duplicate docked branding; detached windows retain one app header.
+- Clarified note metadata with a labeled title, Lock title checkbox and one
+  date/time trigger. Use current time is inside the picker.
+- Grouped shared formatting controls and labeled Timestamp in both editors.
+
 ## [1.13.1] — 2026-12-10
 
 ### Changed

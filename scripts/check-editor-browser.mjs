@@ -204,24 +204,43 @@ try {
       });
     };
   });
-  assert.equal(await panel.locator("#moreMenu, footer, #versionNumber, #saveFolderBtn").count(), 0);
-  const commandLabels = ["New note", "Library", "Open editor", "Save", "Save as", "Detach panel"];
+  assert.equal(await panel.locator("#moreMenu, #versionNumber, #saveFolderBtn").count(), 0);
+  assert.equal(await panel.locator(".standalone-brand").isVisible(), false, "Chrome supplies the docked brand header");
+  const commandLabels = ["New note", "Library", "Open editor", "Detach panel"];
   for (const width of [320, 380, 520]) {
     await panel.setViewportSize({ width, height: 720 });
-    const buttons = panel.locator(".panel__actions button:visible");
+    const buttons = panel.locator(".panel__header button:visible");
     assert.deepEqual(await buttons.evaluateAll(items => items.map(button => button.getAttribute("aria-label"))), commandLabels);
     const bounds = await buttons.evaluateAll(items => items.map(button => button.getBoundingClientRect().toJSON()));
-    assert.ok(bounds.every(box => box.y === bounds[0].y && box.x >= 0 && box.x + box.width <= width));
-    for (const label of commandLabels) {
-      const button = panel.getByRole("button", { name: label, exact: true });
-      assert.equal(await button.getAttribute("data-label"), label);
-      assert.equal(await button.locator("svg").count(), 1);
-      assert.equal((await button.innerText()).trim(), "");
-    }
+    assert.ok(bounds.every(box => box.y >= bounds[0].y - 4 && box.y <= bounds[0].y + 4 && box.x >= 0 && box.x + box.width <= width));
+    const fileButtons = panel.locator("#panelFileActions button");
+    assert.deepEqual(await fileButtons.evaluateAll(items => items.map(button => button.textContent.trim())), ["Save as", "Save file"]);
+    assert.match(await panel.locator("#saveBtn").innerText(), /Save file/);
+    assert.match(await panel.locator("#saveAsBtn").innerText(), /Save as/);
+    assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById("noteFormatting").scrollWidth <= document.getElementById("noteFormatting").clientWidth), true);
+    const fileBounds = await panel.locator("#panelFileActions").boundingBox();
+    const bodyBounds = await panel.locator("#notes").boundingBox();
+    assert.ok(fileBounds.y >= bodyBounds.y + bodyBounds.height);
+    assert.ok(bodyBounds.height >= 200);
   }
   await panel.setViewportSize({ width: 380, height: 720 });
-  await panel.getByRole("button", { name: "Save as", exact: true }).hover();
-  await panel.waitForFunction(() => getComputedStyle(document.getElementById("saveAsBtn"), "::after").opacity === "1");
+  await panel.locator("#titleLockButton").check();
+  await waitForAsync(panel, async () => (await chrome.storage.local.get("titleLockEnabled")).titleLockEnabled === true);
+  await panel.locator("#titleLockButton").uncheck();
+  await panel.locator("#openDatePicker").click();
+  assert.equal(await panel.locator("#openDatePicker").getAttribute("aria-expanded"), "true");
+  assert.equal(await panel.locator("#setNow").isVisible(), true);
+  await panel.locator("#dateNext").click();
+  await panel.locator("#setNow").click();
+  assert.equal(await panel.locator("#dateGrid .is-selected").getAttribute("data-date"), (await panel.inputValue("#meetingDate")).split("T")[0]);
+  await panel.locator("#timeMinuteInc").click();
+  await waitForAsync(panel, async () => (await chrome.storage.local.get("noteDraft")).noteDraft.meetingDate === document.getElementById("meetingDate").value);
+  await panel.locator("#dateDone").click();
+  assert.equal(await panel.locator("#openDatePicker").getAttribute("aria-expanded"), "false");
+  assert.equal(await panel.locator("#openDatePicker").evaluate(e => e === document.activeElement), true);
+  assert.equal(await panel.locator("#setNow").isVisible(), false);
+  await panel.getByRole("button", { name: "Open editor", exact: true }).hover();
+  await panel.waitForFunction(() => getComputedStyle(document.getElementById("openEditorBtn"), "::after").opacity === "1");
   await mkdir(path.join(root, "artifacts"), { recursive: true });
   await panel.screenshot({ animations: "disabled", path: path.join(root, "artifacts/sidebar-commands.png") });
   await panel.click("#saveBtn");
@@ -241,8 +260,10 @@ try {
   assert.equal(await panel.evaluate(() => window.saveAsClicked && window.saveAsActivation), true);
   await panel.getByRole("button", { name: "Library", exact: true }).click();
   assert.equal(await panel.locator("#libraryView").isVisible(), true);
+  assert.equal(await panel.locator("#panelFileActions").isVisible(), false);
   await panel.getByRole("button", { name: "Library", exact: true }).click();
   assert.equal(await panel.locator("#notesSection").isVisible(), true);
+  assert.equal(await panel.locator("#panelFileActions").isVisible(), true);
   await panel.evaluate(() => {
     window.panelCloseCalls = [];
     chrome.sidePanel.close = async options => {

@@ -1,4 +1,4 @@
-# Jot it! — Design System v3.1 ("Chrome native" / Material 3)
+# Jot it! — Design System v3.2 ("Chrome native" / Material 3)
 
 Reference for anyone (human or AI agent) changing `sidepanel.html` / `sidepanel.css`.
 Goal: stop looking like a separate app bolted onto Chrome's side panel, and start
@@ -8,7 +8,7 @@ Chrome's own UI (bookmarks, reading list, history side panels).
 v2 ("warm, Apple-ish") is preserved for reference in
 `Jot it - New Design System v2 (warm).dc.html`. v3 supersedes it as the target.
 
-## How this is applied (v3.1)
+## How this is applied (v3.2)
 
 The design system is live code, not a hand-copied reference:
 
@@ -22,14 +22,16 @@ The design system is live code, not a hand-copied reference:
    To change a colour, edit a seed or the role table in that script and run
    `npm run tokens` — never edit hex values between the `@generated-tokens`
    markers. `npm test` fails if the generated blocks are stale.
-3. **Components** — icon button, menu, brand lockup, status bar — use the same
-   values in `sidepanel.css` and `editor/editor.css` (see "Shared components").
-4. **Mockups** — `Jot it - New Design System.dc.html` (foundations and
-   components) and `Current - Jot it Sidepanel.dc.html` (side panel and
-   editor screens) style themselves with `design-system/mockups.css`, whose
-   colour blocks the same generator writes (class-scoped `.ds-light` /
-   `.ds-dark`). When a product component changes, update its mirror rule in
-   `mockups.css`. The v2 (warm) mockup is kept unchanged as history.
+3. **Writing first components** — grouped formatting, navigation and file
+   buttons live in `lib/editor-surface.css`; both editors use them. Surface
+   layout belongs in `sidepanel.css` / `editor/editor.css`. See
+   [ADR-0022](../../docs/decisions/0022-writing-first-layout.md) and the
+   [interface spec](../../docs/specs/editor-interface.md).
+4. **Static references** — `Jot it - New Design System.dc.html` and
+   `Current - Jot it Sidepanel.dc.html` preserve the earlier v3.1 foundations
+   and screens, styled with generated `design-system/mockups.css` tokens.
+   These historical screens are not a second specification of the current UI.
+   Use actual browser-check light/dark captures to review Writing first.
 
 Do not invent new colours outside the generated palette. If a new UI element
 needs a colour, add a role to the table in `scripts/design-tokens.mjs`.
@@ -107,17 +109,19 @@ Exact values live in `theme.css` (generated). Palettes: P primary (seed
 These look the same on both surfaces; keep `sidepanel.css` and
 `editor/editor.css` in step when changing one.
 
-- **Brand lockup**: 28px app icon, "Jot it!" 18px/700, then a divider and the
-  surface name ("Notes" / "Editor") 12px/400 `--muted-soft`.
+- **Brand lockup**: retain the existing app icon/wordmark in standalone windows
+  and the full editor. Chrome owns the docked brand header; do not repeat it.
 - **Icon button**: 32px circle, 18px outline icon, 1.8 stroke, `--icon` at
   rest; hover `--surface-ghost-hover` with `--accent-strong` icon.
-  The sidebar places its six note commands beside the brand, with command
-  labels on hover/focus. At widths up to 360px these buttons use 28px circles.
+  Secondary Open editor/Detach actions use icons with hover/focus labels.
+  New note/Library are labeled navigation pills; file actions are labeled pills
+  at the bottom, with Save file filled and Save as quiet.
 - **Menu** (`details.action-menu` > `.menu-panel`): `--surface`, 1px
   `--border-soft`, `--shadow`, 6px padding; items 34px tall, 13px text, 18px
   `--icon` icon, 12px gap, hover `--surface-ghost-hover`; `hr` dividers in
   `--border-soft`. Closes on item, outside click and Escape.
-- **Status bar footer**: full width, 1px `--border-soft` top border, `--bg`,
+- **Status/settings and file actions**: separate groups at the bottom, 1px
+  `--border-soft` divider, `--surface`,
   11px `--muted-soft` text; position/counts and settings. The workspace omits
   routine file-save and recovery labels; failures use its message bar.
 - **Info banner** (editor disk/message bar):
@@ -209,7 +213,7 @@ all of the below live, in both light and dark.
 ## App icon
 
 Keep the current Jot it! logo and extension icons unless a future task
-explicitly asks for a logo redesign. The panel header should use the existing
+explicitly asks for a logo redesign. Standalone panel branding should use the existing
 icon asset without adding gloss, gradients, or extra decorative treatment around
 it.
 

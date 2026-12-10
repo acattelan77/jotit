@@ -14,11 +14,14 @@
       <header class="workspace-header editor-controls">
         <a class="brand" href="editor.html" aria-label="Jot it! Editor"><img src="icons/icon_48.png" width="30" height="30" alt=""><span>Jot it!<small>Editor</small></span></a>
         <button id="quickOpen" class="quick-open" data-icon="search" title="Quick Open — search files (Ctrl/⌘+P)"><span>Search files…</span><kbd data-shortcut="P">Ctrl P</kbd></button>
-        <div class="header-actions"><button id="projectButton" class="project-button" data-icon="folder" title="Projects"><span id="activeProjectName">Projects</span></button><span class="local-label"><span class="local-dot"></span>Local &amp; offline</span><button id="commandPalette" class="icon-button" data-icon="command" aria-label="Commands" title="Command palette (Ctrl/⌘+Shift+P)"></button><button id="openNotes" class="notes-button" data-icon="notes" title="Open Jot it! notes"><span>Notes</span></button></div>
+        <div class="header-actions"><button id="projectButton" class="project-button" data-icon="folder" title="Projects"><span id="activeProjectName">Projects</span></button><button id="commandPalette" class="icon-button" data-icon="command" aria-label="Commands" title="Command palette (Ctrl/⌘+Shift+P)"></button><button id="openNotes" class="notes-button" data-icon="notes" title="Open Jot it! notes"><span>Notes</span></button></div>
       </header>
-      <nav class="actions editor-controls" aria-label="File and editing actions">
-        <button id="toggleExplorer" class="icon-button" data-icon="folder" aria-label="Show or hide files" aria-pressed="false" title="Files — open folder or toggle sidebar"></button>
-        <button id="openLibrary" class="icon-button" data-icon="library" aria-label="Library" title="Library"></button>
+      <nav class="actions editor-controls" aria-label="Navigation and commands">
+        <div class="navigation-actions">
+          <button id="newDocument" class="writing-action writing-action--tonal" data-icon="filePlus" title="New Markdown document">New document</button>
+          <button id="openLibrary" class="writing-action" data-icon="library" title="Library">Library</button>
+          <button id="openFile" class="writing-action" data-icon="file" title="Open file">Open file</button>
+        </div>
         <div class="app-menus">
           <details class="action-menu" id="fileMenu"><summary>File<span data-icon="chevron"></span></summary><div class="menu-panel">
             <button data-command="newDocument" data-icon="filePlus">New document</button>
@@ -28,7 +31,7 @@
             <button data-command="projectButton" data-icon="folder">Projects…</button>
             <button id="recentFolders" data-icon="history">Recent folders…</button><hr>
             <button data-command="saveFile" data-icon="save">Save<kbd data-shortcut="S">Ctrl S</kbd></button>
-            <button id="saveAs" data-icon="saveAs">Save as…</button><hr>
+            <button data-command="saveAs" data-icon="saveAs">Save as…</button><hr>
             <button id="openRecovery" data-icon="restore">Recover replacements…</button>
           </div></details>
           <details class="action-menu" id="editMenu"><summary>Edit<span data-icon="chevron"></span></summary><div class="menu-panel">
@@ -56,21 +59,8 @@
             <button id="applyTextTool" class="primary">Apply transformation</button>
           </div></details>
         </div>
-        <div id="workspaceFormatting" class="formatting-toolbar" role="group" aria-label="Markdown formatting" hidden></div>
-        <!-- New/Open/Save live in the File menu; these hidden buttons are the
-             action targets its data-command items and the palette dispatch to. -->
-        <div class="toolbar-group" hidden>
-          <button id="newDocument" class="icon-button" data-icon="filePlus" aria-label="New document" title="New document"></button>
-          <button id="openFile" class="icon-button secondary-action" data-icon="file" aria-label="Open file" title="Open file"></button>
-          <button id="saveFile" class="primary save-button" data-icon="save" aria-label="Save file" title="Save to file (Ctrl/⌘+S)"><span>Save</span></button>
-        </div>
         <span class="spacer"></span>
-        <div class="toolbar-group document-actions">
-          <button id="find" class="icon-button" data-icon="search" aria-label="Find and replace" title="Find and replace (Ctrl/⌘+F)"></button>
-          <button id="toggleBookmark" class="icon-button secondary-action" data-icon="bookmark" aria-pressed="false" aria-label="Bookmark line" title="Bookmark current line (Ctrl/⌘+F2)"></button>
-          <button id="toggleSplit" class="icon-button" data-icon="split" aria-pressed="false" aria-label="Split editor" title="Toggle split editor"></button>
-          <button id="togglePreview" class="icon-button" data-icon="preview" aria-pressed="false" aria-label="Markdown preview" title="Markdown preview"></button>
-        </div>
+        <button id="toggleExplorer" class="icon-button" data-icon="folder" aria-label="Show or hide files" aria-pressed="false" title="Files — open folder or toggle sidebar"></button>
       </nav>
       <div id="projectFolderBar" class="project-folder-bar" hidden><label>Project folder <select id="projectFolder" aria-label="Project folder"></select></label><span>Search and replacements use the selected folder.</span></div>
       <div class="workspace-body">
@@ -95,6 +85,17 @@
         <div class="document-area">
           <div id="diskBanner" class="disk-banner" role="status" aria-live="polite" hidden><span id="diskNotice"></span><button id="compareDisk">Compare with disk</button><button id="reloadDisk">Reload from disk</button><button id="allowFileAccess" hidden>Allow file access</button><button id="keepLocalEdits">Keep editing</button></div>
           <div id="tabs" class="tabs" role="tablist" aria-label="Open documents"></div>
+          <nav class="document-toolbar editor-controls" aria-label="Document editing tools">
+            <span class="document-tools-label">Document tools</span>
+            <div id="workspaceFormatting" class="formatting-toolbar" role="group" aria-label="Markdown formatting" hidden></div>
+            <span class="spacer"></span>
+        <div class="toolbar-group document-actions">
+          <button id="find" class="icon-button" data-icon="search" aria-label="Find and replace" title="Find and replace (Ctrl/⌘+F)"></button>
+          <button id="toggleBookmark" class="icon-button secondary-action" data-icon="bookmark" aria-pressed="false" aria-label="Bookmark line" title="Bookmark current line (Ctrl/⌘+F2)"></button>
+          <button id="toggleSplit" class="icon-button" data-icon="split" aria-pressed="false" aria-label="Split editor" title="Toggle split editor"></button>
+          <button id="togglePreview" class="icon-button" data-icon="preview" aria-pressed="false" aria-label="Markdown preview" title="Markdown preview"></button>
+        </div>
+          </nav>
           <div id="editorRow" class="editor-row">
             <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div id="editor" role="tabpanel" aria-label="Document editor"></div></section>
             <section id="secondaryPane" class="editor-pane" hidden><label class="pane-label">Right pane <select id="secondaryDocument" aria-label="Right pane document"></select></label><div id="secondaryEditor" role="tabpanel" aria-label="Second document editor"></div></section>
@@ -103,13 +104,19 @@
           <section id="comparison" hidden aria-label="Document comparison"><div class="compare-controls"><label>Left <select id="compareLeft"></select></label><label>Right <select id="compareRight"></select></label><span>Read-only snapshots</span><button id="closeComparison">Close comparison</button></div><div id="mergeView"></div></section>
         </div>
       </div>
-      <footer class="statusbar editor-controls">
+      <footer class="workspace-footer editor-controls">
+        <div class="statusbar" role="group" aria-label="Document settings">
         <button id="checkDiskChanges" class="icon-button" data-icon="refresh" aria-label="Check disk changes" title="Check visible files for external changes"></button>
         <span id="macroState" class="macro-state" role="status" hidden></span><span class="spacer"></span><span id="position"></span>
         <label class="status-setting"><span class="sr-only">Language</span><select id="language" aria-label="Document language" title="Document language"></select></label>
         <label class="status-setting"><span class="sr-only">Indentation</span><select id="indent" aria-label="Indentation" title="Indentation"><option value="2">Spaces: 2</option><option value="4">Spaces: 4</option><option value="tab">Tabs</option></select></label>
         <span id="encoding"></span><button id="wrap" class="icon-button" data-icon="wrap" aria-pressed="false" aria-label="Word wrap" title="Toggle word wrap"></button>
         <div id="editorZoom" class="editor-zoom" role="group" aria-label="Editor text zoom"></div>
+        </div>
+        <div class="writing-file-actions" role="group" aria-label="File actions">
+          <button id="saveAs" class="writing-action" data-icon="saveAs" title="Choose a file name and location">Save as</button>
+          <button id="saveFile" class="writing-action writing-action--primary" data-icon="save" title="Save to file (Ctrl/⌘+S)">Save file</button>
+        </div>
       </footer>
       <input id="fileInput" type="file" multiple hidden>
     </main>

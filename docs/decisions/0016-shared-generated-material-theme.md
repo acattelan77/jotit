@@ -4,6 +4,9 @@ Status: Accepted
 Date: 2026-12-07
 Amends: [0014](0014-compact-editor-interface.md) (font and colour tokens)
 
+Layout amended by [0022](0022-writing-first-layout.md): navigation, editing
+and file actions follow the owner-approved Writing first design.
+
 ## Context
 
 The side panel (Material 3, Roboto, pill fields, circular icon buttons) and the

@@ -34,7 +34,7 @@ pressed with no listening panel is a no-op.
 
 The manifest registers commands for these stable UI actions:
 
-- Header and metadata: new note, Save, Save As, library, detach/reattach,
+- Navigation, file actions and metadata: new note, Save, Save As, library, detach/reattach,
   context-title lock, date-picker open, and set date/time to now.
 - Date-picker controls: previous/next month, today, close, and each hour/minute
   increment or decrement.

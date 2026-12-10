@@ -538,8 +538,13 @@ disclosure menus. `interface.mjs` forwards menu mirrors synchronously to existin
 button handlers and observes disabled/pressed attributes to keep them aligned.
 Header, menu, toolbar and status controls share the batch mutation lock. Explorer
 collapse uses an in-memory CSS class; selecting a folder resets it. A resize
-observer keeps the active tab within its scroll strip. The two editing surfaces use the same disclosure-menu interaction and formatting controls. The editor stylesheet
+observer keeps the active tab within its scroll strip. The two editing surfaces use the same grouped Markdown formatting controls and
+shared navigation/file-button styles in `lib/editor-surface.css`. The editor stylesheet
 uses the shared `theme.css` (Roboto, generated tokens); no external assets or storage changes.
+[ADR-0022](decisions/0022-writing-first-layout.md) separates top navigation,
+note/document context, source-local editing tools and bottom file actions. The
+sidebar suppresses its internal brand only when docked; title locking still uses
+`titleLockEnabled`, and the custom date picker still writes `meetingDate`.
 See [editor-interface.md](specs/editor-interface.md) for interaction behavior.
 
 

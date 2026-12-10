@@ -1,0 +1,45 @@
+# 0022. Writing first across the sidebar and workspace
+
+Status: Accepted
+Date: 2026-12-10
+Amends: [0014](0014-compact-editor-interface.md), [0016](0016-shared-generated-material-theme.md), [0019](0019-direct-note-commands-and-editor-library.md)
+
+## Context
+
+The owner found the sidebar header confusing and selected the Writing first
+mockup. Chrome already supplies the docked brand header; repeating it and
+mixing navigation, exports, title locking and date actions with formatting
+obscured their different purposes. The owner also requested matching logic
+and style in the full editor.
+
+## Decision
+
+- Separate navigation at the top, note/document details, editing controls beside
+  the source and explicit file actions at the bottom. Keep one-click access to
+  all existing commands. Native File menu mirrors and the command palette stay.
+- Rely on Chrome's brand header when docked. Keep one internal brand in detached
+  windows and the workspace. Label New note/Library and bottom Save as/Save file;
+  use icons/tooltips for secondary workspace navigation.
+- Use a labeled title, native Lock title checkbox and one compound date trigger.
+  Keep the existing custom picker and commands; put Use current time inside it.
+  Expose expanded state, selected date/time and keyboard focus restoration.
+- Share grouped text/list/code formatting and a labeled Timestamp action through
+  the existing formatting toolbar module and editor-surface stylesheet. Keep
+  established tokens, fonts, editor behavior and source-based Markdown.
+- Move the editor's formatting/local tools below its document tabs and its
+  Save as/Save file actions to the footer. Opening, Library and New document are
+  labeled navigation actions. Preserve file picker user activation and all
+  disabled-state mirrors/mutation locks.
+- Treat the old v3.1 static screens as historical references rather than a second
+  live UI specification. The interface spec and actual shared components own the
+  current layout; browser checks produce light/dark presentation captures.
+
+## Consequences
+
+The command placement in ADR-0019 is superseded; its note identity, Library
+integration and remembered destination behavior remain. Metadata and settings
+use no new storage keys or messages. No dependencies or permissions are added.
+Save still explicitly exports/writes a file; autosave remains silent and local.
+The footer uses some vertical space, while removing duplicate branding and form
+chrome returns it to writing. On narrow screens tool groups wrap, keeping every
+formatting command available. Native Mac/Windows prompts remain release checks.

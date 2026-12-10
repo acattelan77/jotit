@@ -44,8 +44,9 @@ search and replace, and local recovery copies, all working offline.
 ## Text and code editor
 
 Click the **Open editor** icon in the side panel to open the full-tab workspace. The
-**File** menu has **New document**, **Open file**, **Open folder**, **Save** and
-**Save as** for plain text and code files; Ctrl/⌘+S also saves. Document tabs
+navigation labels **New document**, **Library** and **Open file**; **Save as** and
+**Save file** sit at the bottom. The **File** menu also offers folder/file
+commands, and Ctrl/⌘+S saves. Document tabs
 keep separate undo histories. The editor has line numbers, code folding,
 multiple cursors, bracket matching, autocomplete, regex find/replace and go to
 line. Language, indentation and wrapping are set per document in the status bar.
@@ -234,7 +235,7 @@ Requires Chrome 116 or newer.
 4. Select text on a webpage while Jot it! is open, then click **Add selection**
    to insert it into the note with its page link.
 5. Paste an image into the editor when you want it included with the note.
-6. Use the header's **Save** icon to export directly to
+6. Use the bottom **Save file** button to export directly to
    Downloads, or **Save as…** to choose
    a destination folder when Chrome's folder picker is available. Notes with
    images export as a self-contained folder for Obsidian. Saving is

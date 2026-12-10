@@ -12,7 +12,7 @@ its latest body and caret; an ordinary file leaves the existing sidebar draft
 selected. Other workspace documents remain in recovery for the next editor
 opening. Failed saving, synchronization or sidebar opening keeps the editor
 open with an error. It never opens a standalone Notes tab as a fallback.
-The editor's **Library** button opens a searchable list of the same saved notes,
+The editor's labeled **Library** navigation button opens a searchable list of the same saved notes,
 without another page. Search covers titles, bodies and source pages. Pinned
 notes appear first, then recently updated notes. Selecting one opens or reuses
 its linked Markdown document without replacing other open text. Empty and

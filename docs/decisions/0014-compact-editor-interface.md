@@ -5,6 +5,9 @@ Date: 2026-12-03
 Extends: [0011](0011-codemirror-workspace.md), [0013](0013-daily-navigation-and-external-file-checks.md)
 Amended by: [0016](0016-shared-generated-material-theme.md) (Roboto and shared theme tokens replace Inter and the editor palette)
 
+Layout amended by [0022](0022-writing-first-layout.md): navigation, editing
+and file actions follow the owner-approved Writing first design.
+
 ## Context
 
 The growing flat toolbar makes everyday editing difficult to scan, consumes

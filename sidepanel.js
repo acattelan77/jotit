@@ -166,11 +166,7 @@ const loadDebugFlag = () => {
 
 const updateTitleLockButton = () => {
   if (!titleLockButton) return;
-  titleLockButton.classList.toggle("is-locked", state.title.locked);
-  const label = state.title.locked ? "Unlock context title" : "Lock context title";
-  titleLockButton.setAttribute("aria-label", label);
-  titleLockButton.setAttribute("title", label);
-  titleLockButton.dataset.label = state.title.locked ? "Unlock" : "Lock";
+  titleLockButton.checked = state.title.locked;
 };
 
 const setStatus = (message, timeoutMs = 0) => {
@@ -610,7 +606,7 @@ const datePickerController = createDatePicker({
     hourValue: timeHourValue,
     minuteValue: timeMinuteValue,
   },
-  formatDateTime,
+  formatDateTime: date => `${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date)} · ${new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(date)}`,
   onChange: debouncedSaveDraft,
 });
 
@@ -1009,6 +1005,8 @@ const setLibraryViewOpen = (open) => {
   if (libraryView) libraryView.hidden = !open;
   if (metaSection) metaSection.hidden = open;
   if (notesSection) notesSection.hidden = open;
+  document.getElementById("panelFileActions").hidden = open;
+  if (open) datePickerController.close();
   libraryToggleBtn?.classList.toggle("active", open);
   libraryToggleBtn?.setAttribute("aria-pressed", String(open));
   const sectionLabel = document.getElementById("panelSectionLabel");

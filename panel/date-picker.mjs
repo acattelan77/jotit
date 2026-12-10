@@ -36,6 +36,7 @@ export const createDatePicker = ({
   const updateDisplay = () => {
     const parsed = parseDateValue(input.value);
     display.textContent = parsed ? formatDateTime(parsed) : "";
+    if (parsed) openButton?.setAttribute("aria-label", `Edit note date and time: ${parsed.toLocaleString()}`);
   };
 
   const setValue = (date, { notify = true } = {}) => {
@@ -112,19 +113,24 @@ export const createDatePicker = ({
     open = true;
     picker.classList.add("is-open");
     picker.setAttribute("aria-hidden", "false");
+    openButton?.setAttribute("aria-expanded", "true");
     const selected = getSelectedDate();
     pickerMonth = new Date(selected.getFullYear(), selected.getMonth(), 1);
     render();
+    grid?.querySelector(".is-selected")?.focus?.();
   };
 
   const closePicker = () => {
     open = false;
     picker.classList.remove("is-open");
     picker.setAttribute("aria-hidden", "true");
+    openButton?.setAttribute("aria-expanded", "false");
   };
 
   const setNow = () => {
-    setValue(now());
+    const current = now();
+    setValue(current);
+    pickerMonth = new Date(current.getFullYear(), current.getMonth(), 1);
     render();
   };
 
@@ -188,18 +194,20 @@ export const createDatePicker = ({
   };
 
   openButton?.addEventListener("click", openPicker);
-  display?.addEventListener("click", openPicker);
-  display?.addEventListener("keydown", (event) => {
+  if (!openButton?.contains?.(display)) {
+    display?.addEventListener("click", openPicker);
+    display?.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       openPicker();
     }
-  });
+    });
+  }
   previousButton?.addEventListener("click", () => shiftMonth(-1));
   nextButton?.addEventListener("click", () => shiftMonth(1));
   grid?.addEventListener("keydown", handleGridKeydown);
   todayButton?.addEventListener("click", setToday);
-  doneButton?.addEventListener("click", closePicker);
+  doneButton?.addEventListener("click", () => { closePicker(); openButton?.focus?.(); });
   setNowButton?.addEventListener("click", setNow);
   hourDecreaseButton?.addEventListener("click", () => adjustTime({ hourDelta: -1 }));
   hourIncreaseButton?.addEventListener("click", () => adjustTime({ hourDelta: 1 }));
@@ -224,7 +232,7 @@ export const createDatePicker = ({
     closePicker();
   });
   documentRef.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && open) closePicker();
+    if (event.key === "Escape" && open) { closePicker(); openButton?.focus?.(); }
   });
 
   return {

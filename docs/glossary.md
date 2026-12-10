@@ -151,3 +151,6 @@ to the module that owns it. Avoid circular imports and one-function files.
   handles. The **Loose workspace** is the original workspace outside a project.
 - **Project folder** — one selected root from a named project's folder group;
   it defines the current tree, Quick Open and disk-search/replacement scope.
+
+- **Writing first** — the shared layout: top navigation, note/document context,
+  editing tools beside the source and explicit file actions at the bottom.

@@ -26,7 +26,10 @@ try {
   const content = page.locator("#editor .cm-content");
   assert.equal(await page.locator("#primaryLabel").isVisible(), false, "Do not repeat a scratch filename below its tab");
   assert.equal(await page.locator(".icon-button").evaluateAll(buttons => buttons.every(button => button.getAttribute("aria-label") && button.title && button.querySelector('svg[aria-hidden="true"]'))), true);
-  assert.equal(await page.locator("#openLibrary").evaluate(button => button.previousElementSibling.id === "toggleExplorer" && button.nextElementSibling.querySelector("#fileMenu") !== null), true);
+  assert.equal(await page.locator("#openLibrary").evaluate(button => button.closest(".navigation-actions") !== null), true);
+  assert.equal(await page.locator("#workspaceFormatting").evaluate(button => button.closest(".document-toolbar") !== null), true);
+  assert.equal(await page.locator("#saveFile").evaluate(button => button.closest(".workspace-footer") !== null), true);
+  assert.equal(await page.locator("#saveAs").isVisible(), true);
   await page.getByRole("button", { name: "Library", exact: true }).click();
   await page.waitForFunction(() => document.getElementById("navigationStatus").textContent.includes("No saved notes yet"));
   await page.keyboard.press("Escape");
@@ -114,7 +117,7 @@ export function startEditor(container) {
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-light.png"), fullPage: true });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-dark.png"), fullPage: true });
-  for (const width of [375, 480, 768, 1280, 2048]) {
+  for (const width of [320, 375, 480, 768, 1280, 2048]) {
     await page.setViewportSize({ width, height: 960 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector(".actions").scrollWidth <= document.querySelector(".actions").clientWidth), true, `No toolbar/page overflow at ${width}px`);
     assert.ok((await content.boundingBox()).height >= 200, `Writing area remains useful at ${width}px`);
@@ -136,6 +139,11 @@ export function startEditor(container) {
   await page.locator("#newMarkdown").click();
   await page.waitForFunction(() => /Untitled \d+\.md$/.test(document.querySelector('[role="tab"][aria-selected="true"]')?.textContent));
   assert.equal(await page.locator("#workspaceFormatting").isVisible(), true);
+  await content.focus(); await page.keyboard.insertText("# Project notes\n\n- Keep navigation above the document\n- Keep file actions below it\n");
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/writing-first-editor-markdown-light.png"), fullPage: true });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/writing-first-editor-markdown-dark.png"), fullPage: true });
+  await page.emulateMedia({ colorScheme: "light" });
   await page.evaluate(async () => {
     await NoteLibrary.putEntry({ id: "library-ui-note", title: "Project notes", notes: "# Project notes\n\nSearchable body marker.\n",
       meetingDate: "2026-12-10T11:00", createdAt: 1, updatedAt: 1, pinned: true, pageHistory: [] });
@@ -163,8 +171,42 @@ export function startEditor(container) {
   await page.keyboard.press("Escape");
   assert.match(await content.innerText(), /Continued from Library/);
   await page.evaluate(() => { NoteLibrary.listEntries = window.originalListEntries; });
+  const sidebar = await context.newPage();
+  await sidebar.setViewportSize({ width: 380, height: 720 });
+  await sidebar.goto(`chrome-extension://${new URL(worker.url()).hostname}/sidepanel.html`);
+  await sidebar.waitForSelector("#notes .cm-content");
+  for (const width of [320, 380, 520]) {
+    await sidebar.setViewportSize({ width, height: 720 });
+    await sidebar.locator("#openDatePicker").click();
+    const picker = await sidebar.locator("#datePicker").boundingBox();
+    assert.ok(picker.x >= 0 && picker.x + picker.width <= width && picker.y + picker.height <= 720);
+    await sidebar.keyboard.press("Escape");
+    assert.equal(await sidebar.locator("#openDatePicker").evaluate(e => e === document.activeElement), true);
+  }
+  await sidebar.setViewportSize({ width: 380, height: 720 });
+  await sidebar.locator("#meetingName").fill("Project notes");
+  await sidebar.getByRole("textbox", { name: "Notes", exact: true }).fill("# Next steps\n\n- Review the layout\n- Keep the same note in sync\n");
+  await sidebar.screenshot({ animations: "disabled", path: path.join(root, "artifacts/writing-first-sidebar-light.png") });
+  await sidebar.emulateMedia({ colorScheme: "dark" });
+  await sidebar.screenshot({ animations: "disabled", path: path.join(root, "artifacts/writing-first-sidebar-dark.png") });
+  await waitForAsync(sidebar, async () => (await chrome.storage.local.get("noteDraft")).noteDraft?.notes.includes("Keep the same note in sync"));
+  await sidebar.close();
+  const detached = await context.newPage();
+  await detached.setViewportSize({ width: 380, height: 720 });
+  await detached.goto(`chrome-extension://${new URL(worker.url()).hostname}/sidepanel.html?standalone=1`);
+  await detached.waitForSelector("#notes .cm-content");
+  assert.equal(await detached.locator(".standalone-brand").isVisible(), true);
+  assert.equal(await detached.locator("#attachWindow").isVisible(), true);
+  assert.equal(await detached.locator("#openWindow").isVisible(), false);
+  assert.equal(await detached.locator("#saveBtn").isVisible(), true);
+  assert.match(await detached.getByRole("textbox", { name: "Notes", exact: true }).innerText(), /Keep the same note in sync/);
+  const detachedFooter = await detached.locator("#panelFileActions").boundingBox();
+  assert.ok(detachedFooter.y + detachedFooter.height <= 720);
+  assert.equal(await detached.locator(".standalone-brand").count(), 1);
+  await detached.screenshot({ animations: "disabled", path: path.join(root, "artifacts/writing-first-detached.png") });
+  await detached.close();
   assert.deepEqual(errors, [], "No console, page or CSP errors"); assert.deepEqual(requests, [], "No HTTP requests");
-  console.log("Interface flows passed: menu keyboard/focus/dismissal, disabled action mirrors, picker activation, bookmark synchronization, explorer toggle, icons, and 375–2048px layouts.");
+  console.log("Interface flows passed: menu keyboard/focus/dismissal, disabled action mirrors, picker activation, bookmark synchronization, explorer toggle, icons, and 320–2048px layouts.");
 } catch (error) {
   await mkdir(path.join(root, "artifacts"), { recursive: true });
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/interface-failure.png"), fullPage: true }).catch(() => {});

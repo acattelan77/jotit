@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Jot it!",
-  "version": "1.13.1",
+  "version": "1.14.0",
   "description": "Quick notes while you browse, plus a local text and code editor.",
   "minimum_chrome_version": "116",
   "action": {

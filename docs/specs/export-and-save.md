@@ -35,8 +35,8 @@ they're easy to regress:
 
 ## Save vs. Save As
 
-Both are icon buttons directly in the panel header, with command labels on
-hover and keyboard focus. Notes still autosave to the library.
+Both are labeled buttons at the bottom of the panel: Save file and Save as.
+Notes continue to autosave to the library; these buttons explicitly export a file.
 
 Both paths use `exportService.prepareNoteExport()`
 (`panel/export-service.mjs`) to build form data, filename, Markdown,

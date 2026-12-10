@@ -2,46 +2,55 @@
 
 ## Layout and discovery
 
-The app bar contains the brand, Quick Open file search, command palette, Projects and
-Notes. A compact action row contains File, Edit, View and Tools menus, explorer
-toggle, Library button and frequent edit controls. Library sits between the
-folder toggle and File. It opens a searchable note list in the navigation
-dialog; selecting a note opens or reuses its linked Markdown document.
-See [editor-workspace.md](editor-workspace.md).
-New document, Open file and Save are not
-duplicated on the toolbar; they are reached through the File menu, Mod+S and the
-command palette. Language, indentation and wrapping are
-per-document controls in the status bar. Routine file-save and local-recovery
-labels are omitted; failures still appear as persistent error messages.
-The status bar has − and + controls for text zoom from 75% to 200%.
-Clicking the percentage resets it to 100%. Zoom applies to the writing area
-in both split panes and comparison views. The sidebar shares the setting,
-which persists locally across reloads.
+[ADR-0022](../decisions/0022-writing-first-layout.md) separates four purposes:
+navigation, note/document details, editing controls and explicit file actions.
+Both surfaces use shared Material tokens, Roboto, pill navigation/file buttons,
+circular secondary icons and grouped formatting controls. Save as and Save file
+remain visible at the bottom; saving to disk stays distinct from silent recovery.
 
-File offers new Markdown documents, opening, projects, recent folders,
-saving and replacement recovery. Edit
-offers finding, line navigation, bookmarks and copying selections to notes.
-View offers explorer, split, Markdown preview, comparison, wrapping and disk checks.
-Tools opens snippets/templates and macro recording/library, and exposes
-undoable transformations with an explanation of selection/document scope.
-Apply transformation uses a text-only button.
-The command palette also exposes the standard workspace operations.
-A vertical divider after Tools separates the shared Markdown formatting
-controls. The toolbar follows the active document in split view and appears
-for `.md` and `.markdown` files. Changing syntax highlighting alone leaves
-the toolbar availability tied to the file format. At narrow widths the
-formatting controls can wrap to another row.
+### Sidebar
 
-Tab icons and a small dirty indicator distinguish documents without a text
-bullet in the filename. Unsaved status has an accessible description. Keep the
-active tab visible after activation and container resizing. Single scratch
-documents do not repeat their filename in a second row. Folder files may show
-their relative path; split panes retain their identifying labels.
+Chrome supplies the docked brand header, so the app does not repeat it. Detached
+windows retain one internal Jot it! brand. New note and Library are labeled at
+the top; Open editor and Detach/Reattach remain adjacent icons with hover/focus
+labels. No navigation command is hidden in a sandwich menu.
 
-The explorer toggle opens a folder when none is selected, using the original
-click activation. Otherwise it hides/shows the existing explorer without closing
-the folder or documents. Selecting/reconnecting a folder shows its explorer.
-Explorer collapse is temporary, not a persisted folder or document setting.
+Note title has a visible label and an editable heading. Lock title is a native
+checkbox retaining the existing stored title-lock behavior. One calendar/date/time
+button opens the existing picker; Use current time is inside that picker.
+See [date-time-picker.md](date-time-picker.md). The formatting bar sits below
+metadata/capture, directly above the source. Its groups are Text style, Lists,
+Code and highlighting, followed by a labeled Timestamp action. Narrow widths
+wrap groups without dropping commands. Counts/zoom sit below the source and
+Save as/Save file below those. The footer has no destination/version display.
+Library hides current-note metadata, source and file actions while open.
+
+### Full editor
+
+The app bar has one brand, Quick Open, Projects, Commands and Notes. A separate
+navigation row labels New document, Library and Open file, followed by native
+File/Edit/View/Tools menus and the explorer toggle. Library opens the existing
+searchable linked-note palette; identity and synchronization are unchanged.
+
+Document tabs identify the active note/file. The grouped Markdown formatting bar
+and Find/Bookmark/Split/Preview controls sit directly below the tabs, next to the
+writing area. Formatting availability still follows `.md`/`.markdown` filenames;
+syntax highlighting alone does not enable note formatting. Code documents show
+their document tools without a blank formatting group. A comparison temporarily
+hides source formatting. Advanced menu commands, Tools snippets/macros/text
+transformations and the command palette remain available. Apply transformation
+is text only.
+
+The bottom footer separates document settings (position, language, indentation,
+encoding, wrapping and zoom) from Save as/Save file. File menu entries mirror
+these visible action buttons. No routine saved/recovery label is shown; errors
+and explicit file-save feedback remain. Layouts wrap and stack at narrow widths.
+
+Each tab keeps its icon, accessible dirty indicator and scroll visibility;
+scratch documents do not repeat their filename in a second row. Relative file
+paths and split-pane labels remain useful document context. Explorer collapse
+changes visibility without closing folders or documents. Text zoom remains
+shared across both surfaces and persists locally, from 75% to 200%.
 
 ## Interaction and accessibility
 
@@ -76,7 +85,7 @@ before interacting with relocated controls.
 
 ## Productivity controls
 
-Preview has an eye icon beside Split, mirrored in View. Projects has an app-bar
+Preview has an eye icon beside Split in the document toolbar, mirrored in View. Projects has an app-bar
 button (icon only on narrow screens), a File entry and palette entry. A compact
 folder selector appears for grouped project folders and states the search scope.
 Snippet, macro and project managers use labeled native dialogs, error regions,
