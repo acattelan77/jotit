@@ -1,4 +1,5 @@
-export const WRITING_ACTIONS = { reorganize: "Reorganize", proofread: "Proofread", shorten: "Shorten" };
+import { writingPreservationIssues } from "./writing-preservation.mjs";
+export const WRITING_ACTIONS = { reorganize: "Reorganize", proofread: "Proofread", shorten: "Shorten (experimental)" };
 export const WRITING_LANGUAGES = { en: "English", it: "Italiano" };
 export const MAX_WRITING_INPUT = 3000, MAX_WRITING_OUTPUT = 12000;
 
@@ -55,6 +56,8 @@ export function preserveWritingEdges(source, proposed) {
 export function acceptedWritingChange(target, id, documentText, proposed) {
   if (!target || target.id !== id || target.documentText !== documentText) throw new Error("The document changed since this suggestion was created. Generate a new suggestion to review the latest text.");
   validateWritingResult(proposed, "stop");
+  const issues = writingPreservationIssues(target, proposed);
+  if (issues.length) throw new Error(`Cannot accept this suggestion. ${issues.join(" ")} Generate a new suggestion; your text is unchanged.`);
   return { from: target.from, to: target.to, insert: proposed };
 }
 

@@ -3,19 +3,20 @@ import { EditorView } from "@codemirror/view";
 import { MergeView } from "@codemirror/merge";
 import { isolateHistory } from "@codemirror/commands";
 import { sourceEditorExtensions, proseTypography } from "./source-editor.mjs";
-import { GEMMA } from "./gemma-config.mjs";
-import { createGemmaClient } from "./gemma-client.mjs";
+import { WRITING_MODEL } from "./writing-model-config.mjs";
+import { createWritingClient } from "./writing-client.mjs";
 import { writingTarget, acceptedWritingChange, preserveWritingEdges, writingReviewWarnings } from "./writing-proposals.mjs";
+import { writingPreservationIssues } from "./writing-preservation.mjs";
 
-export function createWritingTools({ getContext, client = createGemmaClient() }) {
+export function createWritingTools({ getContext, client = createWritingClient() }) {
   const $ = id => document.getElementById(id), dialog = $("writingDialog");
-  let target, proposed, comparison, cached = false, ready = false, busy = false, epoch = 0;
+  let target, proposed, comparison, preservationIssues = [], cached = false, ready = false, busy = false, epoch = 0;
   const status = (text, error = false) => { $("writingStatus").textContent = text; $("writingStatus").classList.toggle("error", error); };
   function controls() {
-    $("writingLoad").textContent = ready ? "Model ready" : cached ? "Load cached model" : "Download model · 601 MB";
+    $("writingLoad").textContent = ready ? "Model ready" : cached ? "Load cached model" : `Download model · ${(WRITING_MODEL.downloadMB / 1000).toFixed(2)} GB`;
     $("writingLoad").disabled = busy || ready;
     $("writingGenerate").disabled = busy || !ready || !target;
-    $("writingAccept").disabled = busy || !proposed;
+    $("writingAccept").disabled = busy || !proposed || preservationIssues.length > 0;
     $("writingStop").hidden = !busy;
     $("writingUnload").disabled = busy || !ready;
     $("writingRemove").disabled = busy;
@@ -24,7 +25,7 @@ export function createWritingTools({ getContext, client = createGemmaClient() })
     dialog.setAttribute("aria-busy", String(busy));
   }
   function discard() {
-    proposed = null; comparison?.destroy(); comparison = null;
+    proposed = null; preservationIssues = []; comparison?.destroy(); comparison = null;
     $("writingComparison").replaceChildren(); $("writingReview").hidden = true;
     controls();
   }
@@ -45,7 +46,12 @@ export function createWritingTools({ getContext, client = createGemmaClient() })
         status(progress.text);
       });
       if (token === epoch && dialog.open) onComplete(result);
-    } catch (error) { if (token === epoch && dialog.open) status(error.message, true); }
+    } catch (error) {
+      if (token === epoch && dialog.open) {
+        if (command === "generate") discard();
+        status(error.message, true);
+      }
+    }
     finally { if (token === epoch) { busy = false; controls(); } }
   }
   function stop() {
@@ -63,7 +69,8 @@ export function createWritingTools({ getContext, client = createGemmaClient() })
     status("Generating on this device. Your text is unchanged…");
     perform("generate", { action: $("writingAction").value, language: $("writingLanguage").value, text: target.source }, result => {
       proposed = preserveWritingEdges(target.source, result.text);
-      $("writingWarnings").textContent = writingReviewWarnings(target.source, proposed, $("writingLanguage").value).join(" ");
+      preservationIssues = writingPreservationIssues(target, proposed);
+      $("writingWarnings").textContent = [...preservationIssues, ...writingReviewWarnings(target.source, proposed, $("writingLanguage").value)].join(" ");
       $("writingWarnings").hidden = !$("writingWarnings").textContent;
       const extensions = label => [sourceEditorExtensions(label), proseTypography, EditorState.readOnly.of(true), EditorView.editable.of(false), EditorView.lineWrapping];
       $("writingReview").hidden = false;
@@ -73,7 +80,7 @@ export function createWritingTools({ getContext, client = createGemmaClient() })
         highlightChanges: true, gutter: true,
       });
       $("writingSummary").textContent = `${target.source.length.toLocaleString()} → ${proposed.length.toLocaleString()} characters · ${(result.elapsedMs / 1000).toFixed(1)} seconds`;
-      status(proposed === target.source ? "The model suggested no changes." : "Review the changes. Accept applies the complete revision; Reject keeps your original text.");
+      status(preservationIssues.length ? "Acceptance blocked: Markdown content was lost or changed. Reject this proposal or generate a new suggestion." : proposed === target.source ? "The model suggested no changes." : "Review the changes. Accept applies the complete revision; Reject keeps your original text.", preservationIssues.length > 0);
       if (proposed === target.source) proposed = null;
     });
   };
@@ -94,7 +101,8 @@ export function createWritingTools({ getContext, client = createGemmaClient() })
     discard(); client.stop(); ready = false; status("Removing downloaded model data…");
     perform("remove", {}, result => { cached = result.cached; status("Downloaded model data removed. Your notes are unchanged."); });
   };
-  for (const id of ["writingAction", "writingLanguage"]) $(id).onchange = () => { discard(); status("Generate a new suggestion with these settings."); };
+  const actionHelp = () => { $("writingActionHelp").hidden = $("writingAction").value !== "shorten"; };
+  for (const id of ["writingAction", "writingLanguage"]) $(id).onchange = () => { discard(); actionHelp(); status("Generate a new suggestion with these settings."); };
   dialog.addEventListener("close", () => {
     if (busy) stop(); else epoch++;
     discard(); target = null; getContext().view?.focus();
@@ -105,8 +113,8 @@ export function createWritingTools({ getContext, client = createGemmaClient() })
     discard(); target = null;
     try { capture(); status("Choose an action and language. Suggestions are never applied automatically."); }
     catch (error) { status(error.message, true); }
-    $("writingModel").textContent = GEMMA.label;
-    dialog.showModal(); controls();
+    $("writingModel").textContent = WRITING_MODEL.label;
+    dialog.showModal(); actionHelp(); controls();
     // Cache lookup has no download and does not initialize a GPU model.
     if (!ready) perform("status", {}, result => { cached = result.cached; });
   } };

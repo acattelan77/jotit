@@ -161,7 +161,8 @@
 - [ ] Confirm `PRIVACY.md` matches actual behavior, including the note
   library (IndexedDB, on-device only, retained until deleted or uninstalled).
 - [ ] Confirm the extension still makes no background network requests, aside
-  from user-initiated downloads of explicitly pasted web image attachments.
+  from explicit model-data downloads and user-initiated downloads of pasted web
+  image attachments. Model inference and cached loading must stay offline.
 - [ ] Confirm no analytics or tracking code is present.
 - [ ] Confirm image paste still rejects SVG and arbitrary pasted HTML.
 - [ ] Verify every permission is still needed:
@@ -253,11 +254,14 @@
 ## Local writing prototype
 
 - [ ] Verify ordinary editing starts with no model requests. Open Tools → Local
-  writing tools; inspect model identity, size, source, terms and explicit download.
-- [ ] Run `npm run test:gemma` on supported hardware; review all English/Italian
+  writing tools; inspect model identity, size, source, license and explicit download.
+- [ ] Run `npm run test:writing-model` on supported hardware; review all English/Italian
   outputs and timings. Inference and cached loads must work without network.
 - [ ] Check read-only diff, Reject/Escape, Accept/undo, selected-text boundaries,
   stale-source refusal, Stop, interrupted download retry, unload and cache removal.
+- [ ] Verify SmolLM3 identity, the ~1.75 GB optional download and experimental
+  Shorten label/help. Reject proposals that lose Markdown link/image destinations
+  or alter/remove code blocks and inline code; valid proposals retain accept/undo.
 - [ ] Confirm unsupported GPU/cache/download failures keep notes intact; no cloud fallback.
 - [ ] Confirm all bundled executable WASM stays local, runtime hash matches and
   third-party/runtime notices are included in the release package.

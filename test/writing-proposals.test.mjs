@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { writingTarget, writingMessages, validateWritingResult, acceptedWritingChange, preserveWritingEdges, MAX_WRITING_INPUT } from "../editor/writing-proposals.mjs";
-import { createGemmaClient } from "../editor/gemma-client.mjs";
-import { GEMMA, gemmaAppConfig } from "../editor/gemma-config.mjs";
+import { createWritingClient } from "../editor/writing-client.mjs";
+import { WRITING_MODEL, writingAppConfig, modelDataFile, reviewedModelText } from "../editor/writing-model-config.mjs";
 
 test("writing targets preserve exact selections and never silently truncate", () => {
   const text = "Before\nCaffè e tè.\nAfter";
@@ -41,7 +41,7 @@ test("acceptance checks document identity and exact source; only the captured ra
 });
 test("client cancellation rejects pending work and ignores late replies", async () => {
   class Worker extends EventTarget { postMessage(message) { this.last = message; } terminate() { this.terminated = true; } }
-  const workers = [], client = createGemmaClient({ workerFactory: () => { const w = new Worker(); workers.push(w); return w; } });
+  const workers = [], client = createWritingClient({ workerFactory: () => { const w = new Worker(); workers.push(w); return w; } });
   const first = client.request("generate");
   const rejected = assert.rejects(first, /stopped/); client.stop(); await rejected;
   assert.equal(workers[0].terminated, true);
@@ -50,12 +50,29 @@ test("client cancellation rejects pending work and ignores late replies", async 
   current.dispatchEvent(new MessageEvent("message", { data: { id: current.last.id, result: { cached: true } } }));
   assert.deepEqual(await second, { cached: true }); client.stop();
 });
-test("Gemma uses a pinned model revision and a local executable with integrity checking", () => {
-  const config = gemmaAppConfig("chrome-extension://test/editor/dist/gemma-worker.js");
-  assert.match(GEMMA.model, /\/resolve\/[a-f0-9]{40}\/$/);
-  assert.equal(config.model_list[0].model_lib, "chrome-extension://test/editor/dist/gemma3-1b.wasm");
+test("SmolLM3 uses a pinned model revision and a local executable with integrity checking", () => {
+  const config = writingAppConfig("chrome-extension://test/editor/dist/writing-worker.js");
+  assert.match(WRITING_MODEL.model, /\/resolve\/[a-f0-9]{40}\/$/);
+  assert.equal(config.model_list[0].model_lib, "chrome-extension://test/editor/dist/smollm3-3b.wasm");
   assert.match(config.model_list[0].integrity.model_lib, /^sha256-/);
   assert.equal(config.model_list[0].overrides.context_window_size, 4096);
+  assert.equal(WRITING_MODEL.id, "SmolLM3-3B-q4f16_1-MLC");
+  const native = config.model_list[0].overrides.conv_config;
+  assert.match(native.system_template, /Reasoning Mode: \/no_think/);
+  assert.match(native.system_template, /<\|im_end\|>\n$/);
+  assert.equal(native.role_templates.assistant, "<think>\n\n</think>\n{assistant_message}");
+});
+
+test("SmolLM download gate accepts all pinned shards and refuses unrelated paths", () => {
+  for (let i = 0; i <= 56; i++) assert.equal(modelDataFile(`params_shard_${i}.bin`), true);
+  for (const file of ["params_shard_57.bin", "../params_shard_0.bin", "params_shard_0.bin?text=note", "worker.js", "config.json", ""]) assert.equal(modelDataFile(file), false);
+  assert.equal(modelDataFile("mlc-chat-config.json"), true);
+  assert.equal(modelDataFile("tokenizer.json"), true);
+});
+
+test("review removes only SmolLM's empty thinking protocol prefix", () => {
+  assert.equal(reviewedModelText("<think>\n\n</think>\nCaffè."), "Caffè.");
+  for (const raw of ["<think>reasoning</think>Text", "Text <think></think>", "<think>unfinished", undefined]) assert.equal(reviewedModelText(raw), raw);
 });
 
 test("reviewed replacements preserve whitespace at selection boundaries", () => {

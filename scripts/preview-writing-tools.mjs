@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { clickControl } from "./editor-browser-controls.mjs";
-const root = path.resolve(import.meta.dirname, ".."), profile = path.join(root, "artifacts/gemma-evaluation-profile");
+const root = path.resolve(import.meta.dirname, ".."), profile = path.join(root, "artifacts/writing-evaluation-profile");
 await mkdir(profile, { recursive: true });
 const context = await chromium.launchPersistentContext(profile, {
   executablePath: process.env.CHROMIUM_PATH || chromium.executablePath(), headless: false,
@@ -25,7 +25,7 @@ if ((await page.textContent("#writingLoad")).includes("cached")) {
   if (await page.locator("#writingGenerate").isEnabled()) {
     await page.locator("#writingGenerate").click();
     await page.waitForFunction(() => document.getElementById("writingStop").hidden, null, { timeout: 120_000 });
-    await page.screenshot({ path: path.join(root, "artifacts/gemma-live-review.png") });
+    await page.screenshot({ path: path.join(root, "artifacts/writing-live-review.png") });
   }
 }
 await page.bringToFront();

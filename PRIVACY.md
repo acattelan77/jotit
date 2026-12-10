@@ -98,8 +98,8 @@ Web Store listing.
 
 ## Optional Local Writing Tools
 
-The full editor can run Gemma 3 1B locally for writing suggestions. The optional
-Download model action retrieves about 601 MB of pinned model data from Hugging
+The full editor can run SmolLM3 3B locally for writing suggestions. The optional
+Download model action retrieves about 1.75 GB of pinned model data from Hugging
 Face and its download CDN. Those providers receive ordinary download-request
 metadata such as your IP address; no note text, prompts, titles, URLs or usage
 events are included. Inference uses your device's GPU, with no server/API call
@@ -111,3 +111,7 @@ Unload model releases memory without deleting the cache. Neither action deletes
 notes. Proposed revisions remain in memory until accepted or discarded. Only
 acceptance changes the document, followed by its existing local recovery/library
 synchronization. Rejected proposals are not added to notes or recovery.
+
+Replacing the model does not read or migrate notes or recovery. A previously
+downloaded Gemma cache is not reused or automatically deleted; Remove download
+in the current tools removes SmolLM3 data only.

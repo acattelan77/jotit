@@ -18,7 +18,7 @@ await context.addInitScript(() => {
   window.Worker = class extends EventTarget {
     constructor(url, options) {
       super();
-      if (!String(url).endsWith("gemma-worker.js")) return new NativeWorker(url, options);
+      if (!String(url).endsWith("writing-worker.js")) return new NativeWorker(url, options);
       this.terminated = false;
     }
     postMessage({ id, command, payload }) {
@@ -52,6 +52,8 @@ try {
   const stamp = page.locator('#workspaceFormatting [data-format="timestamp"]');
   assert.equal((await stamp.textContent()).trim(), ""); assert.equal(await stamp.getAttribute("title"), "Insert timestamp");
   await content.fill("Original English text."); await open();
+  assert.match(await page.textContent("#writingModel"), /SmolLM3 3B/);
+  assert.match(await page.textContent("#writingLoad"), /1\.75 GB/);
   assert.equal(await page.locator("#writingAccept").isDisabled(), true);
   assert.equal(await page.locator("#writingGenerate").isDisabled(), true);
   assert.deepEqual((await page.evaluate(() => fakeWriting.commands)).map(v => v.command), ["status"]);
@@ -68,6 +70,29 @@ try {
   await open(); await page.selectOption("#writingAction", "proofread"); await generate();
   await page.locator("#writingAccept").click(); assert.equal(await text(), "Corrected English text.");
   await content.press("ControlOrMeta+z"); assert.equal(await text(), "Original English text.");
+  // Lossy proposals remain reviewable but cannot be accepted. A valid proposal
+  // still follows the ordinary accept/reject/one-step-undo flow.
+  const markdown = "See [spec](https://example.org/a).\n\n```json\n{\"enabled\": false}\n```";
+  await content.fill(markdown); await open(); await page.selectOption("#writingAction", "shorten");
+  assert.match(await page.locator('#writingAction option[value="shorten"]').textContent(), /experimental/);
+  assert.equal(await page.locator("#writingActionHelp").isVisible(), true);
+  await page.evaluate(source => { fakeWriting.output = source.replace("[spec](https://example.org/a)", "spec"); }, markdown);
+  await generate();
+  assert.equal(await page.locator("#writingReview").isVisible(), true);
+  assert.equal(await page.locator("#writingAccept").isDisabled(), true);
+  assert.match(await page.textContent("#writingWarnings"), /links/);
+  assert.match(await page.textContent("#writingStatus"), /Acceptance blocked/);
+  assert.equal(await text(), markdown);
+  await page.screenshot({ path: path.join(root, "artifacts/writing-markdown-blocked.png") });
+  await page.locator("#writingReject").click(); assert.equal(await text(), markdown);
+  await open();
+  await page.evaluate(source => { fakeWriting.output = source.replace("false", "true"); }, markdown);
+  await generate(); assert.equal(await page.locator("#writingAccept").isDisabled(), true);
+  assert.match(await page.textContent("#writingWarnings"), /Code blocks/);
+  await page.evaluate(source => { fakeWriting.output = source.replace("See", "Read"); }, markdown);
+  await generate(); assert.equal(await page.locator("#writingAccept").isEnabled(), true);
+  await page.locator("#writingAccept").click(); assert.equal(await text(), markdown.replace("See", "Read"));
+  await content.press("ControlOrMeta+z"); assert.equal(await text(), markdown);
   // Selected passage acceptance preserves the surrounding text and is a single undo.
   await content.fill("Before.\nTesto italiano con erori.\nAfter.");
   await content.press("ControlOrMeta+Home"); await content.press("ArrowDown"); await content.press("Home"); await content.press("Shift+End");
@@ -101,5 +126,5 @@ try {
   }
   await page.locator("#writingReject").click();
   assert.deepEqual(errors, []); assert.deepEqual(requests, []);
-  console.log("Writing review checks passed: opt-in download, read-only review, reject/accept/undo, Italian selection, stale source, cancellation/errors/removal, narrow layout and no network.");
+  console.log("Writing review checks passed: SmolLM identity, opt-in download, read-only review, Markdown loss blocks acceptance, experimental Shorten, reject/accept/undo, Italian selection, stale source, cancellation/errors/removal, narrow layout and no network.");
 } finally { await context.close(); await rm(profile, { recursive: true, force: true }); }

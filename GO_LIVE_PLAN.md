@@ -33,7 +33,8 @@ privacy disclosures, verified permissions, and a clean release package.
   - `scripting` for the selected-text helper.
   - `http://*/*` and `https://*/*` for selected-text insertion on web pages.
 - [ ] Confirm the content security policy still avoids remote scripts,
-  `unsafe-eval`, and `unsafe-inline`.
+  `unsafe-eval`, and `unsafe-inline`. Optional inference uses only pinned,
+  packaged WASM with `wasm-unsafe-eval`.
 
 ## Phase 2: Functional QA
 
@@ -67,7 +68,7 @@ privacy disclosures, verified permissions, and a clean release package.
   remaining commands. Real-keypress-test a formatting, date, and library
   command with Jot it! open; confirm New note and Open library open the panel
   when closed, while other contextual commands are no-ops. Confirm the
-  first-run onboarding hint.
+  absence of an autosave onboarding banner.
 - [ ] Confirm the current design system in light and dark mode.
 - [ ] Confirm there are no service-worker or side-panel console errors.
 
@@ -80,6 +81,8 @@ privacy disclosures, verified permissions, and a clean release package.
   - pasted local image and copied web image handling;
   - Markdown export through Chrome Downloads;
   - user-initiated image attachment downloads;
+  - explicit optional SmolLM3 model-data downloads, with prompts and inference
+    remaining on-device and no cloud fallback;
   - the note library (IndexedDB, on-device only, retained until deleted or
     uninstalled);
   - no analytics or tracking.
@@ -104,17 +107,10 @@ privacy disclosures, verified permissions, and a clean release package.
 
 ## Phase 5: Packaging
 
-- [ ] Build the upload ZIP from runtime files only:
-  - `manifest.json`
-  - `background.js`
-  - `content-selection.js`
-  - `sidepanel.html`
-  - `sidepanel.css`
-  - `sidepanel.js`
-  - `note-library.js`
-  - `lib/`
-  - `icons/`
-  - `fonts/`
+- [ ] Build the upload ZIP with `npm run package`. The runtime file list is
+  owned by `RUNTIME_PATHS` in `scripts/package-release.mjs`, including editor
+  bundles, the pinned local WASM and license notices. Optional model weights
+  are downloaded separately and are not packaged.
 - [ ] Exclude development-only files:
   - design-system references;
   - local settings;

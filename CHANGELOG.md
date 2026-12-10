@@ -7,6 +7,26 @@ and `docs/handoffs/log/`.
 
 ## [Unreleased]
 
+## [1.17.0] — 2026-12-10
+
+### Changed
+
+- Local writing tools use SmolLM3 3B in place of Gemma 3 1B, with an explicit
+  optional download of about 1.75 GB. Review, accept/reject and one-step undo remain.
+- Shorten is explicitly marked experimental, with a reminder to check lost
+  conditions, dates and nuance.
+
+### Added
+
+- Markdown preservation checks block accepting proposals that lose link/image
+  destinations or change/remove code blocks and inline code. Unsafe proposals
+  remain visible for review and rejection; original text remains untouched.
+
+### Known limitations
+
+- Writing tools remain a prototype. Shorten can omit conditions, dates or nuance
+  even when Markdown checks pass; review meaning before accepting.
+
 ## [1.16.0] — 2026-12-10
 
 ### Added

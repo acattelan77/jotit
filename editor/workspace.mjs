@@ -639,7 +639,7 @@ function showCommands() {
     { label: "Next bookmark", run: () => jumpBookmark(1) }, { label: "Previous bookmark", run: () => jumpBookmark(-1) },
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
     command("Open notes", "openNotes"), command("Open library", "openLibrary", "notes browse"),
-    command("Local writing tools", "openWritingTools", "Gemma AI reorganize proofread shorten"),
+    command("Local writing tools", "openWritingTools", "SmolLM3 AI reorganize proofread shorten"),
     command("Snippets and templates", "openSnippets", "insert reusable text"), command("Markdown preview", "togglePreview"),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
     { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },

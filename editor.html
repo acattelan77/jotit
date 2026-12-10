@@ -123,12 +123,13 @@
     <dialog id="writingDialog" aria-labelledby="writingTitle">
       <h2 id="writingTitle">Local writing tools <small>Prototype</small></h2>
       <p id="writingModel"></p>
-      <p class="writing-privacy">Runs on this device. Your text is never sent to a server. First use downloads about 601 MB of model data from Hugging Face.
-        <a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma terms</a></p>
-      <div class="writing-model-actions"><button id="writingLoad">Download model · 601 MB</button><button id="writingUnload">Unload model</button><button id="writingRemove">Remove download</button></div>
-      <div class="writing-options"><label>Action<select id="writingAction"><option value="reorganize">Reorganize</option><option value="proofread">Proofread</option><option value="shorten">Shorten</option></select></label>
+      <p class="writing-privacy">Runs on this device. Your text is never sent to a server. First use downloads about 1.75 GB of model data from Hugging Face.
+        <a href="https://huggingface.co/HuggingFaceTB/SmolLM3-3B" target="_blank" rel="noopener noreferrer">SmolLM3 license · Apache 2.0</a></p>
+      <div class="writing-model-actions"><button id="writingLoad">Download model · 1.75 GB</button><button id="writingUnload">Unload model</button><button id="writingRemove">Remove download</button></div>
+      <div class="writing-options"><label>Action<select id="writingAction" aria-describedby="writingActionHelp"><option value="reorganize">Reorganize</option><option value="proofread">Proofread</option><option value="shorten">Shorten (experimental)</option></select></label>
         <label>Language<select id="writingLanguage"><option value="en">English</option><option value="it">Italiano</option></select></label></div>
       <p id="writingScope"></p>
+      <p id="writingActionHelp" class="writing-warning" hidden>Shorten is experimental. It can omit conditions, dates or nuance. Check the original carefully before accepting.</p>
       <button id="writingGenerate" class="primary">Generate suggestion</button><button id="writingStop" hidden>Stop</button>
       <progress id="writingProgress" max="1" hidden aria-label="Local model progress"></progress>
       <p id="writingStatus" role="status" aria-live="polite"></p>

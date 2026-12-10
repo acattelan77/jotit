@@ -1,19 +1,22 @@
-// Opt-in real-model evaluation. Downloads Gemma data into an isolated test profile.
+// Opt-in real-model evaluation. Downloads SmolLM3 data into an isolated test profile.
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { clickControl } from "./editor-browser-controls.mjs";
+import { CASES } from "./benchmarks/writing-cases.mjs";
 const root = path.resolve(import.meta.dirname, ".."), artifacts = path.join(root, "artifacts");
 await mkdir(artifacts, { recursive: true });
-const context = await chromium.launchPersistentContext(path.join(artifacts, "gemma-evaluation-profile"), {
+const context = await chromium.launchPersistentContext(path.join(artifacts, "writing-evaluation-profile"), {
   executablePath: process.env.CHROMIUM_PATH || chromium.executablePath(), headless: true,
   ignoreDefaultArgs: ["--disable-extensions"], args: ["--no-sandbox", `--disable-extensions-except=${root}`, `--load-extension=${root}`],
   viewport: { width: 1440, height: 1000 },
 });
 const page = await context.newPage(), results = [], requests = [], errors = [];
 page.on("pageerror", error => errors.push(error.message));
-page.on("console", event => { if (event.type() === "error") errors.push(event.text()); });
+page.on("console", event => { if (event.type() === "error") { const error = { text: event.text(), location: event.location() }; errors.push(error); console.log("BROWSER ERROR", JSON.stringify(error)); } });
+await context.addInitScript(() => document.addEventListener("securitypolicyviolation", event => console.log("CSP DETAIL", JSON.stringify({ sourceFile: event.sourceFile, lineNumber: event.lineNumber, columnNumber: event.columnNumber, directive: event.effectiveDirective, blockedURI: event.blockedURI, sample: event.sample }))));
+page.on("console", event => { if (event.text().startsWith("CSP DETAIL")) console.log(event.text()); });
 context.on("requestfailed", request => console.log("Download failure", request.url().split("?")[0], request.failure()));
 context.on("request", request => { if (/^https?:/.test(request.url())) requests.push({ url: request.url(), method: request.method(), body: request.postData() }); });
 const samples = {
@@ -34,7 +37,11 @@ try {
   await page.waitForSelector("#editor .cm-content");
   console.log("GPU", await page.evaluate(async () => { const a = await navigator.gpu?.requestAdapter(); return { available: !!a, f16: a?.features.has("shader-f16"), info: a?.info?.description }; }));
   const content = page.locator("#editor .cm-content");
-  await content.fill(samples.en.proofread);
+  const replaceSource = async input => {
+    await content.click(); await content.press("ControlOrMeta+a");
+    await content.press("Backspace"); await page.keyboard.insertText(input);
+  };
+  await replaceSource(samples.en.proofread);
   await clickControl(page, "#openWritingTools");
   await page.waitForFunction(() => !document.getElementById("writingLoad").disabled);
   await page.locator("#writingLoad").click();
@@ -42,9 +49,12 @@ try {
   try { await page.waitForFunction(() => !document.getElementById("writingGenerate").disabled || (document.getElementById("writingStop").hidden && document.getElementById("writingStatus").classList.contains("error")), null, { timeout: 1_200_000 }); }
   finally { clearInterval(log); }
   assert.equal(await page.locator("#writingGenerate").isEnabled(), true, await page.textContent("#writingStatus"));
-  for (const [language, actions] of Object.entries(samples)) for (const [action, input] of Object.entries(actions)) {
+  await context.setOffline(true);
+  const cases = Object.entries(samples).flatMap(([language, actions]) => Object.entries(actions).map(([action, input]) => ({ language, action, input, id: `${language}-${action}` })));
+  cases.push(...CASES.filter(sample => /-shorten-markdown$/.test(sample.id)));
+  for (const { language, action, input, id } of cases) {
     await page.locator("#writingReject").click();
-    await content.fill(input);
+    await replaceSource(input);
     await clickControl(page, "#openWritingTools");
     await page.selectOption("#writingAction", action); await page.selectOption("#writingLanguage", language);
     const requestCount = requests.length, start = Date.now();
@@ -55,11 +65,12 @@ try {
       results.push(failure); console.log(JSON.stringify(failure)); continue;
     }
     const output = (await page.locator("#writingComparison .cm-merge-b .cm-line").allTextContents()).join("\n");
-    const result = { language, action, input, output, elapsedMs: Date.now() - start, summary: await page.textContent("#writingSummary"), reviewWarning: await page.textContent("#writingWarnings"), requestsDuringGeneration: requests.length - requestCount };
+    const result = { id, language, action, input, output, elapsedMs: Date.now() - start, summary: await page.textContent("#writingSummary"), reviewWarning: await page.textContent("#writingWarnings"), acceptEnabled: await page.locator("#writingAccept").isEnabled(), requestsDuringGeneration: requests.length - requestCount };
     results.push(result); console.log(JSON.stringify(result));
     assert.equal((await content.locator(".cm-line").allTextContents()).join("\n"), input, "Generation must not change source");
     assert.equal(result.requestsDuringGeneration, 0, "Inference stays offline");
-    await page.screenshot({ path: path.join(artifacts, `gemma-${language}-${action}.png`) });
+    assert.equal(result.acceptEnabled, output !== input, "Intact tested proposals can be reviewed and accepted");
+    await page.screenshot({ path: path.join(artifacts, `writing-${id}.png`) });
     // Real proposal acceptance and one-step undo for each language.
     if (action === "proofread") {
       await page.locator("#writingAccept").click();
@@ -82,12 +93,13 @@ try {
   console.log("Cached load and local inference passed with browser networking offline.");
   await page.locator("#writingReject").click();
   await context.setOffline(false);
-  assert.equal(results.length, 6);
-  assert.equal(results.filter(result => result.error).length, 0, "All six generations must complete");
+  assert.equal(results.length, 8);
+  assert.equal(results.filter(result => result.error).length, 0, "All eight generations must complete");
+  assert.deepEqual(errors, []);
   assert.ok(requests.every(request => request.method === "GET" && request.body === null));
   console.log("Completed", results.length, "real generations; network GETs were model download only.");
 } finally {
-  await writeFile(path.join(artifacts, "gemma-evaluation.json"), JSON.stringify({ model: "gemma3-1b-it-q4f16_1-MLC", results, requests, errors }, null, 2));
-  await page.screenshot({ path: path.join(artifacts, "gemma-evaluation-final.png") }).catch(() => {});
+  await writeFile(path.join(artifacts, "writing-evaluation.json"), JSON.stringify({ model: "SmolLM3-3B-q4f16_1-MLC", results, requests, errors }, null, 2));
+  await page.screenshot({ path: path.join(artifacts, "writing-evaluation-final.png") }).catch(() => {});
   await context.close();
 }

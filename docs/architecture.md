@@ -409,7 +409,8 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `editor/documents.mjs` | Document model, new-file type/name validation, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
 | `editor/storage.mjs` | IndexedDB session/inbox, productivity-library and atomic project transactions; ordered snapshot writer |
 | `editor/writing-tools.mjs`, `editor/writing-proposals.mjs` | Local-writing dialog, source capture, read-only proposal comparison, guarded acceptance, prompts and passage grouping |
-| `editor/gemma-client.mjs`, `editor/gemma-worker.mjs`, `editor/gemma-config.mjs` | Cancelable worker RPC, pinned model configuration, gated model-data downloads and local WebGPU inference |
+| `editor/writing-client.mjs`, `editor/writing-worker.mjs`, `editor/writing-model-config.mjs` | Cancelable worker RPC, pinned SmolLM3 configuration, gated model-data downloads and local WebGPU inference |
+| `editor/writing-preservation.mjs` | Existing Markdown parser → link/code inventories; structural proposal checks used before review acceptance and again when applying |
 | `editor/markdown-preview.mjs` | Existing Markdown parser → bounded safe DOM model; validated links/images |
 | `editor/snippets.mjs` | Local snippet/template validation and library UI; existing CodeMirror placeholders |
 | `editor/macros.mjs` | Bounded caret-relative edit recording, preflight playback and local library UI |
@@ -592,14 +593,19 @@ remain independent. No disk write occurs inside a project transaction.
 
 ### Local writing prototype
 
-[ADR-0024](decisions/0024-local-gemma-writing-review.md) adds an optional local
-Gemma worker, bundled as `editor/dist/gemma-worker.js`. WebLLM 0.2.89 runs the
-quantized Gemma 3 1B instruction-tuned model. `gemma-config.mjs` owns its immutable
+[ADR-0024](decisions/0024-local-gemma-writing-review.md) adds optional local
+writing inference; [ADR-0025](decisions/0025-smollm-writing-preservation.md) changes
+the model to SmolLM3 3B. The worker is bundled as `editor/dist/writing-worker.js`.
+WebLLM 0.2.89 runs quantized SmolLM3 3B. `writing-model-config.mjs` owns its immutable
 model-data revision, local WASM path, runtime source and SHA256. The executable
-`editor/dist/gemma3-1b.wasm` is packaged with the extension; normal builds verify
-its checksum offline. `scripts/fetch-gemma-runtime.mjs` is an explicit maintainer
+`editor/dist/smollm3-3b.wasm` is packaged with the extension; normal builds verify
+its checksum offline. `scripts/fetch-writing-runtime.mjs` is an explicit maintainer
 fetch, not part of startup or the normal build. The generated notice includes
-runtime licensing and model terms. CSP adds only `wasm-unsafe-eval`; scripts remain self-only.
+runtime/model licensing. SmolLM uses its native non-thinking template with a
+system end delimiter, empty-thinking assistant history prefix and
+`enable_thinking=false`. Chat is reset before each request. Only a leading empty
+thinking protocol block is removed from reviewed output; substantive commentary
+is retained. CSP adds only `wasm-unsafe-eval`; scripts remain self-only.
 
 The workspace creates no worker/model on startup. Opening the dialog performs a
 cache lookup; loading/downloading occurs only on the explicit model button.

@@ -1,4 +1,4 @@
-export function createGemmaClient({ workerFactory = () => new Worker("./editor/dist/gemma-worker.js", { type: "module" }) } = {}) {
+export function createWritingClient({ workerFactory = () => new Worker("./editor/dist/writing-worker.js", { type: "module" }) } = {}) {
   let worker, sequence = 0;
   const pending = new Map();
   function stop() {
