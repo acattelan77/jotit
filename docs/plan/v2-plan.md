@@ -244,13 +244,10 @@ it!" is the only context-menu item. The plan:
   make sense there. That extension pages show these items in the native menu,
   including over CodeMirror, must be confirmed in the spike before building.
   **Claude.**
-* **Where the model runs.** The panel and web pages have no model today.
-  Options: an offscreen document that hosts the model for all surfaces (adds
-  the `offscreen` permission, one more line in the Store justification), or
-  routing every request to the editor tab (no new permission, but it opens
-  the editor). Recommendation: the offscreen document, recorded in an ADR,
-  because it keeps one model instance and works with the panel alone. **Claude**
-  writes the ADR; **Alessandro** accepts the extra permission or not.
+* **Where the model runs.** Decided 2026-12-10: an offscreen document hosts
+  one model instance for the panel, the editor and web-page selections. It
+  adds the `offscreen` permission and a line in the Store justification.
+  **Claude** writes the ADR and moves the worker there.
 * **Extension surfaces.** In the panel note and the editor, the command runs on
   the selection and opens the existing review with accept and reject, so
   undo and stale-source protection still apply. **Claude.**
@@ -323,8 +320,8 @@ passes.
 * M3: approve the shortcut map and the ADR-0008 change; Mac keypress check
   before merge.
 * M4: review the Batch C ADR.
-* M5: supply or approve real passages; decide each tool's status; accept or
-  reject the `offscreen` permission; native check of the context menu.
+* M5: supply or approve real passages; decide each tool's status; native
+  check of the context menu.
 * M6: Gate 1 native QA, including the second Mac keypress check.
 * M7: developer account (any time); approve screenshots and promo tile;
   confirm the `v2.0.0` tag; submit.
