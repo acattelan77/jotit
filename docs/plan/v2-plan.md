@@ -37,10 +37,14 @@ persisting background state across service-worker eviction, testing whether
 the `tabs` permission can be dropped, and a neutral "Write or select some text
 first." hint.
 
-Assumptions I made, which Alessandro can change: intermediate 1.x versions are
-not tagged or released on GitHub unless he asks (each milestone is checked by
-loading the branch unpacked); ADR numbers are taken at merge time, not reserved
-here; the release stays local-first with no new runtime dependency.
+Decided 2026-12-10: no intermediate releases. All planned features go into a
+single 2.0 build, which Alessandro loads unpacked and reviews in one pass.
+That one review replaces the separate native checks listed under each
+milestone (see "Delivery: one 2.0 build").
+
+Assumptions I made, which Alessandro can change: ADR numbers are taken at merge
+time, not reserved here; the release stays local-first with no new runtime
+dependency.
 
 ## Milestones at a glance
 
@@ -59,8 +63,34 @@ M1, M2, M3 and the M5 evaluation can run in parallel once PR 8 is merged. M3
 comes before the layout batches because it creates the command registry that
 the Batch C menus and palette and the M5 context menu read. M4 also waits for
 the brand tokens, so layout is reviewed once in the final colours. The Mac
-keyboard check is repeated on the release candidate, after layout, so the
-shortcuts are finalised on the final UI. Screenshots come last.
+keyboard check happens once, on the final build, so shortcuts are judged on
+the final UI. Screenshots come last.
+
+## Delivery: one 2.0 build
+
+* **Integration branch.** `release/2.0`, cut from `main` once PR 8 is in.
+  Every workstream opens its PR against it, with CI on each PR. Merging into
+  `release/2.0` needs Alessandro's standing OK, given once.
+* **Merge order**, to keep conflicts small: M1 foundations, M3 keyboard and
+  registry, M2 brand tokens, M4 Batch B, M4 Batch C, M5 writing tools and
+  context menu, then the M6 version bump. Workstreams can be built in
+  parallel; only the merges are serialized, and each later PR merges the
+  branch in before it lands.
+* **Choices without stopping the line.** Where a milestone lists a choice for
+  Alessandro (accent variant, reading font, signature shape, Batch C ADR,
+  `tabs` outcome, writing-tool status), Claude takes the recommended option,
+  records it in the ADR as provisional, and lists it in the review guide.
+  He confirms or changes it during the review. Two inputs are needed before
+  the build is complete: approval of the shortcut map, and the real passages
+  for the writing-tools evaluation (or permission to use a stated substitute).
+* **The build.** `npm run package` on `release/2.0` gives the 2.0.0 ZIP, put
+  in the project files with a review guide: how to load it unpacked, a
+  checklist that merges Gate 1, the Page selections and model-download checks,
+  the Mac keypress check and the context-menu check, and the provisional
+  choices to confirm.
+* **After the review.** Fixes go to `release/2.0` and produce a new build;
+  then one PR from `release/2.0` to `main`. Screenshots, the `v2.0.0` tag and
+  submission follow (M7).
 
 ## M0 Baseline
 
@@ -181,8 +211,7 @@ Steps:
   overlay, library navigation, date picker keys, workspace additions, focus
   fixes, ADR, spec and browser tests. **Claude.**
 * About five minutes of real-keypress checking on his Mac with the help
-  overlay open, before merge, and again on the release candidate after the
-  layout batches. **Alessandro.**
+  overlay open, as part of the single build review. **Alessandro.**
 
 Keys to watch in that check. On 2026-07-10 Cmd+E did not reach the panel on
 his machine because something else had it, and the proposal reuses Mod+E for
@@ -285,8 +314,7 @@ processed on-device only.
 * `npm run package`, `npm test`, `npm run test:browser`, and the release smoke
   test on the packaged ZIP. **Claude** for automated checks.
 * Gate 1 native QA on current Chrome stable from `GO_LIVE_PLAN.md` Phase 2,
-  using the packaged ZIP, plus the second Mac keypress check on the final
-  layout. **Alessandro.**
+  using the packaged ZIP, as the single build review. **Alessandro.**
 
 Exit criteria: Gates 1 to 5 in `GO_LIVE_PLAN.md` checked with evidence;
 no service-worker or panel console errors in the native pass.
@@ -313,18 +341,25 @@ passes.
 
 ## What Alessandro does, in one list
 
-* M0: merge PR 8; Page selections and model-download native checks; decide on
-  tagging `v1.18.0`.
-* M1: accept or reject any degradation from dropping `tabs`.
-* M2: choose the accent variant, reading font and signature shape.
-* M3: approve the shortcut map and the ADR-0008 change; Mac keypress check
-  before merge.
-* M4: review the Batch C ADR.
-* M5: supply or approve real passages; decide each tool's status; native
-  check of the context menu.
-* M6: Gate 1 native QA, including the second Mac keypress check.
-* M7: developer account (any time); approve screenshots and promo tile;
-  confirm the `v2.0.0` tag; submit.
+Before the build:
+
+* Merge PR 8, and give a standing OK for merges into `release/2.0`.
+* Approve the shortcut map and the ADR-0008 change.
+* Supply or approve real passages for the writing-tools evaluation.
+* Decide whether to tag `v1.18.0` (optional).
+* Open the developer account (any time).
+
+On the build, in one review pass:
+
+* Gate 1 native QA, Page selections grant and revoke, Download model without
+  host access, the Mac keypress check, the context menu in panel, editor and
+  on a web page.
+* Confirm or change the provisional choices: accent variant, reading font,
+  signature shape, Batch C menus, the `tabs` outcome, each writing tool's
+  status.
+
+After the review: approve screenshots and promo tile, confirm the `v2.0.0`
+tag, submit.
 
 ## Risks
 
@@ -340,5 +375,5 @@ passes.
   Store's single-purpose and privacy questions. The listing must describe it as
   writing help for the user's own notes and selections, processed on-device.
 * **Real-hardware shortcut failures.** Past schemes failed on a real Mac
-  after passing synthetic tests; M3 and M6 require a real-keypress check before
-  sign-off.
+  after passing synthetic tests; the single build review includes a
+  real-keypress check before sign-off.
