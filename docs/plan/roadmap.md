@@ -91,8 +91,8 @@ Fenced code syntax highlighting is already implemented through CodeMirror
 - Implemented in 1.8.0: Quick Open, command palette, bookmarks, ten recent folders,
   explicit external-file comparison/reload and preserved local-edit recovery copies.
   See [daily-editor-workflows.md](../specs/daily-editor-workflows.md).
-- The user cannot test now; continue automated checks and keep native Mac/Windows
-  release validation pending without blocking implementation.
+- Keep native Mac/Windows verification recorded separately from automated
+  checks; the browser suites do not replace native-device validation.
 - Additional file encodings remain future work; editing macros are implemented.
 - Implemented in 1.7.0: lazy folder tree/filter/exclusions, cancellable regex
   search, replacement preview/full diff, persisted originals and recovery,
@@ -123,7 +123,8 @@ delete it (keeps the history legible instead of silently vanishing).
 4. **Version metadata kept in sync by hand** — `package.json` and
    `manifest.json`. A repository-integrity test fails if they drift. The
    visible sidebar version was removed on 2026-12-10, eliminating the third
-   copy. Both metadata files currently use `1.17.3`.
+   copy. The manifest/package/lockfile versions remain the release metadata;
+   do not maintain another current-version value in this backlog.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
 5. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep
@@ -133,6 +134,13 @@ delete it (keeps the history legible instead of silently vanishing).
    which switch to plain text before overwriting coloured content.
 
 ## Resolved
+
+- **Local artifact and documentation hygiene** — 2026-12-10. Removed superseded
+  builds, obsolete isolated browser/model caches and redundant captures/summaries.
+  Retained the current release and small evaluation evidence; documented ongoing
+  retention in [development.md](../development.md). Consolidated the side-panel
+  module map in the glossary, repaired spec indexes and removed stale template,
+  shortcut-scope and version-copy wording.
 
 - **Preview resizing and file controls** — 2026-12-10, released in 1.15.0.
   Draggable/keyboard preview widths persist per workspace. File → New file

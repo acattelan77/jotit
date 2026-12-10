@@ -6,11 +6,15 @@ folder index for anyone who lands here directly (e.g. browsing on GitHub).
 
 - [`architecture.md`](architecture.md) — how the system is built: runtime
   contexts, message passing, data model, module map.
-- [`glossary.md`](glossary.md) — shared vocabulary + `sidepanel.js` region
-  map.
+- [`glossary.md`](glossary.md) — shared vocabulary and side-panel module
+  responsibilities.
+- [`development.md`](development.md) — build/verification commands and local
+  artifact retention policy.
 - [`specs/`](specs/) — expected behavior per feature area.
 - [`decisions/`](decisions/) — ADRs: why the codebase looks the way it does.
 - [`plan/roadmap.md`](plan/roadmap.md) — current work, backlog, known
   issues, resolved-issues log.
 - [`handoffs/`](handoffs/) — dated session logs for agent-to-agent
   continuity.
+- [`evaluations/`](evaluations/) — measured model comparisons, raw outputs and
+  auditable assessments, separate from temporary test caches.

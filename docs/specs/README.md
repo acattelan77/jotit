@@ -28,3 +28,5 @@ drift this doc structure exists to prevent (see
 | [folder-workspace.md](folder-workspace.md) | Folder tree/search, replacement preview/recovery, split/diff, text tools |
 | [daily-editor-workflows.md](daily-editor-workflows.md) | Quick Open, commands, bookmarks, recent folders and external-file checks |
 | [editor-interface.md](editor-interface.md) | Compact menus/icons, status controls, explorer visibility and responsive behavior |
+| [editor-productivity.md](editor-productivity.md) | Markdown preview/resizing, snippets/templates, text tools, macros and projects |
+| [local-writing-tools.md](local-writing-tools.md) | Optional local inference, model download, review/accept/reject and Markdown preservation |

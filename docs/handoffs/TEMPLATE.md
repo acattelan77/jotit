@@ -13,10 +13,9 @@ decision covered by an ADR (new or existing), link it.
 
 ## Verified
 
-How you confirmed it actually works (tests run, manual check, browser
-verification, etc.) — this codebase has no automated test coverage for most
-of its logic (see `docs/plan/roadmap.md` known issues), so manual
-verification notes matter more than usual here.
+Report the relevant unit, browser, build or actual-model checks and their
+results. Distinguish automated verification from native-device checks that
+remain pending. Do not describe unrun checks as passing.
 
 ## Docs updated
 

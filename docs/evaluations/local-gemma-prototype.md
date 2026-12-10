@@ -2,9 +2,13 @@
 
 Date: 2026-12-10
 
+Historical evaluation of the 1.16.0 prototype. The Gemma configuration is
+available at tag `v1.16.0`; current model/configuration decisions live in
+[ADR-0025](../decisions/0025-smollm-writing-preservation.md).
+
 ## Setup
 
-- Gemma 3 1B instruction-tuned, q4f16_1, WebLLM 0.2.89; pinned revisions in `editor/gemma-config.mjs`.
+- Gemma 3 1B instruction-tuned, q4f16_1, WebLLM 0.2.89; pinned revisions in `editor/gemma-config.mjs` at tag `v1.16.0`.
 - Actual WebGPU inference on this Mac in an isolated Chromium profile, with shader-f16 supported. Synthetic English/Italian notes only; no existing notes were read.
 - Six cases: each of Reorganize, Proofread and Shorten in both languages. Model loading is excluded from generation timings.
 - All six generated complete proposals. Every generation made **zero network requests**. Cached model loading and another generation also passed with browser networking offline.

@@ -343,17 +343,9 @@ The side-panel module graph is intentionally shallow and one-directional:
 point or each other except for the date picker importing pure date helpers.
 See [ADR-0009](decisions/0009-native-sidepanel-modules.md).
 
-| Module | Responsibility |
-|---|---|
-| `sidepanel.js` | Module entry point, DOM lookup, editor and library UI orchestration, panel lifecycle, message/command routing, and initialization. |
-| `panel/state.mjs` | The single nested mutable state shape for title, page, editor, library, and queued work. |
-| `panel/storage.mjs` | Promise wrappers for `chrome.storage.local` and the shared cancellable debounce helper. |
-| `panel/date-time.mjs` | Pure strict parsing and local date/time formatting. |
-| `panel/date-picker.mjs` | Date-picker state, rendering, keyboard/pointer commands, and picker-owned listeners. |
-| `panel/export-service.mjs` | Markdown/frontmatter and attachment package construction plus low-level download/File System Access adapters. |
-| `panel/save-folder.mjs` | IndexedDB persistence of the remembered save folder handle and its readwrite permission check. |
-| `lib/note-utils.js` | Pure filename, URL, and Markdown conversion helpers exposed as the classic-script `window.NoteUtils` global. |
-| `note-library.js` | Browser-only IndexedDB wrapper exposed as the classic-script `window.NoteLibrary` global. |
+The canonical side-panel responsibility map lives in the
+[glossary](glossary.md#side-panel-module-map). Keep module responsibilities there
+rather than duplicating the table here.
 
 The classic-script globals are retained to keep Node tests and browser loading
 simple without a build step. New cohesive panel behavior should go in the

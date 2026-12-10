@@ -59,7 +59,7 @@ CodeMirror, with local bundles for the notes editor and full workspace (see
   [`docs/handoffs/README.md`](docs/handoffs/README.md). This is what lets the
   next agent (possibly you, possibly not) resume without re-deriving context.
 - **Match existing conventions before introducing new ones.** This is a
-  vanilla-JS, native-module, no-build codebase on purpose (see
+  vanilla-JS codebase with native-module controllers (see
   [ADR-0001](docs/decisions/0001-static-unbundled-extension.md) and
   [ADR-0009](docs/decisions/0009-native-sidepanel-modules.md)). Don't add a
   framework or dependency without an ADR justifying the change. The CodeMirror
@@ -89,6 +89,7 @@ CodeMirror, with local bundles for the notes editor and full workspace (see
 | Static design mockups (not live code) | `design-system/` — see `docs/decisions/` note on this |
 | Release process | `RELEASE_CHECKLIST.md`, `GO_LIVE_PLAN.md` |
 | Privacy stance | `PRIVACY.md` |
+| Development outputs and cleanup policy | `docs/development.md` |
 
 ## Before you start coding
 

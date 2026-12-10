@@ -10,3 +10,4 @@ npm-debug.log*
 
 # Local browser captures and install packages
 artifacts/
+.playwright-cli/

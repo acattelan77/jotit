@@ -195,7 +195,7 @@ Requires Chrome 116 or newer.
 
 1. Open the [latest release](https://github.com/acattelan77/jotit/releases/latest)
    and download `jot-it-<version>.zip`.
-2. Unzip it. This creates a folder such as `jot-it-1.10.0` containing only the
+2. Unzip it. This creates a folder named `jot-it-<version>` containing only the
    files the extension needs.
 3. Open Chrome and go to `chrome://extensions`.
 4. Enable **Developer mode** in the top-right corner.
@@ -331,3 +331,6 @@ gitignored). Add `-- --list` to print the packaged files without writing.
 Pushing a version tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) runs the
 Release workflow. It tests and packages the tagged commit and publishes the
 GitHub release, with the ZIP attached and the `CHANGELOG.md` entry as notes.
+
+Local build/test outputs and their retention policy are documented in
+[development and artifact hygiene](docs/development.md).

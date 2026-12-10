@@ -40,8 +40,8 @@ each doc/spec coin its own term for it.
   forward a page-selection candidate or silently drop it.
 - **Extension command** — a named Chrome-managed shortcut declared in
   `manifest.json`, user-configurable at `chrome://extensions/shortcuts`.
-  `open-jot-it` opens the panel; every other stable command is relayed to an
-  already-open panel as `RUN_PANEL_COMMAND`. See
+  Navigation commands may open the panel; contextual commands require an
+  already-open panel and are relayed as `RUN_PANEL_COMMAND`. Exact scope lives in
   [keyboard-shortcuts.md](specs/keyboard-shortcuts.md).
 - **Attachment** — an image embedded in a note, exported as a file under
   `attachments/` (relative to the note) rather than inlined as a data URI in
