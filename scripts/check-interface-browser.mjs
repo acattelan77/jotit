@@ -126,7 +126,9 @@ export function startEditor(container) {
   await page.waitForFunction(() => document.getElementById("folderName").textContent === "jotit-workspace");
   assert.equal(await page.evaluate(() => window.folderActivation), true);
   await page.locator("#fileTree button", { hasText: "README.md" }).click();
+  await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "README.md" && !document.getElementById("openFile").disabled);
   await page.locator("#fileTree button", { hasText: "settings.json" }).click();
+  await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "settings.json" && !document.getElementById("openFile").disabled);
   await page.locator("#fileTree summary").filter({ hasText: /^src$/ }).click();
   await page.locator("#fileTree button", { hasText: "main.js" }).click();
   await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === "main.js" && !document.getElementById("openFile").disabled);
