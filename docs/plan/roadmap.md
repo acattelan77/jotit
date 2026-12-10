@@ -121,7 +121,7 @@ delete it (keeps the history legible instead of silently vanishing).
 
 ## Resolved
 
-- **Preview resizing and file controls** — 2026-12-10, prepared for 1.15.0.
+- **Preview resizing and file controls** — 2026-12-10, released in 1.15.0.
   Draggable/keyboard preview widths persist per workspace. File → New file
   offers name/type selection; Open library lives in File, and duplicate
   New/Open navigation buttons are removed. See ADR-0023 and the editor specs.
