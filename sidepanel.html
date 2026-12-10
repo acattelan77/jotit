@@ -47,7 +47,10 @@
             <svg class="icon date-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 10 4 4 4-4"/></svg>
           </button>
           <input id="meetingDate" type="hidden">
-          <label class="title-lock" title="Keep this title when switching browser tabs"><input id="titleLockButton" type="checkbox">Lock title</label>
+          <span class="note-toggles">
+            <label class="title-lock" title="Keep this title when switching browser tabs"><input id="titleLockButton" type="checkbox">Lock title</label>
+            <label class="title-lock" title="Let Jot it! offer text you select on web pages and save pasted web images as attachments. Chrome asks for permission first."><input id="pageAccessToggle" type="checkbox">Page selections</label>
+          </span>
           <div id="datePicker" class="date-picker" role="dialog" aria-label="Note date and time" aria-hidden="true">
                 <div class="date-picker__header">
                   <button type="button" id="datePrev" class="ghost icon-button" aria-label="Previous month">

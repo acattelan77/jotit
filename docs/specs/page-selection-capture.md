@@ -34,11 +34,19 @@ copy-pasting.
 
 ## Content script injection
 
-The manifest declares `content-selection.js` on all `http(s)` pages at
-`document_idle`. For pages that were already loaded before the extension was
-installed/updated, background probes with `PING_SELECTION` and injects
-on-demand via `chrome.scripting.executeScript` if there's no response — see
-`ensureSelectionScript` in [`../architecture.md`](../architecture.md).
+Page selections are opt-in ([ADR-0026](../decisions/0026-optional-page-access.md)).
+The panel's **Page selections** checkbox requests the optional
+`http://*/*`/`https://*/*` host permission; background then registers
+`content-selection.js` (`registerContentScripts`, id `jot-it-selection`) for
+the granted origins at `document_idle` and removes it when access is revoked.
+For pages that were already loaded before the grant, install or update,
+background probes with `PING_SELECTION` and injects on demand via
+`chrome.scripting.executeScript` if there's no response and the origin is
+granted; see `ensureSelectionScript` in [`../architecture.md`](../architecture.md).
+
+Without page access nothing is captured passively. The context-menu "Send
+selection to Jot it!" item still works because Chrome passes the selection
+text to the extension.
 
 ## Edge cases to preserve
 

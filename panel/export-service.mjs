@@ -45,12 +45,25 @@ export const createExportService = ({
     if (!safeUrl || /^data:/i.test(safeUrl)) {
       throw new Error("Unsupported image URL.");
     }
-    const response = await fetchImpl(safeUrl, {
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-    });
+    let response;
+    try {
+      response = await fetchImpl(safeUrl, {
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+      });
+    } catch (error) {
+      // Without optional page access (ADR-0026) most hosts refuse a
+      // cross-origin read; the caller keeps the web link instead.
+      throw Object.assign(new Error("Image is not reachable."), {
+        unreachable: true,
+        cause: error,
+      });
+    }
     if (!response.ok) {
-      throw new Error(`Image download failed (${response.status}).`);
+      throw Object.assign(
+        new Error(`Image download failed (${response.status}).`),
+        { unreachable: true }
+      );
     }
     const contentLength = Number(response.headers.get("content-length") || 0);
     if (contentLength > maxImageBytes) {
@@ -93,6 +106,7 @@ export const createExportService = ({
     );
     const attachments = [];
     const remoteBlobCache = new Map();
+    let remoteImagesKept = 0;
     const imageRegex = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
     let output = "";
     let lastIndex = 0;
@@ -113,8 +127,21 @@ export const createExportService = ({
         }
       } else {
         blob = remoteBlobCache.get(src);
+        if (blob === null) {
+          output += fullMatch;
+          remoteImagesKept += 1;
+          continue;
+        }
         if (!blob) {
-          blob = await fetchRemoteAttachmentBlob(src);
+          try {
+            blob = await fetchRemoteAttachmentBlob(src);
+          } catch (error) {
+            if (!error?.unreachable) throw error;
+            remoteBlobCache.set(src, null);
+            output += fullMatch;
+            remoteImagesKept += 1;
+            continue;
+          }
           remoteBlobCache.set(src, blob);
         }
       }
@@ -127,7 +154,7 @@ export const createExportService = ({
       attachments.push({ path: relativePath, blob });
     }
     output += markdown.slice(lastIndex);
-    return { markdown: output, attachments };
+    return { markdown: output, attachments, remoteImagesKept };
   };
 
   const toYamlString = (value) => JSON.stringify(String(value || ""));

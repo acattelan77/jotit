@@ -14,9 +14,11 @@ data to any server. It does not use analytics, ads, or tracking.
 - The note date and time.
 - The active page title and URL, used to prefill note context and build exported
   YAML frontmatter metadata.
-- Text you select on ordinary web pages while the notes UI is open. The
-  extension shows it as a pending selection and only inserts it into the note
-  after you click **Add selection**; otherwise selection messages are dropped.
+- Text you select on ordinary web pages, only if you turn on **Page
+  selections** and Chrome grants access to web pages. While the notes UI is
+  open the extension shows the selection as pending and only inserts it after
+  you click **Add selection**; otherwise selection messages are dropped. Text
+  you send with the right-click **Send selection to Jot it!** item.
 - Images you explicitly paste into the editor, including supported copied web
   image URLs and local clipboard image data.
 - Local preferences such as title lock and debug logging.
@@ -65,7 +67,18 @@ The extension does not send data to an application server. All note editing,
 local draft saving, selected-text handling, and Markdown generation run inside
 Chrome on your device. If you export a note that references a supported web
 image URL, Chrome may download that image URL as an attachment as part of the
-user-initiated export.
+user-initiated export. If you choose Download model in the optional local
+writing tools, the extension downloads model data from Hugging Face, as
+described in [Optional Local Writing Tools](#optional-local-writing-tools).
+These are the only network requests the extension makes.
+
+Access to web pages is optional and off until you turn on **Page selections**.
+Then a small helper script runs on the pages you allowed to notice text you
+select. It passes the selection to the extension inside Chrome; if Jot it! is
+not open for that tab, the selection is discarded. It never leaves your
+browser. Turning **Page selections** off removes the access and the helper.
+Without page access, web images that a site will not share with the extension
+stay as links in exported notes.
 
 ## Image Safety
 

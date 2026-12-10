@@ -24,13 +24,93 @@ const createContextMenus = () => {
   });
 };
 
+// Page access is optional (ADR-0026). The selection helper is registered
+// only for the http(s) origins the user granted, so the extension needs no
+// install-time host permission.
+const PAGE_ACCESS_ORIGINS = ["http://*/*", "https://*/*"];
+const SELECTION_SCRIPT_ID = "jot-it-selection";
+
+const getGrantedPageOrigins = async () => {
+  if (!chrome.permissions?.getAll) return [];
+  try {
+    const { origins = [] } = await chrome.permissions.getAll();
+    return origins.filter((origin) => /^(\*|https?):\/\//i.test(origin));
+  } catch (error) {
+    return [];
+  }
+};
+
+const syncSelectionScriptRegistration = async () => {
+  const scripting = chrome.scripting;
+  if (!scripting?.registerContentScripts) return [];
+  const origins = await getGrantedPageOrigins();
+  try {
+    const existing = await scripting.getRegisteredContentScripts({
+      ids: [SELECTION_SCRIPT_ID],
+    });
+    const current = existing[0]?.matches || [];
+    const unchanged =
+      current.length === origins.length &&
+      current.every((match) => origins.includes(match));
+    if (existing.length && unchanged) return origins;
+    if (existing.length) {
+      await scripting.unregisterContentScripts({ ids: [SELECTION_SCRIPT_ID] });
+    }
+    if (origins.length) {
+      await scripting.registerContentScripts([
+        {
+          id: SELECTION_SCRIPT_ID,
+          matches: origins,
+          js: ["content-selection.js"],
+          runAt: "document_idle",
+          allFrames: true,
+          persistAcrossSessions: true,
+        },
+      ]);
+    }
+  } catch (error) {
+    debugLog("background", "selection script sync failed", {
+      error: String(error),
+    });
+  }
+  return origins;
+};
+
+const hasPageAccessForUrl = async (url) => {
+  if (!chrome.permissions?.contains) return false;
+  try {
+    const { origin } = new URL(url);
+    return await chrome.permissions.contains({ origins: [`${origin}/*`] });
+  } catch (error) {
+    return false;
+  }
+};
+
 chrome.runtime.onInstalled.addListener(() => {
   void configurePanelBehavior();
   createContextMenus();
+  void syncSelectionScriptRegistration();
 });
 
 chrome.runtime.onStartup.addListener(() => {
   void configurePanelBehavior();
+  void syncSelectionScriptRegistration();
+});
+
+chrome.permissions?.onAdded?.addListener(() => {
+  (async () => {
+    await syncSelectionScriptRegistration();
+    // Tabs that already show Jot it! get the helper now rather than after a
+    // reload; ensureSelectionScript skips tabs that already have it.
+    const tabIds = new Set([...openPanelTabs, ...detachedWindows.values()]);
+    const active = await getActiveTab();
+    if (Number.isInteger(active?.id)) tabIds.add(active.id);
+    for (const tabId of tabIds) await ensureSelectionScript(tabId);
+  })();
+});
+
+chrome.permissions?.onRemoved?.addListener(() => {
+  void syncSelectionScriptRegistration();
 });
 
 void configurePanelBehavior();
@@ -174,6 +254,10 @@ const ensureSelectionScript = async (tabId) => {
   const tabUrl = typeof tab?.url === "string" ? tab.url : "";
   if (!/^https?:/i.test(tabUrl)) {
     debugLog("background", "skip inject (non-http)", { tabId, url: tabUrl });
+    return;
+  }
+  if (!(await hasPageAccessForUrl(tabUrl))) {
+    debugLog("background", "skip inject (no page access)", { tabId });
     return;
   }
   const hasListener = await new Promise((resolve) => {

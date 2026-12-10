@@ -25,6 +25,19 @@ describe("extension package integrity", () => {
     });
   });
 
+  it("asks for page access only on request (ADR-0026)", () => {
+    assert.equal(manifest.host_permissions, undefined);
+    assert.equal(manifest.content_scripts, undefined);
+    assert.deepEqual(manifest.optional_host_permissions, [
+      "http://*/*",
+      "https://*/*",
+    ]);
+    const background = read("background.js");
+    assert.match(background, /registerContentScripts/);
+    assert.match(background, /js: \["content-selection\.js"\]/);
+    assert.ok(fs.existsSync(path.join(root, "content-selection.js")));
+  });
+
   it("keeps the package and manifest versions in sync", () => {
     const packageVersion = JSON.parse(read("package.json")).version;
     assert.ok(packageVersion, "package.json is missing a version");
