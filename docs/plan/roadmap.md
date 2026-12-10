@@ -9,6 +9,9 @@ change.
 
 ## Now
 
+Jot it! 2.0 is the first Chrome Web Store release. Milestones, owners and exit
+criteria are in [v2-plan.md](v2-plan.md) (2026-12-10).
+
 Local writing tools now use SmolLM3 3B in 1.17.3 (1.16.0 shipped Gemma): Tools → Local writing
 tools, with English/Italian Reorganize, Proofread and experimental Shorten, explicit model
 download, read-only review and guarded accept/reject. Reorganize retains passage
