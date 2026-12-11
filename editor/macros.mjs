@@ -57,7 +57,7 @@ export function createMacroManager({ store, getDocumentId, focusEditor, canRecor
   const report = error => message(error.message, true);
   ready.catch(report);
   function render() {
-    $("macroList").replaceChildren(...items.map(item => new Option(`${item.name} · ${item.steps.length} steps`, item.id)));
+    $("macroList").setOptions([...items.map(item => new Option(`${item.name} · ${item.steps.length} steps`, item.id))]);
     selected ||= items[0]?.id; $("macroList").value = selected || "";
     const item = items.find(item => item.id === selected);
     $("macroName").value = item?.name || "";

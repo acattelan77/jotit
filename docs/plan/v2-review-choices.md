@@ -81,3 +81,18 @@ to change it.
 * **What to look at:** switch a note with code to Monospace and back, and
   check the choice follows you between the panel and the editor.
 
+## M4 Batch C, editor layout (ADR-0035)
+
+* **Menus in the header, one row from 1100px.** Below that they take a second
+  header row. Alternative: an overflow menu for File to Tools at narrow
+  widths. To change the breakpoint: the `max-width: 1099px` block marked
+  ADR-0035 in `editor/editor.css`.
+* **Files toggle at the start of the tab strip.** Alternative: keep it at the
+  end of the header.
+* **List rows** in Projects, Snippets and Macros, selected row in the marker
+  tint like the library's current note.
+* **Palette groups** follow the registry order File, Edit, Format, View,
+  Navigate, Library, Tools, Help.
+* **What to look at:** whether you find the menus quickly in the header,
+  and whether the grouped palette helps or feels long.
+

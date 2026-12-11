@@ -9,6 +9,13 @@ and `docs/handoffs/log/`.
 
 ### Changed
 
+- The editor's File, Edit, View and Tools menus moved into the header next to
+  the Jot it! name, and the Files button now starts the tab row. On wide
+  windows this removes a whole toolbar row; below 1100px the menus sit on a
+  second header row as before.
+- Projects, Snippets and Macros use the same list rows as Quick Open instead
+  of the system list boxes, with arrow keys, Home/End and type-ahead.
+- The command palette groups commands by menu and shows their shortcuts.
 - Choose the writing font for notes: Serif (default), Sans serif or
   Monospace, from the panel's Text size and font menu, the editor's status
   bar or the command palette. The choice is shared by the panel and the

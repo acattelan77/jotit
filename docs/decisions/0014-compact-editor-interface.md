@@ -7,6 +7,7 @@ Amended by: [0016](0016-shared-generated-material-theme.md) (Roboto and shared t
 
 Layout amended by [0022](0022-writing-first-layout.md): navigation, editing
 and file actions follow the owner-approved Writing first design.
+Menu placement amended by [0035](0035-editor-header-menus-and-list-rows.md): File, Edit, View and Tools sit in the header; Files toggle starts the tab strip.
 
 ## Context
 
