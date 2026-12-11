@@ -111,7 +111,9 @@ by group, every key and the live global bindings read from
 that surface from `lib/shortcuts.mjs`. Each real key press that reaches the
 page ticks its row; nothing runs while testing, and other modifier keys that
 arrive are listed for choosing replacements. **Copy results** copies a plain
-text report. Escape closes the dialog and focus returns to the trigger.
+text report. Escape closes the dialog and Chrome restores focus to its trigger. A queued
+close event must preserve focus moved by a newer command, and must not reset
+a newly reopened key test.
 The owner runs this test on real hardware during the 2.0 review; a key that
 does not arrive is replaced in the registry
 ([ADR-0030](../decisions/0030-command-registry-and-key-test.md)).
