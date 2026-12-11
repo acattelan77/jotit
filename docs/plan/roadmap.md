@@ -37,8 +37,9 @@ an evaluation gap.
 The sidebar and workspace share CodeMirror and Markdown formatting. The
 sidebar opens directly to the draft with Writing first navigation: labeled
 New note/Library, Open editor/Detach icons, and bottom Save as/Save file buttons. The formatting bar sits at the top of the writing area, below the
-note title and date. Notes, Markdown and plain text use Roboto in the writing
-area. See [ADR-0017](../decisions/0017-shared-codemirror-notes.md).
+note title and date. Notes, Markdown and plain text use the shared writing-font
+choice (Serif by default); code files remain monospace. See
+[ADR-0017](../decisions/0017-shared-codemirror-notes.md).
 Both writing surfaces share a persistent text zoom control.
 The sidebar's Open editor icon continues the same Markdown note in the
 workspace and closes the sidebar after import; body edits synchronize to the
@@ -132,17 +133,13 @@ delete it (keeps the history legible instead of silently vanishing).
    `JSON.stringify`) — fine for the current flat-scalar/flat-list usage, will
    break silently if a future field needs real structure. See
    [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
-2. **Regex-based Markdown↔HTML converter** — only handles the exact subset
-   the editor's own toolbar produces; fragile against hand-edited or
-   externally-authored Markdown re-imported into the app. See
-   [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
-3. **Version metadata kept in sync by hand** — `package.json` and
+2. **Version metadata kept in sync by hand** — `package.json` and
    `manifest.json`. A repository-integrity test fails if they drift. The
    visible sidebar version was removed on 2026-12-10, eliminating the third
    copy. The manifest/package/lockfile versions remain the release metadata;
    do not maintain another current-version value in this backlog.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
-4. **CSP console warning when overwriting coloured code** — replacing a
+3. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep
    the colour with an inline `style` attribute, which the editor's
    `style-src` CSP blocks (logged as a console error). Harmless — CodeMirror
@@ -164,6 +161,12 @@ The missing Roboto OFL notice is supplied by the assessment PR.
   The proposed bug-fix PR preserves queued selections across worker restart,
   retains unacknowledged clicks and routes them to the source window
   (ADR-0036). Failed popup creation restores the docked panel best effort.
+
+- **2.0 candidate housecleaning** — 2026-12-11, proposed in its own PR.
+  Removed the unused legacy Markdown↔HTML converters/DOM test shim and two
+  unused background bindings. Current editing/preview use CodeMirror (ADR-0017/0021).
+  Removed an unreferenced screenshot/icon, tightened artifact/secret ignores,
+  and aligned current README, glossary and specs with the candidate.
 
 - **Active-line text selection visibility** — 2026-12-11, unreleased on
   `release/2.0`. Distinct focused/inactive selection colours and a translucent

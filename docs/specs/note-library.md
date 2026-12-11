@@ -35,10 +35,10 @@ ADR-0006).
   any page would spawn an empty library entry. Text, formatting blocks, and
   embedded images all count as body content. See `hasRealNoteContent()`
   in [architecture.md](../architecture.md#note-library-indexeddb).
-- **Save and Save As do not touch the library.** They are pure disk-export
-  actions — build the `.md` file, download/write it, done. The library
-  entry already exists (or will, from the next autosave) independent of
-  whether the user ever clicks either button.
+- **Save and Save As flush the normal autosave path before exporting.**
+  They do not own a separate save-to-library workflow; see
+  [export-and-save.md](export-and-save.md). Ordinary typing maintains the
+  library independently of file export.
 - Re-saving a note that was opened from the library updates that same
   entry (matched by internal id) rather than creating a duplicate — this
   part is unchanged from the original design, only *when* a new id gets
@@ -68,11 +68,11 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
 ### Browsing
 
 - A list view, separate from the note body, reachable via the sidebar Library
-  header icon (`setLibraryViewOpen`). Reverse-chronological by default (most
+  header button (`setLibraryViewOpen`). Reverse-chronological by default (most
   recently saved/updated first) — matches the Evernote/Apple Notes mental
   model of "what did I just work on."
-- The full editor also offers Library via its toolbar, using the existing
-  search/navigation dialog. See [editor-workspace.md](editor-workspace.md).
+- The full editor also offers Library through File → Open library, using
+  the existing search/navigation dialog. See [editor-workspace.md](editor-workspace.md).
 - **Every action that changes which note is in the editor must also switch
   the view back to the editor** if the library view happens to be open —
   New note and opening a library entry both do this
@@ -97,11 +97,9 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
   Save button (folder only if the note has image attachments, silent
   download falling back to a save dialog on error), just reading a stored
   entry's data instead of the live editor
-  (`exportLibraryEntry`/`sidepanel.js`). Deliberately a separate,
-  duplicated implementation rather than a shared refactor with
-  `handleSave`/`handleSaveAs`/`exportAllNotes` — see known-issue #2 in
-  `docs/plan/roadmap.md`, which already covers this duplication and is
-  explicitly on hold.
+  (`exportLibraryEntry`/`sidepanel.js`). Export construction and low-level
+  writes share `panel/export-service.mjs`; per-row and live-note orchestration
+  use their own data sources.
 - **Search** is a single text filter box, matching substrings against title,
   body text, and visited-page titles. No fielded/advanced search, no
   ranking beyond simple recency-ordering of matches, in this version.
@@ -143,8 +141,7 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
   substring search (personal-notes scale, not corpus scale).
 - A "This site" filter chip narrows the list to entries whose `pageHistory`
   contains a visited page on the same hostname as the currently active tab
-  — reuses `getCurrentHost()`, the same helper the context-suggestion
-  feature already relies on. Combines with search and sort; does not
+  — uses `getCurrentHost()`. Combines with search and sort; does not
   override pinning order.
 
 ### Multi-select and bulk delete
@@ -181,6 +178,11 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
   eviction/uninstall — import is the one path back in, for a user who
   cleared storage, switched machines, or is consolidating notes they'd
   already exported before this feature existed.
+
+Markdown import creates new ids/timestamps and does not restore pin state.
+It trims leading/trailing body whitespace and does not rehydrate relative
+attachment files into inline image data. It is an interchange path, not a
+complete library/draft restore format.
 
 ### Deleting
 

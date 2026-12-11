@@ -104,7 +104,7 @@
   };
 
   // Reverse-chronological (most recently updated first) — the library's
-  // default and only sort order, per note-library.md.
+  // default order before the UI applies pinning and the selected sort.
   const listEntries = async () => {
     const db = await openDb();
     return new Promise((resolve, reject) => {

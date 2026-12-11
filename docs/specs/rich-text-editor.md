@@ -1,7 +1,7 @@
 # Spec: Markdown note editor
 
 The docked panel and detached window open directly to the active note in
-CodeMirror, with no first-run autosave banner. The writing surface uses Roboto, no
+CodeMirror, with no first-run autosave banner. The writing surface uses the shared writing-font choice below, no
 line-number gutter or focus outline (the workspace keeps line numbers), a faint neutral active line and light/dark colours, with wrapping on to
 fit the panel. The title heading, compact date control, padlock title-lock toggle and pending capture
 sit above the document.
