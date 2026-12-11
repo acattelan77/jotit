@@ -22,16 +22,26 @@ checkbox that keeps the stored title-lock behavior. One calendar/date/time
 button opens the existing picker; Use current time is inside that picker.
 See [date-time-picker.md](date-time-picker.md). The formatting bar sits below
 metadata/capture, directly above the source. Its groups are Text style, Lists,
-Code and highlighting, followed by an icon-only Timestamp action with a tooltip. Narrow widths
-wrap groups without dropping commands. Counts/zoom sit below the source and
-Save as/Save file below those. The footer has no destination/version display.
+Code and highlighting, followed by an icon-only Timestamp action with a tooltip. The bar
+never wraps: below 300px of bar width (460px on coarse pointers) Code and
+highlighting and Timestamp move into a More formatting menu button (arrow keys,
+Home/End, Escape returns focus), in both the panel and the workspace
+([ADR-0033](../decisions/0033-side-panel-layout-batch-b.md)). One footer row
+below the source holds the counts, a Text size button whose menu holds zoom,
+then Save as/Save file. Below 420px only the word count shows; below 340px
+Save as and Library are icon-only. The footer has no format label and no
+destination/version display. Pressed toggles use a neutral fill; marker tints
+mark actions (New note, Save file).
 Library hides current-note metadata, source and file actions while open.
 
 ### Full editor
 
-The app bar has one brand, Quick Open, Projects, Commands and Notes. A separate
-navigation row contains native File/Edit/View/Tools menus and the explorer
-toggle. New file, Open file and Open library appear once, inside File.
+The app bar has one brand, the native File/Edit/View/Tools menus, Quick Open,
+Projects, Commands and Notes. From 1100px they share one row; below that the
+menus take a second header row
+([ADR-0035](../decisions/0035-editor-header-menus-and-list-rows.md)). The
+explorer toggle starts the tab strip. New file, Open file and Open library
+appear once, inside File.
 Open library opens the existing searchable linked-note palette; identity and
 synchronization are unchanged.
 File → New file opens a name/type dialog; see [editor-workspace.md](editor-workspace.md).
@@ -58,7 +68,11 @@ Each tab keeps its icon, accessible dirty indicator and scroll visibility;
 scratch documents do not repeat their filename in a second row. Relative file
 paths and split-pane labels remain useful document context. Explorer collapse
 changes visibility without closing folders or documents. Text zoom remains
-shared across both surfaces and persists locally, from 75% to 200%.
+shared across both surfaces and persists locally, from 75% to 200%. The writing font
+(Serif, Sans serif or Monospace) is shared the same way: the panel sets it in
+its Text size and font menu, the workspace in a status bar select. It applies
+to note text, Markdown and plain-text documents and the preview; code files
+stay monospace ([ADR-0034](../decisions/0034-writing-font-choice.md)).
 
 ## Interaction and accessibility
 
@@ -76,6 +90,11 @@ toolbar and menu presentations.
 
 Icons are decorative SVGs with accessible button names and hover tooltips.
 Keep visible keyboard focus, light/dark palettes and reduced-motion behavior.
+Text selections use distinct focused and inactive editor-selection tokens in
+both writing surfaces. The active-line fill is translucent because CodeMirror
+draws its selection layer beneath text lines; it must not obscure selected text.
+Selections remain distinguishable on that line in light/dark mode and after
+focus moves to a toolbar or another control.
 At narrow widths, menu panels remain within the viewport and infrequent toolbar
 actions remain reachable through their menus. Tabs scroll within their strip;
 the page and action row must not overflow horizontally. Folder/split stacking
@@ -91,6 +110,10 @@ captures light, dark, narrow and menu views and asserts no runtime/CSP errors or
 network requests. Existing file/folder/recovery suites access the real menus
 before interacting with relocated controls.
 
+The core editor browser suite checks selection geometry and composited colour
+contrast on the active line in the sidebar and workspace, focused/unfocused and
+light/dark. Captures and measurements are written to `artifacts/selection-visibility/`.
+
 
 ## Productivity controls
 
@@ -100,5 +123,15 @@ Its focusable divider supports pointer dragging and keyboard resizing; see
 button (icon only on narrow screens), a File entry and palette entry. A compact
 folder selector appears for grouped project folders and states the search scope.
 Snippet, macro and project managers use labeled native dialogs, error regions,
-keyboard-accessible controls and responsive stacked fields. See
+keyboard-accessible controls and responsive stacked fields. Their saved-item,
+project and folder lists are design-system list rows (`lib/list-box.mjs`): one
+tab stop, Up/Down, Home/End and type-ahead, selected row in `--accent-faint`.
+The Projects list and its creation buttons share one column with 12px vertical
+gaps and matching widths, including when the manager stacks on narrow screens.
+On desktop, the Projects box spans the name and folder fields, ending level
+with the Folders box. Creation and folder-action buttons align in two rows
+below the boxes. Narrow screens retain the natural column-by-column order.
+The command palette (panel and editor) groups commands under registry group
+headings with their shortcuts when the query is empty, and shows the group as
+detail text while filtering. See
 [editor-productivity.md](editor-productivity.md) for their behavior.

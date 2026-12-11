@@ -1,12 +1,16 @@
 # Spec: Markdown note editor
 
 The docked panel and detached window open directly to the active note in
-CodeMirror, with no first-run autosave banner. The writing surface uses Roboto, no
-line-number gutter or focus outline (the workspace keeps line numbers), active-line highlight and light/dark colours, with wrapping on to
+CodeMirror, with no first-run autosave banner. The writing surface uses the shared writing-font choice below, no
+line-number gutter or focus outline (the workspace keeps line numbers), a faint neutral active line and light/dark colours, with wrapping on to
 fit the panel. The title heading, compact date control, padlock title-lock toggle and pending capture
 sit above the document.
-The status bar shows the Markdown format and counts for the current
-selection or body. It also has the shared [text zoom controls](editor-interface.md#layout-and-discovery).
+The footer shows counts for the current selection or body, and a Text size
+and font menu with the shared [text zoom controls](editor-interface.md#layout-and-discovery)
+and the writing font (Serif by default, Sans serif or Monospace; stored as
+`editorFont` and shared with the workspace, ADR-0034).
+Selection and active-line colours follow the shared
+[editor interaction rules](editor-interface.md#interaction-and-accessibility).
 
 ## Formatting
 
@@ -25,7 +29,7 @@ Formatting operates on the current selection or caret and joins CodeMirror
 undo history. Ctrl/Cmd+B and Ctrl/Cmd+I work in Markdown editors.
 The sidebar toolbar sits directly above the writing area, below metadata and
 pending capture. Text style, lists and code/highlighting are grouped; Timestamp
-has a visible label. Writing first navigation and bottom file actions are
+is icon-only with a tooltip and accessible name. Writing first navigation and bottom file actions are
 specified in [editor-interface.md](editor-interface.md#layout-and-discovery).
 The **Open editor** icon continues
 the same Markdown note in the workspace and closes the sidebar after import;

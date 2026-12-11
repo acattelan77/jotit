@@ -37,7 +37,7 @@ one of those don't need an ADR — put that context in the relevant
 |---|---|---|
 | [0001](0001-static-unbundled-extension.md) | Static, unbundled extension — no build step, no dependencies | Accepted (workspace exception in 0011) |
 | [0002](0002-storage-local-shared-state.md) | `chrome.storage.local` as the only cross-context shared state | Accepted |
-| [0003](0003-hand-rolled-markdown-conversion.md) | Hand-rolled Markdown↔HTML conversion and YAML frontmatter serialization | Accepted |
+| [0003](0003-hand-rolled-markdown-conversion.md) | Hand-rolled Markdown↔HTML conversion and YAML frontmatter serialization | Accepted (HTML conversion superseded by 0017; YAML retained) |
 | [0004](0004-local-first-no-telemetry.md) | Local-first, no telemetry, no external servers | Accepted |
 | [0005](0005-single-file-sidepanel-controller.md) | Single-file `sidepanel.js` controller instead of split modules | Superseded by 0009 |
 | [0006](0006-note-library-via-indexeddb.md) | Local note library, stored in IndexedDB, scoped to the panel document | Accepted (decision 2 superseded by 0007) |
@@ -50,7 +50,7 @@ one of those don't need an ADR — put that context in the relevant
 | [0013](0013-daily-navigation-and-external-file-checks.md) | Daily navigation metadata and explicit external-file reloads | Accepted |
 | [0014](0014-compact-editor-interface.md) | Compact editor menus, local icons and presentation controller | Accepted |
 | [0015](0015-additional-editor-languages.md) | Additional editor languages from CodeMirror packages and legacy modes | Accepted |
-| [0016](0016-shared-generated-material-theme.md) | One shared, generated Material 3 theme for the panel and the editor | Accepted |
+| [0016](0016-shared-generated-material-theme.md) | One shared, generated Material 3 theme for the panel and the editor | Accepted (brand amended by 0028) |
 | [0017](0017-shared-codemirror-notes.md) | Share the CodeMirror editor between notes and the workspace | Accepted |
 | [0018](0018-edit-the-same-note-in-the-workspace.md) | Continue the sidebar note in the workspace | Accepted (amends 0011 and 0017) |
 | [0019](0019-direct-note-commands-and-editor-library.md) | Direct note commands and Library access in the editor | Accepted (placement superseded by 0022) |
@@ -62,3 +62,14 @@ one of those don't need an ADR — put that context in the relevant
 | [0025](0025-smollm-writing-preservation.md) | Use SmolLM3 with structural Markdown checks before acceptance | Accepted (supersedes model choice in 0024) |
 | [0026](0026-optional-page-access.md) | Ask for page access only when the user turns on Page selections | Accepted |
 | [0027](0027-ux-ownership-polish.md) | Quieter note chrome and consistent editor commands | Accepted (amends 0022) |
+| [0028](0028-marker-and-ink-brand.md) | Marker and ink brand on the Material 3 token system | Accepted, provisional (amends 0016; pressed states and active line amended by 0033) |
+| [0029](0029-panel-state-in-session-storage.md) | Keep panel bookkeeping in session storage | Accepted (amends 0002) |
+| [0030](0030-command-registry-and-key-test.md) | One command registry, in-panel keys, and a real key test | Accepted, keys provisional until the 2.0 review (partly amends 0008) |
+| [0031](0031-offscreen-writing-model-and-context-menu.md) | One offscreen writing model, and writing commands in the right-click menu | Proposed (amends 0024 and 0025) |
+| [0032](0032-keep-tabs-permission.md) | Keep the tabs permission for 2.0 | Accepted (provisional) |
+| [0033](0033-side-panel-layout-batch-b.md) | One footer row, a formatting bar that never wraps, and neutral pressed states | Accepted, provisional (amends 0022 and 0028) |
+| [0034](0034-writing-font-choice.md) | A writing font choice for note text, serif by default | Accepted, provisional (extends 0028) |
+| [0035](0035-editor-header-menus-and-list-rows.md) | Editor menus in the header, design-system list rows, grouped palette | Accepted, provisional (amends 0014 and 0022) |
+| [0036](0036-acknowledged-context-menu-queue.md) | One acknowledged context-menu queue in the service worker | Accepted (amends 0031) |
+| [0037](0037-source-hygiene-without-dependencies.md) | Check source hygiene without adding a formatter dependency | Accepted |
+| [0038](0038-portable-note-backups.md) | Portable, additive note backups for safe upgrades | Accepted (amends 0006/0007) |

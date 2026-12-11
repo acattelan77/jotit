@@ -30,3 +30,4 @@ drift this doc structure exists to prevent (see
 | [editor-interface.md](editor-interface.md) | Compact menus/icons, status controls, explorer visibility and responsive behavior |
 | [editor-productivity.md](editor-productivity.md) | Markdown preview/resizing, snippets/templates, text tools, macros and projects |
 | [local-writing-tools.md](local-writing-tools.md) | Optional local inference, model download, review/accept/reject and Markdown preservation |
+| [note-backup.md](note-backup.md) | Portable note backups, additive restore and upgrade safety |

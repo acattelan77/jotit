@@ -1,3 +1,5 @@
+importScripts("lib/panel-session-state.js", "lib/writing-commands.js");
+
 const configurePanelBehavior = async () => {
   if (!chrome.sidePanel?.setPanelBehavior) return;
   try {
@@ -11,23 +13,61 @@ const configurePanelBehavior = async () => {
 };
 
 const CONTEXT_MENU_SEND_SELECTION = "send-selection-to-jot-it";
+const { contextMenuItems, parseContextMenuId } =
+  globalThis.JotItWritingCommands;
 
+// One "Jot it!" submenu per surface, generated from the writing commands
+// (ADR-0030). Web pages: Send selection plus writing tools on the selection.
+// Extension pages (panel, editor): writing tools on the selection or note.
 const createContextMenus = () => {
   if (!chrome.contextMenus?.create) return;
   chrome.contextMenus.removeAll(() => {
     void chrome.runtime.lastError;
-    chrome.contextMenus.create({
-      id: CONTEXT_MENU_SEND_SELECTION,
-      title: "Send selection to Jot it!",
-      contexts: ["selection"],
-    });
+    for (const item of contextMenuItems(chrome.runtime.getURL(""))) {
+      chrome.contextMenus.create(item, () => void chrome.runtime.lastError);
+    }
   });
+};
+
+// The local writing model runs in one offscreen document shared by every
+// extension page (ADR-0030). Pages ask for it here; only this worker can
+// create it.
+const WRITING_HOST_PATH = "offscreen.html";
+let creatingWritingHost = null;
+const ensureWritingHost = async () => {
+  if (!chrome.offscreen?.createDocument) {
+    throw new Error("This version of Chrome can't run the local writing model.");
+  }
+  const url = chrome.runtime.getURL(WRITING_HOST_PATH);
+  if (chrome.runtime.getContexts) {
+    const contexts = await chrome.runtime.getContexts({
+      contextTypes: ["OFFSCREEN_DOCUMENT"],
+      documentUrls: [url],
+    });
+    if (contexts.length) return;
+  }
+  if (!creatingWritingHost) {
+    creatingWritingHost = chrome.offscreen
+      .createDocument({
+        url: WRITING_HOST_PATH,
+        reasons: ["WORKERS"],
+        justification:
+          "Runs the optional on-device writing model in one worker shared by the side panel, the editor and the right-click menu.",
+      })
+      .catch((error) => {
+        // Another page created it first.
+        if (!/single offscreen|already/i.test(String(error))) throw error;
+      })
+      .finally(() => {
+        creatingWritingHost = null;
+      });
+  }
+  await creatingWritingHost;
 };
 
 // Page access is optional (ADR-0026). The selection helper is registered
 // only for the http(s) origins the user granted, so the extension needs no
 // install-time host permission.
-const PAGE_ACCESS_ORIGINS = ["http://*/*", "https://*/*"];
 const SELECTION_SCRIPT_ID = "jot-it-selection";
 
 const getGrantedPageOrigins = async () => {
@@ -102,7 +142,7 @@ chrome.permissions?.onAdded?.addListener(() => {
     await syncSelectionScriptRegistration();
     // Tabs that already show Jot it! get the helper now rather than after a
     // reload; ensureSelectionScript skips tabs that already have it.
-    const tabIds = new Set([...openPanelTabs, ...detachedWindows.values()]);
+    const tabIds = new Set(await panelState.trackedTabIds());
     const active = await getActiveTab();
     if (Number.isInteger(active?.id)) tabIds.add(active.id);
     for (const tabId of tabIds) await ensureSelectionScript(tabId);
@@ -115,8 +155,15 @@ chrome.permissions?.onRemoved?.addListener(() => {
 
 void configurePanelBehavior();
 
-const detachedWindows = new Map();
-const openPanelTabs = new Set();
+// Open panels and detached windows, mirrored to chrome.storage.session so a
+// service-worker restart keeps them (ADR-0029).
+const panelState = self.PanelSessionState.createPanelSessionState(
+  chrome.storage?.session,
+  {
+    onError: (stage, error) =>
+      debugLog("background", `panel state ${stage} failed`, { error: String(error) }),
+  }
+);
 const DEBUG_KEY = "debugLogsEnabled";
 const PANEL_COMMANDS = new Set([
   "new-note",
@@ -152,6 +199,9 @@ const PANEL_COMMANDS = new Set([
   "toggle-library-current-site",
   "toggle-library-multi-select",
   "delete-selected-library-notes",
+  "writing-proofread",
+  "writing-reorganize",
+  "writing-shorten",
 ]);
 const OPEN_IF_NEEDED_COMMANDS = new Set(["new-note", "open-library"]);
 const RESTRICTED_MESSAGE_TYPES = new Set([
@@ -160,18 +210,12 @@ const RESTRICTED_MESSAGE_TYPES = new Set([
   "PANEL_OPEN",
   "PANEL_OPEN_ACTIVE",
   "PANEL_CLOSE",
+  "WRITING_HOST_ENSURE",
 ]);
 let pendingPanelCommands = [];
 let pendingContextMenuSelections = [];
 let debugEnabled = false;
 let debugLogs = [];
-
-const hasDetachedWindowForTab = (tabId) => {
-  for (const mappedTabId of detachedWindows.values()) {
-    if (mappedTabId === tabId) return true;
-  }
-  return false;
-};
 
 const loadDebugFlag = () => {
   chrome.storage.local.get(DEBUG_KEY, (result) => {
@@ -339,7 +383,7 @@ const openDetachedPanelWindowForTab = async (tab, source = "unknown") => {
       enabled: false,
       path: "sidepanel.html",
     });
-    openPanelTabs.delete(tab.id);
+    void panelState.removePanelTab(tab.id);
     debugLog("background", "DETACH_PANEL (pre-open)", { tabId: tab.id, source });
   } catch (error) {
     debugLog("background", "DETACH_PANEL failed (pre-open)", {
@@ -359,14 +403,18 @@ const openDetachedPanelWindowForTab = async (tab, source = "unknown") => {
     url.searchParams.set("sourceUrl", tab.url);
   }
 
-  const createdWindow = await chrome.windows.create({
-    url: url.toString(),
-    type: "popup",
-    width: 420,
-    height: 720,
-  });
-
-  if (!createdWindow?.id) {
+  let createdWindow;
+  try {
+    createdWindow = await chrome.windows.create({
+      url: url.toString(),
+      type: "popup",
+      width: 420,
+      height: 720,
+    });
+    if (!Number.isInteger(createdWindow?.id)) {
+      throw new Error("Failed to open detached window.");
+    }
+  } catch (error) {
     try {
       await chrome.sidePanel.setOptions({
         tabId: tab.id,
@@ -374,13 +422,14 @@ const openDetachedPanelWindowForTab = async (tab, source = "unknown") => {
         path: "sidepanel.html",
       });
       await chrome.sidePanel.open({ tabId: tab.id });
+      await panelState.addPanelTab(tab.id);
     } catch (restoreError) {
       // Best effort restore; ignore.
     }
-    return { ok: false, error: "Failed to open detached window." };
+    return { ok: false, error: String(error) };
   }
 
-  detachedWindows.set(createdWindow.id, tab.id);
+  await panelState.setDetachedWindow(createdWindow.id, tab.id);
 
   await ensureSelectionScript(tab.id);
 
@@ -437,7 +486,7 @@ const openSidePanelFromActionClick = async (clickedTab) => {
 
   if (!tabId) return;
 
-  openPanelTabs.add(tabId);
+  await panelState.addPanelTab(tabId);
   debugLog("background", "ACTION_CLICK open", { tabId });
   await ensureSelectionScript(tabId);
 };
@@ -494,32 +543,34 @@ const flushPendingPanelCommands = () => {
 const MAX_CONTEXT_MENU_SELECTION_LENGTH = 4000;
 const PENDING_CONTEXT_MENU_SELECTIONS_KEY = "pendingContextMenuSelections";
 
-const forwardContextMenuSelection = (payload) => {
-  chrome.runtime.sendMessage(
-    { type: "CONTEXT_MENU_SELECTION", ...payload },
-    () => {
-      if (chrome.runtime.lastError) {
-        debugLog("background", "CONTEXT_MENU_SELECTION forward failed", {
-          error: chrome.runtime.lastError?.message || "",
-        });
-      }
+// The service worker is the sole queue consumer (ADR-0036). Read the latest
+// session snapshot for every operation, and serialize read/deliver/write so
+// a new click cannot overwrite a previous worker's undelivered selection.
+let contextMenuQueue = Promise.resolve();
+const updateContextMenuQueue = (operation) => {
+  const result = contextMenuQueue.then(async () => {
+    const area = chrome.storage?.session;
+    if (area) {
+      const stored = await area.get(PENDING_CONTEXT_MENU_SELECTIONS_KEY);
+      pendingContextMenuSelections = Array.isArray(stored?.[PENDING_CONTEXT_MENU_SELECTIONS_KEY])
+        ? stored[PENDING_CONTEXT_MENU_SELECTIONS_KEY] : [];
     }
-  );
+    pendingContextMenuSelections = await operation(pendingContextMenuSelections);
+    if (area) await area.set({ [PENDING_CONTEXT_MENU_SELECTIONS_KEY]: pendingContextMenuSelections });
+  });
+  contextMenuQueue = result.catch(error => {
+    debugLog("background", "CONTEXT_MENU_SELECTION queue failed", { error: String(error) });
+  });
+  return contextMenuQueue;
 };
 
-const persistPendingContextMenuSelections = () => {
-  if (!chrome.storage?.session) return;
-  chrome.storage.session.set(
-    { [PENDING_CONTEXT_MENU_SELECTIONS_KEY]: pendingContextMenuSelections },
-    () => {
-      if (chrome.runtime.lastError) {
-        debugLog("background", "CONTEXT_MENU_SELECTION persist failed", {
-          error: chrome.runtime.lastError.message || "",
-        });
-      }
-    }
-  );
-};
+const forwardContextMenuSelection = (payload) => new Promise(resolve => {
+  chrome.runtime.sendMessage({ type: "CONTEXT_MENU_SELECTION", ...payload }, response => {
+    // A listener can exist without accepting this payload (wrong window,
+    // detached owner, or a panel still restoring its draft).
+    resolve(!chrome.runtime.lastError && response?.ok === true);
+  });
+});
 
 // Best-effort docked-panel open for the context-menu flow. Deliberately NO
 // detached-window fallback (unlike the action-click path): some Chromium
@@ -553,82 +604,86 @@ const tryOpenSidePanelForContextMenu = async (tab) => {
   }
 };
 
-const queueContextMenuSelection = (payload, tab) => {
-  pendingContextMenuSelections.push(payload);
-  // Persisted so a service-worker restart between queueing and delivery
-  // doesn't lose the selection (same eviction fragility as openPanelTabs);
-  // the panel also consumes this key directly on load.
-  persistPendingContextMenuSelections();
+const queueContextMenuSelection = async (payload, tab) => {
+  await updateContextMenuQueue(items => [...items, payload]);
   void tryOpenSidePanelForContextMenu(tab);
 };
 
-const deliverContextMenuSelection = (payload, tab) => {
+const deliverContextMenuSelection = async (payload, tab) => {
+  if (await forwardContextMenuSelection(payload)) return;
+  await queueContextMenuSelection(payload, tab);
+  // Registration may have raced the storage write. Retry once without
+  // opening another presentation; otherwise the next PANEL_OPEN retries.
+  await flushPendingContextMenuSelections();
+};
+
+const flushPendingContextMenuSelections = () => updateContextMenuQueue(async items => {
+  const remaining = [];
+  for (const payload of items) {
+    if (Number.isFinite(payload.queuedAt) && Date.now() - payload.queuedAt > 15 * 60 * 1000) continue;
+    if (!await forwardContextMenuSelection(payload)) remaining.push(payload);
+  }
+  return remaining;
+});
+
+// Writing commands on the extension's own pages run there, on the selection
+// or the whole note, with the usual review (ADR-0031). The message is a
+// broadcast; the page whose path matches and that has focus handles it.
+const runWritingCommandInExtensionPage = (action, info) => {
   chrome.runtime.sendMessage(
-    { type: "CONTEXT_MENU_SELECTION", ...payload },
-    () => {
-      if (!chrome.runtime.lastError) return;
-      debugLog("background", "CONTEXT_MENU_SELECTION panel unavailable", {
-        error: chrome.runtime.lastError.message || "",
-      });
-      queueContextMenuSelection(payload, tab);
-    }
+    {
+      type: "RUN_WRITING_COMMAND",
+      action,
+      pageUrl: typeof info.frameUrl === "string" && info.frameUrl ? info.frameUrl : info.pageUrl || "",
+    },
+    () => void chrome.runtime.lastError
   );
 };
 
-const flushPendingContextMenuSelections = () => {
-  const fromMemory = pendingContextMenuSelections;
-  pendingContextMenuSelections = [];
-  const forwardAll = (stored) => {
-    const selections = [...fromMemory, ...stored];
-    if (stored.length) {
-      chrome.storage.session.remove(PENDING_CONTEXT_MENU_SELECTIONS_KEY);
-    }
-    selections.forEach((payload) => forwardContextMenuSelection(payload));
-  };
-  if (!chrome.storage?.session) {
-    forwardAll([]);
+chrome.contextMenus?.onClicked.addListener((info, tab) => {
+  const parsed = parseContextMenuId(info.menuItemId);
+  const legacy = info.menuItemId === CONTEXT_MENU_SEND_SELECTION;
+  if (!parsed && !legacy) return;
+  const action = parsed?.command.action || null;
+  if (parsed?.surface === "ext") {
+    if (action) runWritingCommandInExtensionPage(action, info);
     return;
   }
-  // Merge in payloads persisted by a previous service-worker incarnation.
-  chrome.storage.session.get(PENDING_CONTEXT_MENU_SELECTIONS_KEY, (result) => {
-    if (chrome.runtime.lastError) {
-      forwardAll([]);
-      return;
-    }
-    const stored = Array.isArray(result?.[PENDING_CONTEXT_MENU_SELECTIONS_KEY])
-      ? result[PENDING_CONTEXT_MENU_SELECTIONS_KEY]
-      : [];
-    forwardAll(stored);
-  });
-};
+  void handleContextMenuSelection(info, tab, action);
+});
 
-chrome.contextMenus?.onClicked.addListener((info, tab) => {
-  if (info.menuItemId !== CONTEXT_MENU_SEND_SELECTION) return;
+const handleContextMenuSelection = async (info, tab, action = null) => {
   const text =
     typeof info.selectionText === "string" ? info.selectionText.trim() : "";
   if (!text) return;
   const tabId = Number.isInteger(tab?.id) ? tab.id : null;
+  const detachedForTab =
+    Number.isInteger(tabId) && (await panelState.hasDetachedWindowForTab(tabId));
   const payload = {
     text: text.slice(0, MAX_CONTEXT_MENU_SELECTION_LENGTH),
     url: typeof info.pageUrl === "string" ? info.pageUrl : "",
     title: typeof tab?.title === "string" ? tab.title : "",
     tabId,
+    windowId: Number.isInteger(tab?.windowId) ? tab.windowId : null,
     queuedAt: Date.now(),
     // Lets a docked panel skip the insert when a detached window owns this
     // tab (both would otherwise receive the broadcast and insert twice).
-    detachedForTab: Number.isInteger(tabId) && hasDetachedWindowForTab(tabId),
+    detachedForTab,
   };
+  // A writing command on a web page: the panel reviews the plain selection
+  // text and offers Copy and Add to note. Nothing is written into the page,
+  // so no host access is needed.
+  if (action) payload.action = action;
   debugLog("background", "CONTEXT_MENU_SELECTION", {
     tabId,
+    action,
     textLength: payload.text.length,
     url: payload.url,
   });
-  // Probe for a live panel document first — this is accurate even when the
-  // in-memory openPanelTabs/detachedWindows bookkeeping was lost to a
-  // service-worker restart. Only if nothing is listening do we queue and
-  // try to open the panel.
-  deliverContextMenuSelection(payload, tab);
-});
+  // Probe for a live panel document first; only if nothing is listening do
+  // we queue and try to open the panel.
+  await deliverContextMenuSelection(payload, tab);
+};
 
 chrome.commands?.onCommand.addListener((command) => {
   if (command === "open-jot-it") {
@@ -663,6 +718,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return;
   }
 
+  if (message.type === "WRITING_HOST_ENSURE") {
+    ensureWritingHost()
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => sendResponse({ ok: false, error: error?.message || String(error) }));
+    return true;
+  }
+
   if (message.type === "DETACH_AND_OPEN") {
     (async () => {
       try {
@@ -691,19 +753,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       tabId: message.tabId,
       windowId: message.windowId,
     });
-    detachedWindows.set(message.windowId, message.tabId);
-    sendResponse({ ok: true });
-    return;
+    panelState
+      .setDetachedWindow(message.windowId, message.tabId)
+      .then(() => sendResponse({ ok: true }));
+    return true;
   }
 
   if (message.type === "PANEL_OPEN" && Number.isInteger(message.tabId)) {
-    openPanelTabs.add(message.tabId);
     debugLog("background", "PANEL_OPEN", { tabId: message.tabId });
-    void ensureSelectionScript(message.tabId);
-    sendResponse({ ok: true });
-    flushPendingPanelCommands();
-    flushPendingContextMenuSelections();
-    return;
+    panelState.addPanelTab(message.tabId).then(() => {
+      void ensureSelectionScript(message.tabId);
+      sendResponse({ ok: true });
+      flushPendingPanelCommands();
+      flushPendingContextMenuSelections();
+    });
+    return true;
   }
 
   if (message.type === "PANEL_OPEN_ACTIVE") {
@@ -713,7 +777,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: false, error: "No active tab." });
         return;
       }
-      openPanelTabs.add(tab.id);
+      await panelState.addPanelTab(tab.id);
       debugLog("background", "PANEL_OPEN_ACTIVE", { tabId: tab.id });
       ensureSelectionScript(tab.id);
       sendResponse({ ok: true, tabId: tab.id });
@@ -724,54 +788,52 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "PANEL_CLOSE" && Number.isInteger(message.tabId)) {
-    openPanelTabs.delete(message.tabId);
-    if (Number.isInteger(message.windowId) && detachedWindows.get(message.windowId) === message.tabId) {
-      detachedWindows.delete(message.windowId);
-    }
     debugLog("background", "PANEL_CLOSE", { tabId: message.tabId });
-    sendResponse({ ok: true });
-    return;
+    panelState
+      .closePanel(message.tabId, message.windowId)
+      .then(() => sendResponse({ ok: true }));
+    return true;
   }
 
   if (message.type === "PAGE_SELECTION_CANDIDATE" && sender?.tab?.id) {
     const tabId = sender.tab.id;
-    const panelVisibleForTab =
-      openPanelTabs.has(tabId) || hasDetachedWindowForTab(tabId);
-    if (!panelVisibleForTab) {
-      debugLog("background", "PAGE_SELECTION_CANDIDATE dropped (panel closed)", {
+    panelState.isPanelVisibleForTab(tabId).then((panelVisibleForTab) => {
+      if (!panelVisibleForTab) {
+        debugLog("background", "PAGE_SELECTION_CANDIDATE dropped (panel closed)", {
+          tabId,
+          url: message.url || "",
+        });
+        sendResponse({ ok: true, dropped: true });
+        return;
+      }
+      debugLog("background", "PAGE_SELECTION_CANDIDATE", {
         tabId,
+        textLength: typeof message.text === "string" ? message.text.length : 0,
         url: message.url || "",
       });
-      sendResponse({ ok: true, dropped: true });
-      return;
-    }
-    debugLog("background", "PAGE_SELECTION_CANDIDATE", {
-      tabId,
-      textLength: typeof message.text === "string" ? message.text.length : 0,
-      url: message.url || "",
-    });
-    const fallbackUrl = typeof sender.tab.url === "string" ? sender.tab.url : "";
-    const fallbackTitle =
-      typeof sender.tab.title === "string" ? sender.tab.title : "";
-    chrome.runtime.sendMessage(
-      {
-        type: "PAGE_SELECTION_CANDIDATE",
-        text: message.text,
-        tabId,
-        url: message.url || fallbackUrl,
-        title: message.title || fallbackTitle,
-      },
-      () => {
-        if (chrome.runtime.lastError) {
-          // No side panel listening; ignore.
-          debugLog("background", "PAGE_SELECTION_CANDIDATE forward failed", {
-            error: chrome.runtime.lastError?.message || "",
-          });
+      const fallbackUrl = typeof sender.tab.url === "string" ? sender.tab.url : "";
+      const fallbackTitle =
+        typeof sender.tab.title === "string" ? sender.tab.title : "";
+      chrome.runtime.sendMessage(
+        {
+          type: "PAGE_SELECTION_CANDIDATE",
+          text: message.text,
+          tabId,
+          url: message.url || fallbackUrl,
+          title: message.title || fallbackTitle,
+        },
+        () => {
+          if (chrome.runtime.lastError) {
+            // No side panel listening; ignore.
+            debugLog("background", "PAGE_SELECTION_CANDIDATE forward failed", {
+              error: chrome.runtime.lastError?.message || "",
+            });
+          }
         }
-      }
-    );
-    sendResponse({ ok: true });
-    return;
+      );
+      sendResponse({ ok: true });
+    });
+    return true;
   }
 
   if (message.type === "DEBUG_LOG") {
@@ -805,16 +867,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  openPanelTabs.delete(tabId);
+  void panelState.removePanelTab(tabId);
 });
 
 chrome.windows.onRemoved.addListener((windowId) => {
-  if (!detachedWindows.has(windowId)) return;
-  const tabId = detachedWindows.get(windowId);
-  detachedWindows.delete(windowId);
-  if (!Number.isInteger(tabId)) return;
-
   (async () => {
+    const tabId = await panelState.takeDetachedWindow(windowId);
+    if (!Number.isInteger(tabId)) return;
     try {
       await chrome.sidePanel.setOptions({
         tabId,

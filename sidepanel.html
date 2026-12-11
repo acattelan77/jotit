@@ -16,7 +16,7 @@
       </header>
       <nav class="panel__header" aria-label="Notes and workspace">
         <div class="panel__actions">
-          <button id="clearBtn" class="writing-action writing-action--tonal" type="button" aria-label="New note" title="New note" data-label="New note">
+          <button id="clearBtn" class="writing-action writing-action--tonal writing-action--signature" type="button" aria-label="New note" title="New note" data-label="New note">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
           <span>New note</span></button>
           <button id="libraryToggleBtn" class="writing-action" type="button" aria-label="Library" title="Library" data-label="Library" aria-pressed="false">
@@ -29,6 +29,9 @@
           </button>
           <button id="openWindow" class="ghost icon-button" type="button" aria-label="Detach panel" title="Detach panel" data-label="Detach panel">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="m10 14 11-11M15 3h6v6"/></svg>
+          </button>
+          <button id="shortcutsBtn" class="ghost icon-button" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts" data-label="Keyboard shortcuts" aria-haspopup="dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
           </button>
           <button id="attachWindow" class="ghost icon-button" type="button" aria-label="Reattach panel" title="Reattach panel" data-label="Reattach panel">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="m10 10 11 11M21 15v6h-6"/></svg>
@@ -136,24 +139,31 @@
           <div class="editor-stack">
             <div id="noteFormatting" class="formatting-toolbar" inert role="group" aria-label="Markdown formatting"></div>
             <div id="notes" class="editor" inert></div>
-            <div class="editor-stats">
-              <span class="note-counts">
-                <span id="wordCount">0 words</span>
-                <span class="editor-stats__separator" aria-hidden="true">·</span>
-                <span id="characterCount">0 characters</span>
-              </span>
-              <div id="editorZoom" class="editor-zoom" role="group" aria-label="Editor text zoom"></div>
-            </div>
           </div>
         </div>
       </section>
 
-      <footer id="panelFileActions" class="writing-file-actions" aria-label="File actions">
-        <span class="file-format">Markdown</span>
+      <footer id="panelFileActions" class="writing-file-actions" aria-label="Note status and file actions">
+        <span class="note-counts">
+          <span id="wordCount">0 words</span>
+          <span class="editor-stats__separator" aria-hidden="true">·</span>
+          <span id="characterCount">0 characters</span>
+        </span>
+        <div class="text-size">
+          <button id="textSizeBtn" class="ghost icon-button" type="button" aria-label="Text size and font" title="Text size and font" aria-haspopup="true" aria-expanded="false" aria-controls="textSizeMenu">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19 8.5 5h1L15 19M5 14h7.5M15 19l3.5-9h1l3.5 9M16.2 16h5.6"/></svg>
+          </button>
+          <div id="textSizeMenu" class="text-size__menu" role="group" aria-label="Text size and font" hidden>
+            <span class="text-size__label">Text size</span>
+            <div id="editorZoom" class="editor-zoom" role="group" aria-label="Editor text zoom"></div>
+            <label class="text-size__label" for="editorFont">Font</label>
+            <select id="editorFont" class="text-size__font"></select>
+          </div>
+        </div>
         <button id="saveAsBtn" class="writing-action" type="button" aria-label="Save as" title="Save as">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 21H3V3h15l3 3v4M7 3v6h10V3m-3 18 7-7-3-3-7 7-1 4z"/></svg>
           <span>Save as</span></button>
-        <button id="saveBtn" class="writing-action writing-action--primary" type="button" aria-label="Save file" title="Save a Markdown file">
+        <button id="saveBtn" class="writing-action writing-action--primary writing-action--signature" type="button" aria-label="Save file" title="Save a Markdown file">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h15l3 3v15H3zM7 3v6h10V3M7 21v-8h10v8"/></svg>
           <span>Save file</span></button>
       </footer>
@@ -208,6 +218,28 @@
               <line x1="7" y1="3" x2="17" y2="3" />
             </svg>
           </button>
+          <button
+            id="libraryMultiSelectBtn"
+            class="ghost icon-button"
+            type="button"
+            aria-label="Select notes"
+            aria-pressed="false"
+            title="Select notes to delete several at once"
+            data-label="Select notes"
+            hidden
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="3" y="4" width="6" height="6" rx="1.5" />
+              <path d="m4.5 7 1.2 1.2L7.8 6" />
+              <rect x="3" y="14" width="6" height="6" rx="1.5" />
+              <path d="M13 7h8M13 17h8" />
+            </svg>
+          </button>
+        </div>
+        <div class="library-backups" role="group" aria-label="Note backups">
+          <button id="noteBackupBtn" type="button" class="ghost">Back up notes</button>
+          <button id="noteRestoreBtn" type="button" class="ghost">Restore backup</button>
+          <input id="noteRestoreInput" type="file" accept=".json,application/json" hidden>
         </div>
         <div class="library-view__filters">
           <select id="librarySortSelect" class="library-view__sort" aria-label="Sort saved notes">
@@ -223,15 +255,6 @@
             title="Show only notes with a visited page from the current site"
           >
             This site
-          </button>
-          <button
-            id="libraryMultiSelectBtn"
-            class="library-filter-chip"
-            type="button"
-            aria-pressed="false"
-            title="Select multiple notes to delete at once"
-          >
-            Select
           </button>
         </div>
         <div id="libraryBulkBar" class="library-bulk-bar" hidden>
@@ -249,11 +272,52 @@
         </div>
       </section>
 
+      <dialog id="writingReviewDialog" class="writing-review" aria-labelledby="writingReviewTitle" aria-busy="false">
+        <header class="writing-review__header">
+          <h2 id="writingReviewTitle">Proofread</h2>
+          <span id="writingReviewBadge" class="writing-review__badge">Experimental</span>
+        </header>
+        <p id="writingReviewScope" class="writing-review__scope"></p>
+        <p id="writingReviewHelp" class="writing-review__help" hidden></p>
+        <label class="writing-review__language">Language
+          <select id="writingReviewLanguage"><option value="en">English</option><option value="it">Italiano</option></select>
+        </label>
+        <div id="writingReviewDownloadBlock" class="writing-review__download" hidden>
+          <p>Writing tools run on this device with SmolLM3 3B. Your text is never sent to a server. The first use downloads about 1.75 GB of model data from Hugging Face.</p>
+          <button id="writingReviewDownload" type="button" class="writing-action writing-action--tonal">Download model · 1.75 GB</button>
+        </div>
+        <progress id="writingReviewProgress" max="1" hidden aria-label="Local model progress"></progress>
+        <p id="writingReviewStatus" class="writing-review__status" role="status" aria-live="polite"></p>
+        <p id="writingReviewWarnings" class="writing-review__warning" role="alert" hidden></p>
+        <label id="writingReviewChangesToggle" class="writing-review__toggle" hidden><input id="writingReviewShowChanges" type="checkbox"> Show changes</label>
+        <div id="writingReviewDiff" class="writing-review__diff" aria-label="Suggestion. With Show changes, removed text is struck through and added text is underlined." tabindex="0" hidden></div>
+        <p id="writingReviewSummary" class="writing-review__summary"></p>
+        <div class="writing-review__actions">
+          <button id="writingReviewClose" type="button" class="ghost">Close</button>
+          <button id="writingReviewCopy" type="button" class="ghost" hidden>Copy</button>
+          <button id="writingReviewAddToNote" type="button" class="writing-action writing-action--tonal" hidden>Add to note</button>
+          <button id="writingReviewAccept" type="button" class="writing-action writing-action--primary" hidden disabled>Accept</button>
+        </div>
+      </dialog>
+
       <div id="statusMessage" class="toast" role="status" aria-live="polite"></div>
     </main>
 
+    <dialog id="navigationDialog" aria-labelledby="navigationTitle"><div class="navigation-heading"><h2 id="navigationTitle"></h2><button id="closeNavigation" type="button" aria-label="Close command palette" title="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><input id="navigationQuery" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="navigationResults" autocomplete="off" placeholder="Type to filter…"><p id="navigationStatus" role="status" aria-live="polite"></p><div id="navigationResults" role="listbox" aria-label="Commands"></div><p class="navigation-help">↑ ↓ to choose · Enter to run · Escape to close</p></dialog>
+    <dialog id="noteRestoreDialog" class="writing-review" aria-labelledby="noteRestoreTitle">
+      <h2 id="noteRestoreTitle">Restore note backup</h2>
+      <p id="noteRestoreSummary"></p>
+      <p>Existing notes are kept. Different versions become separate copies.</p>
+      <label id="noteRestoreDraftOption"><input id="noteRestoreOpenDraft" type="checkbox"> Open the backed-up draft after restoring</label>
+      <p id="noteRestoreStatus" role="status" aria-live="polite"></p>
+      <div class="writing-review__actions">
+        <button id="noteRestoreCancel" type="button" class="ghost">Cancel</button>
+        <button id="noteRestoreConfirm" type="button" class="writing-action writing-action--primary">Restore notes</button>
+      </div>
+    </dialog>
     <script src="lib/note-utils.js"></script>
     <script src="note-library.js"></script>
+    <script src="lib/writing-commands.js"></script>
     <script type="module" src="sidepanel.js"></script>
   </body>
 </html>

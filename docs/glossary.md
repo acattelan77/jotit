@@ -46,6 +46,10 @@ each doc/spec coin its own term for it.
 - **Attachment** — an image embedded in a note, exported as a file under
   `attachments/` (relative to the note) rather than inlined as a data URI in
   the Markdown.
+- **Note backup** — a versioned local JSON file containing the library and
+  captured active draft, restored additively across extension identities.
+  Distinct from Markdown export and workspace recovery; see
+  [note-backup.md](specs/note-backup.md).
 - **Frontmatter** — the YAML block at the top of an exported note
   (`title`, `date`, `time`, `datetime`, `pages_visited`).
 - **Note library** — an IndexedDB store (`note-library.js`,
@@ -61,7 +65,7 @@ each doc/spec coin its own term for it.
   [ADR-0006](decisions/0006-note-library-via-indexeddb.md) and
   [note-library.md](specs/note-library.md).
 - **NoteUtils** — the shared pure-function library (`lib/note-utils.js`)
-  used for filename building and Markdown↔HTML conversion. It is loaded as a
+  used for filename building, URL validation and image metadata. It is loaded as a
   classic script and exposed as `window.NoteUtils` before the side-panel module
   entry point runs.
 
@@ -79,8 +83,9 @@ concern. The split is responsibility-based and deliberately shallow; see
 | `panel/date-time.mjs` | Strict parsing and local date/time conversion with no DOM or Chrome dependency. |
 | `panel/date-picker.mjs` | Picker-owned state, 42-cell month rendering, displayed value, open/close behavior, keyboard navigation, and time adjustment. It receives DOM elements and callbacks from the entry point. |
 | `panel/export-service.mjs` | Deterministic frontmatter/Markdown construction, embedded-image rewriting, capped remote-image fetches, attachment packaging, downloads, and File System Access writes. It receives `NoteUtils`, `chrome.downloads`, and `fetch` explicitly. |
+| `panel/note-backup.mjs` | Portable note backup validation/serialization and deterministic restore descriptors; no storage or DOM access. |
 | `panel/save-folder.mjs` | Remembered save folder: stores the `FileSystemDirectoryHandle` in its own IndexedDB database and checks/requests readwrite access, raising `SaveFolderAccessError` instead of falling back to Downloads. See [ADR-0010](decisions/0010-remembered-save-folder.md). |
-| `lib/note-utils.js` | General pure helpers shared with Node tests: filename, URL, image metadata, and Markdown↔HTML conversion. |
+| `lib/note-utils.js` | General pure helpers shared with Node tests: filename, URL and image metadata. |
 | `note-library.js` | Browser-only IndexedDB access behind `window.NoteLibrary`; storage mechanics only, not library UI. |
 
 Keep feature orchestration in the entry point and move reusable cohesive logic
@@ -97,8 +102,8 @@ to the module that owns it. Avoid circular imports and one-function files.
 - Message routing: the central `onMessage` listener and its sender-trust
   check (see [architecture.md](architecture.md#message-passing)).
 - Tab↔window bookkeeping for detach/reattach (`detachedWindows`,
-  `openPanelTabs`) — in-memory only, see
-  [known fragility](architecture.md#known-fragility).
+  `openPanelTabs`) — restored and serialized through `lib/panel-session-state.js`;
+  see [ADR-0029](decisions/0029-panel-state-in-session-storage.md).
 - Debug log buffer (`debugLogs`, gated by `debugLogsEnabled`).
 
 ## `content-selection.js` responsibilities

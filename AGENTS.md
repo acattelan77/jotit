@@ -84,7 +84,7 @@ CodeMirror, with local bundles for the notes editor and full workspace (see
 | GitHub release on tag push | `.github/workflows/release.yml`, notes from `scripts/release-notes.mjs` (`CHANGELOG.md` section) |
 | Side panel modules | `panel/` — state, storage, date picker, export service |
 | Content script (page selection capture) | `content-selection.js` |
-| Shared/pure helpers (filename, markdown conversion) | `lib/note-utils.js` |
+| Shared/pure helpers (filename, URL, image metadata) | `lib/note-utils.js` |
 | Extension manifest | `manifest.json` |
 | Static design mockups (not live code) | `design-system/` — see `docs/decisions/` note on this |
 | Release process | `RELEASE_CHECKLIST.md`, `GO_LIVE_PLAN.md` |

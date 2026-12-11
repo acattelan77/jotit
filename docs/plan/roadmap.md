@@ -9,8 +9,29 @@ change.
 
 ## Now
 
+Projects manager spacing polish: the list and creation buttons now share a
+12px-spaced column with aligned widths on desktop and narrow screens. Desktop
+box bottoms and both creation/folder-action button rows align across columns.
+
+Review PRs [#19](https://github.com/acattelan77/jotit/pull/19)–[#24](https://github.com/acattelan77/jotit/pull/24)
+are integrated into `release/2.0`; combined verification and conflict resolutions
+are recorded in the [merge handoff](../handoffs/log/2026-12-11-0035-v2-review-integration.md).
+After #24, all 228 unit tests and nine browser suites passed again. GitHub
+publication still needs the S3 binary redistribution evidence in the
+[security assessment](../security/v2-assessment.md); main integration and a
+fresh local review package are authorized independently of Store submission.
+
 Jot it! 2.0 is the first Chrome Web Store release. Milestones, owners and exit
 criteria are in [v2-plan.md](v2-plan.md) (2026-12-10).
+
+M5 writing tools (2026-12-11, ADR-0031): the model runs in one offscreen
+document shared by the panel, the editor and a new Jot it! right-click menu
+(Send selection, Proofread, Reorganize, Shorten). Web pages get
+review-and-copy in the side panel; the panel and editor get the usual review
+with accept and undo. Open: the [real-text evaluation](../evaluations/writing-tools-real-text.md)
+has not run (needs WebGPU plus access to Wikipedia and Hugging Face), so all
+three tools are labelled experimental; the native right-click check is part of
+the 2.0 build review.
 
 Local writing tools now use SmolLM3 3B in 1.17.3 (1.16.0 shipped Gemma): Tools → Local writing
 tools, with English/Italian Reorganize, Proofread and experimental Shorten, explicit model
@@ -28,8 +49,9 @@ an evaluation gap.
 The sidebar and workspace share CodeMirror and Markdown formatting. The
 sidebar opens directly to the draft with Writing first navigation: labeled
 New note/Library, Open editor/Detach icons, and bottom Save as/Save file buttons. The formatting bar sits at the top of the writing area, below the
-note title and date. Notes, Markdown and plain text use Roboto in the writing
-area. See [ADR-0017](../decisions/0017-shared-codemirror-notes.md).
+note title and date. Notes, Markdown and plain text use the shared writing-font
+choice (Serif by default); code files remain monospace. See
+[ADR-0017](../decisions/0017-shared-codemirror-notes.md).
 Both writing surfaces share a persistent text zoom control.
 The sidebar's Open editor icon continues the same Markdown note in the
 workspace and closes the sidebar after import; body edits synchronize to the
@@ -53,14 +75,17 @@ answers in [store-submission.md](store-submission.md). 1.18.0 makes host access
 optional behind the panel's **Page selections** checkbox (ADR-0026). Open:
 screenshots, native Gate 1 QA and a native check of the grant flow.
 
+Jot it! is keyboard-driven in the 2.0 line
+([ADR-0030](../decisions/0030-command-registry-and-key-test.md)): command
+registry, panel keymap and palette, Keyboard shortcuts dialog with a key test,
+library arrow navigation, date picker keys and workspace additions. Panel and
+workspace keys are provisional until the owner's Mac key test in the 2.0
+review.
+
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)
 
-- Consider promoting `detachedWindows`/`openPanelTabs` in `background.js`
-  from in-memory `Map`/`Set` to `chrome.storage.session`, closing the
-  service-worker-eviction gap described in
-  [ADR-0002](../decisions/0002-storage-local-shared-state.md). Write a new
-  ADR if you do this.
+- 2.0 work follows [v2-plan.md](v2-plan.md).
 
 ## Agreed feature priorities — 2026-12-10
 
@@ -116,33 +141,69 @@ each — not by strict priority. When you fix one, move it to a "Resolved"
 section below with the date and a one-line pointer to the fix, don't just
 delete it (keeps the history legible instead of silently vanishing).
 
-1. **In-memory-only background state lost on service-worker eviction** —
-   `detachedWindows`, `openPanelTabs`, `debugLogs` in `background.js`. See
-   [ADR-0002](../decisions/0002-storage-local-shared-state.md) and
-   [panel-detach-reattach.md](../specs/panel-detach-reattach.md#known-fragility).
-   Fix candidate: `chrome.storage.session`.
-2. **Hand-rolled YAML frontmatter serialization** (`toYamlString` is just
+1. **Hand-rolled YAML frontmatter serialization** (`toYamlString` is just
    `JSON.stringify`) — fine for the current flat-scalar/flat-list usage, will
    break silently if a future field needs real structure. See
    [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
-3. **Regex-based Markdown↔HTML converter** — only handles the exact subset
-   the editor's own toolbar produces; fragile against hand-edited or
-   externally-authored Markdown re-imported into the app. See
-   [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
-4. **Version metadata kept in sync by hand** — `package.json` and
+2. **Version metadata kept in sync by hand** — `package.json` and
    `manifest.json`. A repository-integrity test fails if they drift. The
    visible sidebar version was removed on 2026-12-10, eliminating the third
    copy. The manifest/package/lockfile versions remain the release metadata;
    do not maintain another current-version value in this backlog.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
-5. **CSP console warning when overwriting coloured code** — replacing a
+3. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep
    the colour with an inline `style` attribute, which the editor's
    `style-src` CSP blocks (logged as a console error). Harmless — CodeMirror
    redraws the line — but it is noise in the console and in browser checks,
    which switch to plain text before overwriting coloured content.
 
+## Security assessment follow-ups
+
+The [2.0 assessment](../security/v2-assessment.md) found no confirmed high or
+critical vulnerability. Before distribution, retain authoritative provenance
+for the exact compiled model WASM and rights/source evidence for app/inline
+icons (S3/S6). Content-script storage isolation, passive-message validation
+and HTTP attachment policy remain scoped hardening/product follow-ups.
+The Roboto OFL notice is now included with the packaged fonts.
+
 ## Resolved
+
+- **2.0 candidate bug fixes** — merged into `release/2.0` on 2026-12-11
+  ([#19](https://github.com/acattelan77/jotit/pull/19)). Queued selections survive
+  worker restart; the queue retains unacknowledged clicks and routes them to the source window
+  (ADR-0036). Failed popup creation restores the docked panel best effort;
+  closing Keyboard shortcuts preserves focus moved by a newer command.
+
+- **2.0 candidate housecleaning** — merged into `release/2.0` on 2026-12-11
+  ([#21](https://github.com/acattelan77/jotit/pull/21)).
+  Removed the unused legacy Markdown↔HTML converters/DOM test shim and two
+  unused background bindings. Current editing/preview use CodeMirror (ADR-0017/0021).
+  Removed an unreferenced screenshot/icon, tightened artifact/secret ignores,
+  and aligned current README, glossary and specs with the candidate.
+
+- **2.0 source hygiene** — merged into `release/2.0` on 2026-12-11
+  ([#22](https://github.com/acattelan77/jotit/pull/22)).
+  Editor defaults and dependency-free `npm run lint`/CI checks cover maintained
+  source syntax and whitespace; writing transport statements are expanded
+  without changing behaviour. See ADR-0037.
+
+- **Portable note backup/restore for upgrade safety** — 2026-12-11, explicitly
+  approved during the 2.0 review and merged into `release/2.0`
+  ([#23](https://github.com/acattelan77/jotit/pull/23)). Library JSON backups
+  preserve exact note data and the live draft; validated additive restore keeps
+  conflicts and protects the current note. See the [backup spec](../specs/note-backup.md)
+  and ADR-0038. Identity is unchanged; native Store migration remains release QA.
+
+- **Active-line text selection visibility** — 2026-12-11, unreleased on
+  `release/2.0`. Distinct focused/inactive selection colours and a translucent
+  active-line fill keep selected text visible. The marker-and-ink palette is
+  retained; the core browser suite covers both surfaces, themes and focus states.
+
+- **Background state lost on service-worker eviction** — 2026-12-11, on
+  `release/2.0`. `detachedWindows` and `openPanelTabs` are mirrored to
+  `chrome.storage.session` by `lib/panel-session-state.js`; `debugLogs` stays
+  in memory. See [ADR-0029](../decisions/0029-panel-state-in-session-storage.md).
 
 - **Local artifact and documentation hygiene** — 2026-12-10. Removed superseded
   builds, obsolete isolated browser/model caches and redundant captures/summaries.

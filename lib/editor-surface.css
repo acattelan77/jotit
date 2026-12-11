@@ -3,7 +3,7 @@
 /* CodeMirror draws a dotted focus box by default; the caret and active line show focus. */
 .cm-editor.cm-focused { outline: none; }
 .cm-editor .cm-scroller { overflow: auto; font-family: var(--font-mono); font-size: var(--editor-zoom, 100%); line-height: 1.65; }
-.cm-editor.cm-prose .cm-content { font-family: var(--font-sans); }
+.cm-editor.cm-prose .cm-content { font-family: var(--font-note); }
 .cm-content { padding-block: 20px; }
 .cm-line { padding-left: 12px !important; }
 .cm-gutters { border: 0 !important; font-size: 12px; }
@@ -45,8 +45,9 @@
 .formatting-toolbar {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 3px;
+  container: formatting / inline-size;
 }
 .formatting-group { display: flex; align-items: center; gap: 0; }
 .formatting-group + .formatting-group { border-left: 1px solid var(--border); padding-left: 4px; }
@@ -70,12 +71,58 @@
   color: var(--accent-strong);
 }
 .formatting-toolbar button:disabled { color: var(--muted-soft); cursor: default; }
+/* ADR-0033: the bar never wraps. Below the width all nine tools need, code,
+   code block, highlight and timestamp move into the More menu. */
+.formatting-more { position: relative; display: none; }
+.formatting-toolbar .formatting-more__button[aria-expanded="true"] { background: var(--surface-ghost-active); color: var(--ink); }
+@container formatting (max-width: 299px) {
+  .formatting-toolbar > [data-overflow] { display: none; }
+  .formatting-more { display: block; }
+}
+@media (pointer: coarse) {
+  @container formatting (max-width: 459px) {
+    .formatting-toolbar > [data-overflow] { display: none; }
+    .formatting-more { display: block; }
+  }
+}
+.formatting-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.formatting-menu[hidden] { display: none; }
+.formatting-toolbar .formatting-menu button {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  font: 400 13px/1.4 var(--font-sans);
+  text-align: left;
+  white-space: nowrap;
+}
+.formatting-menu .format-icon { color: var(--icon); }
+.formatting-menu kbd { margin-left: auto; padding-left: 16px; padding: 0; border: 0; background: transparent; color: var(--muted-soft); font: 11px/1 var(--font-sans); }
 .writing-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 10px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--icon); font: 500 13px/1.5 var(--font-sans); cursor: pointer; white-space: nowrap; }
 .writing-action svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .writing-action:hover { color: var(--accent-strong); background: var(--surface-ghost-hover); }
 .writing-action--tonal { color: var(--accent); background: var(--accent-faint); }
 .writing-action--primary { padding-inline: 15px; color: var(--primary-ink); background: var(--primary-bg); }
-.writing-action--primary:hover { color: var(--primary-ink); background: var(--accent-strong); }
+.writing-action--primary:hover { color: var(--primary-ink); background: var(--primary-hover); }
+/* Brand signature (ADR-0028): only the main actions, New note and Save file, use it. */
+.writing-action--signature { border-radius: var(--shape-signature); }
 .writing-action:disabled { opacity: .4; cursor: default; }
 .writing-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .writing-file-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border-soft); background: var(--surface); }
@@ -92,3 +139,49 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Keyboard shortcuts dialog and key test (lib/shortcut-dialog.mjs). */
+.shortcut-dialog { width: min(440px, 94vw); max-height: 86dvh; padding: 20px; color: var(--ink); background: var(--surface); border: 1px solid var(--border-soft, var(--border)); border-radius: var(--radius-lg, 16px); box-shadow: var(--shadow, none); font: inherit; }
+.shortcut-dialog::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.shortcut-dialog:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.shortcut-dialog h2 { margin: 0 0 6px; font-size: 18px; font-weight: 500; }
+.shortcut-dialog h3 { margin: 14px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
+.shortcut-dialog__status { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.shortcut-dialog__body { overflow: auto; max-height: 56dvh; }
+.shortcut-dialog dl { margin: 0; }
+.shortcut-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--border-soft, var(--border)); font-size: 14px; }
+.shortcut-row dt { margin: 0; }
+.shortcut-row dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.shortcut-dialog kbd { padding: 1px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-muted); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+.probe-list { list-style: none; margin: 0; padding: 0; }
+.probe-row { display: grid; grid-template-columns: 18px auto 1fr; gap: 10px; align-items: center; padding: 4px 0; font-size: 14px; color: var(--muted); }
+.probe-row.is-received { color: var(--ink); }
+.probe-row.is-received .probe-row__mark { color: var(--accent); font-weight: 700; }
+.probe-other { min-height: 1em; color: var(--muted); font-size: 12px; }
+.shortcut-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.shortcut-dialog__action { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-full, 999px); color: var(--ink); background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+.shortcut-dialog__action--primary { border-color: transparent; color: var(--accent); background: var(--accent-faint); font-weight: 500; }
+.shortcut-dialog__action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Command palette dialog, shared by the workspace and the side panel. */
+#navigationDialog { color: var(--ink); background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); box-shadow: var(--shadow); max-height: 90dvh; }
+#navigationDialog::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+#navigationDialog h2 { font-weight: 500; }
+.navigation-group { padding: 10px 12px 4px; color: var(--muted-soft); font-size: 11px; font-weight: 500; letter-spacing: .4px; text-transform: uppercase; }
+#navigationResults button kbd { float: right; margin-left: 8px; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-muted); color: var(--muted); font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+#closeNavigation { border: 0; background: transparent; color: var(--icon); width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer; }
+#closeNavigation:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#navigationDialog { width: 620px; max-width: 94vw; padding: 0; overflow: hidden; }
+.navigation-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 20px 10px; }
+.navigation-heading h2 { font-size: 12px; margin: 0; color: var(--muted-soft); letter-spacing: 0; }
+#navigationQuery { display: block; width: calc(100% - 40px); margin: 0 20px; padding: 10px 0; border: 0; border-radius: 0; background: transparent; font-size: 18px; letter-spacing: -.3px; outline-offset: 0; }
+#navigationQuery:focus-visible { outline: 0; }
+#navigationDialog:focus-within { border-color: var(--accent); }
+#navigationStatus { color: var(--muted-soft); font-size: 12px; margin: 8px 20px 12px; }
+#navigationResults { max-height: 46dvh; overflow: auto; padding: 4px 8px; border-top: 1px solid var(--border); }
+#navigationResults button { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 10px 12px; background: transparent; }
+#navigationResults button[aria-selected=true] { background: var(--accent-faint); color: var(--accent); }
+#navigationResults span, #navigationResults small { display: block; overflow-wrap: anywhere; }
+#navigationResults small { color: var(--muted-soft); font-size: 12px; margin-top: 3px; }
+.navigation-help { margin: 0; padding: 12px 20px; color: var(--muted-soft); font-size: 12px; border-top: 1px solid var(--border); background: var(--bg); }
+.shortcut-dialog kbd.is-new::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 5px; border-radius: 50%; background: var(--accent); vertical-align: middle; }

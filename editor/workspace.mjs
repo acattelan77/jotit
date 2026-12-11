@@ -30,6 +30,8 @@ import { createEditorStore, createSessionWriter } from "./storage.mjs";
 import { createFolderWorkspace } from "./folder-workspace.mjs";
 import { transformText, TOOL_OPTIONS, isLineTool } from "./text-tools.mjs";
 import { createPalette } from "./palette.mjs";
+import { createShortcutDialog } from "../lib/shortcut-dialog.mjs";
+import { formatKey, primaryKey, labelControl, findCommand, isTextTarget } from "../lib/shortcuts.mjs";
 import { bookmarks as bookmarkField, bookmarkGutter, toggleBookmark, nextBookmark, normalizeBookmarks } from "./bookmarks.mjs";
 import { createDiskMonitor, inspectDisk } from "./disk-changes.mjs";
 import { createIcon, initializeInterface, revealActiveTab, mountPreviewResizer, normalizePreviewSplit } from "./interface.mjs";
@@ -37,6 +39,8 @@ import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, pro
 import { applyMarkdownFormat } from "./markdown-format.mjs";
 import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "../lib/editor-zoom.mjs";
+import { mountListBox } from "../lib/list-box.mjs";
+import { EDITOR_FONTS, mountEditorFont, setEditorFont } from "../lib/editor-font.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, reconcileNoteText } from "../lib/note-link.mjs";
 import { returnToSidebar } from "./notes-navigation.mjs";
 import { renderMarkdownPreview } from "./markdown-preview.mjs";
@@ -628,26 +632,47 @@ function showQuickOpen() {
     },
   });
 }
+// Writing commands from the shared list (lib/writing-commands.js), so the
+// palette, the right-click menu and the panel use the same labels.
+function writingCommandItems() {
+  const shared = globalThis.JotItWritingCommands;
+  if (!shared) return [];
+  return shared.WRITING_COMMANDS.filter(item => item.action).map(item => ({
+    label: shared.writingLabel(item), group: "Tools", keywords: "writing local model selection",
+    run: () => { if (!busy && !mutating && !closing) writingTools.open({ action: item.action, run: true }); },
+  }));
+}
 function showCommands() {
   if (busy || mutating || !palette) return;
-  const command = (label, id, keywords = "") => ({ label, keywords, run: () => $(id).click() });
+  const registryIds = { quickOpen: "workspace-quick-open", saveFile: "workspace-save", saveAs: "workspace-save-as", openFile: "workspace-open-file",
+    find: "workspace-find", goToLine: "workspace-go-to-line", toggleSplit: "workspace-split", togglePreview: "workspace-preview", toggleBookmark: "workspace-toggle-bookmark", openShortcuts: "workspace-shortcut-help" };
+  const shortcut = id => { const binding = primaryKey(id); return binding ? formatKey(binding) : ""; };
+  // Palette groups follow the menus (ADR-0035).
+  const groups = { newDocument: "File", openFile: "File", openFolder: "File", recentFolders: "File", saveFile: "File", saveAs: "File", openRecovery: "File", projectButton: "File",
+    find: "Edit", goToLine: "Edit", toggleBookmark: "Edit", showBookmarks: "Edit",
+    quickOpen: "Navigate", openNotes: "Navigate", openLibrary: "Navigate",
+    toggleSplit: "View", compareDocuments: "View", wrap: "View", togglePreview: "View", checkDiskChanges: "View", showSearch: "View", refreshFolder: "View", reconnectFolder: "File", compareDisk: "View", reloadDisk: "File",
+    openWritingTools: "Tools", openSnippets: "Tools", recordMacro: "Tools", openMacros: "Tools", openShortcuts: "Help" };
+  const command = (label, id, keywords = "") => ({ label, keywords, group: groups[id] || "Tools", shortcut: registryIds[id] ? shortcut(registryIds[id]) : "", run: () => $(id).click() });
   const items = [command("New file…", "newDocument", "create txt md json"), command("Open file…", "openFile"), command("Open folder…", "openFolder"),
     command("Quick Open…", "quickOpen", "file find navigation"), command("Recent folders…", "recentFolders"),
     command("Save file", "saveFile"), command("Save file as…", "saveAs"), command("Find and replace", "find", "regex search"),
     command("Go to line", "goToLine"), command("Toggle split view", "toggleSplit"), command("Compare open documents", "compareDocuments"),
     command("Toggle word wrap", "wrap"), command("Toggle line bookmark", "toggleBookmark"), command("List bookmarks…", "showBookmarks"),
-    { label: "Next bookmark", run: () => jumpBookmark(1) }, { label: "Previous bookmark", run: () => jumpBookmark(-1) },
+    { label: "Next bookmark", group: "Navigate", shortcut: shortcut("workspace-next-bookmark"), run: () => jumpBookmark(1) }, { label: "Previous bookmark", group: "Navigate", shortcut: shortcut("workspace-previous-bookmark"), run: () => jumpBookmark(-1) },
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
     command("Open notes", "openNotes"), command("Open library", "openLibrary", "notes browse"),
     command("Local writing tools", "openWritingTools", "SmolLM3 AI reorganize proofread shorten"),
-    command("Snippets and templates", "openSnippets", "insert reusable text"), command("Markdown preview", "togglePreview"),
+    ...writingCommandItems(),
+    command("Snippets and templates", "openSnippets", "insert reusable text"), command("Keyboard shortcuts", "openShortcuts", "keys help test"), command("Markdown preview", "togglePreview"),
+    ...EDITOR_FONTS.map(font => ({ label: `Writing font: ${font.label}`, group: "View", keywords: "typeface serif sans mono text view", run: () => setEditorFont(font.value) })),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
-    { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
+    { label: "Forget recent folders", group: "File", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
   ];
   if (folders.getRoot()) items.push(command("Search folder", "showSearch"), command("Refresh folder files", "refreshFolder"), command("Reconnect folder", "reconnectFolder"));
   if (diskMonitor.get(activeId)?.status === "changed") items.push(command("Compare current file with disk", "compareDisk"), command("Reload current file from disk (keep unsaved edits)", "reloadDisk"));
   for (const [action, label] of [["sort", "Sort lines"], ["deduplicate", "Remove duplicate lines"], ["upper", "Convert to uppercase"], ["lower", "Convert to lowercase"], ["trim", "Trim trailing whitespace"], ["json", "Format and validate JSON"]]) {
-    items.push({ label, keywords: "text tools", run: () => { $("textTool").value = action; return run(async () => applyTool()); } });
+    items.push({ label, group: "Tools", keywords: "text tools", run: () => { $("textTool").value = action; return run(async () => applyTool()); } });
   }
   palette.open({ title: "Commands", placeholder: "Find an editor action…", initial: items });
 }
@@ -776,6 +801,9 @@ async function initialize() {
   mountEditorZoom($("editorZoom"), () => {
     document.querySelectorAll(".cm-editor").forEach(element => EditorView.findFromDOM(element)?.requestMeasure());
   });
+  mountEditorFont($("editorFont"), () => {
+    document.querySelectorAll(".cm-editor").forEach(element => EditorView.findFromDOM(element)?.requestMeasure());
+  });
   mountFormattingToolbar($("workspaceFormatting"), command => {
     if (canFormat()) applyMarkdownFormat(view, command);
   });
@@ -842,6 +870,33 @@ async function initialize() {
   $("openSnippets").onclick = () => {
     if (!busy && !mutating) snippets.open().catch(error => message(error.message, true));
   };
+  const shortcutDialog = createShortcutDialog({ surface: "workspace", restoreFocus: () => view?.focus() });
+  $("openShortcuts").onclick = () => { shortcutDialog.open(); };
+  const stepDocument = direction => {
+    if (busy || mutating || documents.length < 2) return;
+    const index = documents.findIndex(doc => doc.id === activeId);
+    activate(documents[(index + direction + documents.length) % documents.length].id);
+  };
+  const click = id => () => $(id).click();
+  const workspaceActions = {
+    "workspace-save": click("saveFile"), "workspace-save-as": click("saveAs"), "workspace-open-file": click("openFile"),
+    "workspace-quick-open": showQuickOpen, "workspace-commands": showCommands, "workspace-preview": click("togglePreview"),
+    "workspace-split": click("toggleSplit"), "workspace-previous-document": () => stepDocument(-1), "workspace-next-document": () => stepDocument(1),
+    "workspace-next-bookmark": () => jumpBookmark(1), "workspace-previous-bookmark": () => jumpBookmark(-1),
+    "workspace-toggle-bookmark": toggleLineBookmark, "workspace-find": click("find"), "workspace-go-to-line": click("goToLine"),
+    "workspace-shortcut-help": () => shortcutDialog.open(),
+  };
+  // Workspace keys from the command registry (ADR-0030). CodeMirror handles
+  // the same keys first while the editor has focus; this covers the rest.
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]")) return;
+    const match = findCommand(event, { surface: "workspace", inText: isTextTarget(event.target) });
+    const action = match && workspaceActions[match.command.id];
+    if (!action) return;
+    event.preventDefault();
+    action();
+  });
+  for (const [element, id] of [["saveFile", "workspace-save"], ["saveAs", "workspace-save-as"], ["find", "workspace-find"], ["toggleSplit", "workspace-split"], ["togglePreview", "workspace-preview"]]) labelControl($(element), id);
   $("openMacros").onclick = () => { if (!busy && !mutating) macros.open().catch(error => message(error.message, true)); };
   $("projectButton").onclick = () => { if (!busy && !mutating) projects.open().catch(error => message(error.message, true)); };
   $("commandPalette").onclick = showCommands;
@@ -956,11 +1011,19 @@ async function initialize() {
   });
   chrome.runtime.onMessage.addListener((request, sender) => {
     if (sender.id === chrome.runtime.id && sender.url?.startsWith(chrome.runtime.getURL("")) && request.type === "EDITOR_INBOX_READY") drainInbox();
+    // Right-click writing command (ADR-0031): broadcast by the service worker,
+    // run by the focused editor tab that was right-clicked.
+    if (request?.type === "RUN_WRITING_COMMAND" && sender.id === chrome.runtime.id && sender.url === chrome.runtime.getURL("background.js")) {
+      let path = "";
+      try { path = new URL(request.pageUrl).pathname; } catch {}
+      if (path === location.pathname && document.hasFocus() && !busy && !mutating && !closing) writingTools.open({ action: request.action, run: true });
+    }
   });
   navigator.storage.persist().catch(() => {});
   folders = createFolderWorkspace({ store, openFile: (handle, match) => run(() => openHandle(handle, match), true), assertEditable, refreshDocument, withMutation, message });
   palette = createPalette({ onError: error => { if (error.name !== "AbortError") message(error.message, true); }, restoreFocus: () => view?.focus() });
   writingTools = createWritingTools({ getContext: () => ({ id: activeId, view, language: current().language, editable: !busy && !mutating && !closing }) });
+  for (const id of ["snippetList", "macroList", "projectList", "projectFolders"]) mountListBox($(id));
   snippets = createSnippetManager({ store, onError: error => message(error.message, true), onInsert: async item => {
     if (busy || mutating) throw new Error("Finish the current operation first.");
     const language = item.language === "any" ? current().language : item.language;

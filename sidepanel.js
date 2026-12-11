@@ -10,9 +10,15 @@ import { createPanelState, resetTitleTrackingForNewNote } from "./panel/state.mj
 import { createStorage, debounce } from "./panel/storage.mjs";
 import { openEditor } from "./editor/launch.mjs";
 import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
+import { createWritingReview } from "./panel/writing-review.mjs";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
-import { mountEditorZoom } from "./lib/editor-zoom.mjs";
+import { mountEditorZoom, mountTextSizeMenu } from "./lib/editor-zoom.mjs";
+import { mountEditorFont, setEditorFont } from "./lib/editor-font.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, NoteConflictError, reconcileNoteText } from "./lib/note-link.mjs";
+import { createShortcutDialog } from "./lib/shortcut-dialog.mjs";
+import { COMMANDS, findCommand, formatKey, isMacPlatform, isTextTarget, labelControl, primaryKey } from "./lib/shortcuts.mjs";
+import { createPalette } from "./editor/palette.mjs";
+import { serializeBackup, parseBackup, prepareRestore, noteContent, MAX_BACKUP_BYTES } from "./panel/note-backup.mjs";
 
 const STORAGE_KEY = "noteDraft";
 const meetingNameInput = document.getElementById("meetingName");
@@ -444,6 +450,7 @@ const updateEditorStats = () => {
   const text = (noteEditor.selectedText || noteEditor.text).replace(/(!\[[^\]\n]*\]\()data:image\/[^)\s]+\)/gi, "$1)");
   wordCount.textContent = pluralize(countWords(text), "word");
   characterCount.textContent = pluralize(text.length, "character");
+  wordCount.parentElement.title = `${wordCount.textContent}, ${characterCount.textContent}`;
 };
 
 const hasNoteContent = () => Boolean(noteEditor.text.trim());
@@ -860,6 +867,8 @@ const renderLibraryList = (searchTerm) => {
   ];
 
   libraryList.innerHTML = "";
+  // Select is a mode for existing notes, so it only shows when there are some (ADR-0033).
+  if (libraryMultiSelectBtn) libraryMultiSelectBtn.hidden = !state.library.entries.length;
 
   if (libraryEmptyState) {
     if (!state.library.entries.length) {
@@ -996,7 +1005,89 @@ const renderLibraryList = (searchTerm) => {
 
     libraryList.appendChild(row);
   });
+  applyLibraryRoving();
 };
+
+// The library list is one tab stop; arrows move between notes and letter
+// keys act on the focused note (command registry, ADR-0030).
+const libraryRows = () => Array.from(libraryList?.querySelectorAll(".library-row") || []);
+const applyLibraryRoving = () => {
+  const rows = libraryRows();
+  const target = rows.find((row) => row.dataset.id === state.library.focusId)
+    || rows.find((row) => row.dataset.id === state.library.currentEntryId) || rows[0];
+  for (const row of rows) {
+    for (const control of row.querySelectorAll("button, input")) control.tabIndex = -1;
+    row.querySelector(".library-row__open").tabIndex = row === target ? 0 : -1;
+  }
+};
+const focusLibraryRow = (row) => {
+  if (!row) return;
+  state.library.focusId = row.dataset.id;
+  applyLibraryRoving();
+  row.querySelector(".library-row__open")?.focus();
+};
+const libraryEntryFor = (row) => state.library.entries.find((entry) => entry.id === row?.dataset.id);
+
+libraryList?.addEventListener("keydown", async (event) => {
+  const row = event.target.closest?.(".library-row");
+  if (!row || event.defaultPrevented || event.altKey) return;
+  const rows = libraryRows();
+  const index = rows.indexOf(row);
+  const mod = isMacPlatform() ? event.metaKey : event.ctrlKey;
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  const entry = libraryEntryFor(row);
+  if (mod) {
+    if (key === "a" && state.library.multiSelect) {
+      event.preventDefault();
+      for (const item of rows) state.library.selectedIds.add(item.dataset.id);
+      for (const checkbox of libraryList.querySelectorAll(".library-row__checkbox")) checkbox.checked = true;
+      updateLibraryBulkBar();
+    }
+    return;
+  }
+  const move = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: rows.length - 1 }[key];
+  if (move !== undefined) {
+    event.preventDefault();
+    focusLibraryRow(rows[Math.max(0, Math.min(rows.length - 1, move))]);
+    return;
+  }
+  if (key === "/") { event.preventDefault(); librarySearchInput?.focus(); return; }
+  if (key === "Escape") { event.preventDefault(); setLibraryViewOpen(false); return; }
+  if (!entry) return;
+  if (state.library.multiSelect) {
+    if (key === " ") {
+      event.preventDefault();
+      const checkbox = row.querySelector(".library-row__checkbox");
+      checkbox.checked = !checkbox.checked;
+      checkbox.dispatchEvent(new Event("change"));
+    } else if (key === "Delete" || key === "Backspace") {
+      event.preventDefault();
+      await deleteSelectedLibraryEntries();
+    }
+    return;
+  }
+  if (key === "p") { event.preventDefault(); state.library.focusId = entry.id; await toggleLibraryEntryPinned(entry); focusLibraryRow(libraryRows().find((item) => item.dataset.id === entry.id)); }
+  else if (key === "e") { event.preventDefault(); await exportLibraryEntry(entry); }
+  else if (key === "Delete" || key === "Backspace") {
+    event.preventDefault();
+    const neighbour = rows[index + 1] || rows[index - 1];
+    state.library.focusId = neighbour?.dataset.id || null;
+    await deleteLibraryEntryPrompt(entry);
+    const next = libraryRows().find((item) => item.dataset.id === state.library.focusId) || libraryRows()[Math.min(index, libraryRows().length - 1)];
+    if (next) focusLibraryRow(next); else librarySearchInput?.focus();
+  }
+});
+librarySearchInput?.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown") {
+    const rows = libraryRows();
+    if (!rows.length) return;
+    event.preventDefault();
+    focusLibraryRow(rows.find((row) => row.querySelector(".library-row__open").tabIndex === 0) || rows[0]);
+  } else if (event.key === "Escape" && !librarySearchInput.value) {
+    event.preventDefault();
+    setLibraryViewOpen(false);
+  }
+});
 
 const loadLibraryList = async () => {
   if (!libraryList) return;
@@ -1518,10 +1609,13 @@ const CONTEXT_MENU_DEDUPE_MS = 5000;
 // Queued context-menu payloads older than this are dropped instead of
 // inserting hours-old text into whatever note happens to be open later.
 const QUEUED_CONTEXT_MENU_SELECTION_TTL_MS = 15 * 60 * 1000;
-const PENDING_CONTEXT_MENU_SELECTIONS_KEY = "pendingContextMenuSelections";
+
+let lastWritingRequest = { key: "", at: 0 };
 
 const handleContextMenuSelection = (payload) => {
-  if (typeof payload?.text !== "string" || !payload.text.trim()) return;
+  if (!state.initialized || typeof payload?.text !== "string" || !payload.text.trim()) return false;
+  if (!isStandalone && Number.isInteger(dockedWindowId) &&
+      Number.isInteger(payload.windowId) && payload.windowId !== dockedWindowId) return false;
   if (isStandalone && Number.isInteger(sourceTabId)) {
     if (payload.tabId !== sourceTabId) return;
   } else if (!isStandalone && payload.detachedForTab) {
@@ -1540,6 +1634,21 @@ const handleContextMenuSelection = (payload) => {
   const url = typeof payload.url === "string" ? payload.url : "";
   const effectiveUrl = url || state.page.currentUrl;
   const now = Date.now();
+  if (typeof payload.action === "string") {
+    // Writing command on a web page selection: review and copy only.
+    const key = `${payload.action}\n${effectiveUrl}\n${text}`;
+    if (key === lastWritingRequest.key && now - lastWritingRequest.at < CONTEXT_MENU_DEDUPE_MS) return true;
+    lastWritingRequest = { key, at: now };
+    setLibraryViewOpen(false);
+    writingReview.open({
+      action: payload.action,
+      origin: "page",
+      text,
+      url,
+      title: typeof payload.title === "string" ? payload.title : "",
+    });
+    return true;
+  }
   // Identical re-deliveries (double click on the menu item, or a queued
   // payload flushed right after a direct delivery) must not insert twice.
   if (
@@ -1548,7 +1657,7 @@ const handleContextMenuSelection = (payload) => {
     now - state.editor.lastInsertedAt < CONTEXT_MENU_DEDUPE_MS
   ) {
     debugLog("CONTEXT_MENU_SELECTION deduped", { url: effectiveUrl });
-    return;
+    return true;
   }
   debugLog("CONTEXT_MENU_SELECTION received", {
     length: text.length,
@@ -1560,19 +1669,7 @@ const handleContextMenuSelection = (payload) => {
     url,
     title: typeof payload.title === "string" ? payload.title : "",
   });
-};
-
-// Background queues selections in storage.session when no panel is
-// listening; consume any that were waiting when this document loaded.
-const consumeQueuedContextMenuSelections = () => {
-  if (!chrome.storage?.session) return;
-  chrome.storage.session.get(PENDING_CONTEXT_MENU_SELECTIONS_KEY, (result) => {
-    if (chrome.runtime.lastError) return;
-    const items = result?.[PENDING_CONTEXT_MENU_SELECTIONS_KEY];
-    if (!Array.isArray(items) || !items.length) return;
-    chrome.storage.session.remove(PENDING_CONTEXT_MENU_SELECTIONS_KEY);
-    items.forEach((item) => handleContextMenuSelection(item));
-  });
+  return true;
 };
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -1618,12 +1715,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       });
     return true;
   }
+  if (message.type === "RUN_WRITING_COMMAND") {
+    const isTrustedSender =
+      sender?.id === chrome.runtime.id &&
+      sender?.url === chrome.runtime.getURL("background.js");
+    if (!isTrustedSender || !state.initialized) return;
+    // Broadcast to every Jot it! page: only the focused panel that was
+    // right-clicked runs it.
+    let path = "";
+    try { path = new URL(message.pageUrl).pathname; } catch {}
+    if (path !== location.pathname || !document.hasFocus()) return;
+    setLibraryViewOpen(false);
+    writingReview.open({ action: message.action, origin: "note" });
+    return;
+  }
   if (message.type === "CONTEXT_MENU_SELECTION") {
     const isTrustedSender =
       sender?.id === chrome.runtime.id &&
       sender?.url === chrome.runtime.getURL("background.js");
     if (!isTrustedSender) return;
-    handleContextMenuSelection(message);
+    if (handleContextMenuSelection(message)) sendResponse({ ok: true });
     return;
   }
   if (message.type !== "PAGE_SELECTION_CANDIDATE") return;
@@ -1889,6 +2000,12 @@ const runPanelCommand = async (command) => {
       setLibraryViewOpen(true);
       await deleteSelectedLibraryEntries();
       return;
+    case "writing-proofread":
+    case "writing-reorganize":
+    case "writing-shorten":
+      setLibraryViewOpen(false);
+      writingReview.open({ action: command.slice("writing-".length), origin: "note" });
+      return;
     default:
       throw new Error(`Unknown panel command: ${command}`);
   }
@@ -1943,7 +2060,6 @@ const init = async () => {
   }
   updateEditorStats();
   syncPanelOpenState();
-  consumeQueuedContextMenuSelections();
   // Covers the migration gap for a draft that already had real body
   // content before this feature existed (or one the user never touches
   // again after this reload) — every other case is covered by the
@@ -2068,8 +2184,20 @@ const noteEditor = createNoteEditor(notesInput, {
     if (update.docChanged) debouncedSaveDraft();
   },
 });
+const writingReview = createWritingReview({
+  noteEditor,
+  notify: (message) => setStatus(message, 3000),
+  addToNote(text, url, title) {
+    if (url || title) recordPageVisit(url, title);
+    const normalizedUrl = normalizeUrl(url);
+    noteEditor.insert(text + (normalizedUrl ? `\n\n<${normalizedUrl}>` : ""), { block: true });
+    debouncedSaveDraft();
+  },
+});
 mountFormattingToolbar(toolbar, command => noteEditor.format(command));
 mountEditorZoom(document.getElementById("editorZoom"), noteEditor.requestMeasure);
+mountEditorFont(document.getElementById("editorFont"), noteEditor.requestMeasure);
+mountTextSizeMenu(document.getElementById("textSizeBtn"), document.getElementById("textSizeMenu"));
 
 window.addEventListener("beforeunload", () => {
   saveDraft();
@@ -2107,6 +2235,183 @@ libraryFilterSiteBtn?.addEventListener("click", toggleLibraryCurrentSiteFilter);
 libraryMultiSelectBtn?.addEventListener("click", toggleLibraryMultiSelectMode);
 libraryBulkCancelBtn?.addEventListener("click", exitLibraryMultiSelectMode);
 libraryBulkDeleteBtn?.addEventListener("click", deleteSelectedLibraryEntries);
+// Portable note backups deliberately do not share the Markdown export format.
+const backupButton = document.getElementById("noteBackupBtn");
+const restoreButton = document.getElementById("noteRestoreBtn");
+const restoreInput = document.getElementById("noteRestoreInput");
+const restoreDialog = document.getElementById("noteRestoreDialog");
+const restoreConfirm = document.getElementById("noteRestoreConfirm");
+const restoreCancel = document.getElementById("noteRestoreCancel");
+const restoreDraft = document.getElementById("noteRestoreOpenDraft");
+const restoreStatus = document.getElementById("noteRestoreStatus");
+const setBackupBusy = busy => {
+  state.library.backup.busy = busy;
+  for (const button of [backupButton, restoreButton, restoreConfirm, restoreCancel, restoreDraft]) button.disabled = busy;
+  restoreDialog.setAttribute("aria-busy", String(busy));
+};
+const createNoteBackup = async () => {
+  if (!state.initialized || state.library.backup.busy) return;
+  setBackupBusy(true);
+  try {
+    await Promise.allSettled([state.draftSaveQueue, state.library.saveQueue]);
+    // Capture live text even if its debounced/local-storage save has failed.
+    const live = getDraftData();
+    const draft = live.notes.length || state.title.userEdited || live.libraryEntryId ? live : null;
+    const notes = await NoteLibrary.listEntries();
+    const text = serializeBackup({ notes, draft, appVersion: chrome.runtime.getManifest().version });
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    try {
+      await new Promise((resolve, reject) => chrome.downloads.download({ url,
+        filename: `jot-it-notes-${new Date().toISOString().slice(0, 10)}.json`, saveAs: true,
+        conflictAction: "uniquify" }, result => {
+        const error = chrome.runtime.lastError;
+        if (error || !result) reject(error || new Error("Backup download did not start."));
+        else resolve();
+      }));
+    } finally { URL.revokeObjectURL(url); }
+    showToast("Backup download started.", { timeoutMs: 2500 });
+  } catch (error) { reportError("Couldn't create note backup. " + error.message, error); }
+  finally { setBackupBusy(false); }
+};
+const previewNoteRestore = async file => {
+  if (!file || state.library.backup.busy) return;
+  setBackupBusy(true);
+  state.library.backup.pending = null;
+  try {
+    if (file.size > MAX_BACKUP_BYTES) throw new Error("Backups are limited to 128 MiB.");
+    const backup = parseBackup(await file.text());
+    state.library.backup.pending = backup;
+    document.getElementById("noteRestoreSummary").textContent =
+      `${pluralize(backup.notes.length, "note")} and ${backup.draft ? "an active draft" : "no active draft"}, backed up ${new Date(backup.exportedAt).toLocaleString()}. Inline images and note metadata are included. Your current note stays open by default.`;
+    restoreDraft.checked = false;
+    document.getElementById("noteRestoreDraftOption").hidden = !backup.draft;
+    restoreStatus.textContent = "";
+    restoreDialog.showModal();
+  } catch (error) { reportError("Couldn't read note backup. " + error.message, error); }
+  finally { setBackupBusy(false); }
+};
+const restoreNoteBackup = async () => {
+  const backup = state.library.backup.pending;
+  if (!backup || state.library.backup.busy) return;
+  setBackupBusy(true);
+  restoreStatus.textContent = "Restoring notes…";
+  try {
+    const plan = await prepareRestore(backup);
+    let source = null;
+    if (restoreDraft.checked && plan.draft) {
+      // Preserve the currently visible note before any optional switch.
+      debouncedSaveDraft.cancel();
+      const before = JSON.stringify(getFormData());
+      await flushLibrarySync();
+      if (!state.library.currentEntryId && getFormData().notes.length) await saveNoteToLibrary(getFormData());
+      if (before === JSON.stringify(getFormData())) source = JSON.stringify(getDraftData());
+    }
+    const result = await NoteLibrary.mergeBackupEntries(plan.descriptors,
+      (a, b) => noteContent(a) === noteContent(b));
+    let opened = false;
+    if (source !== null && source === JSON.stringify(getDraftData())) {
+      const saved = plan.draft;
+      setFormData({ ...saved, libraryEntryId: result.idMap.get(plan.draftId) });
+      state.title.userEdited = Boolean(saved.meetingName.trim());
+      debouncedSaveDraft.cancel();
+      await saveDraft();
+      const stored = (await storageGet(STORAGE_KEY))[STORAGE_KEY];
+      if (stored?.notes !== saved.notes || stored?.libraryEntryId !== state.library.currentEntryId) {
+        throw new Error("Notes are restored in Library, but the active draft could not be saved. Open it from Library after resolving the storage error.");
+      }
+      opened = true;
+    }
+    await loadLibraryList();
+    restoreDialog.close();
+    if (opened) {
+      setLibraryViewOpen(false);
+      if (Number.isInteger(plan.draft.cursorOffset)) noteEditor.restoreCaret(plan.draft.cursorOffset, true);
+    }
+    showToast(`Restored ${pluralize(result.added, "note")}; ${result.reused} already present, ${result.conflicts} separate copies.${restoreDraft.checked && !opened ? " Draft is available in Library; your current note was kept." : ""}`,
+      { timeoutMs: 6000 });
+  } catch (error) {
+    restoreStatus.textContent = "Restore failed. " + error.message;
+    reportError("Couldn't restore note backup.", error);
+  } finally { setBackupBusy(false); }
+};
+backupButton.addEventListener("click", createNoteBackup);
+restoreButton.addEventListener("click", () => restoreInput.click());
+restoreInput.addEventListener("change", () => {
+  const file = restoreInput.files?.[0];
+  restoreInput.value = "";
+  void previewNoteRestore(file);
+});
+restoreConfirm.addEventListener("click", restoreNoteBackup);
+restoreCancel.addEventListener("click", () => restoreDialog.close());
+restoreDialog.addEventListener("cancel", event => {
+  if (state.library.backup.busy) event.preventDefault();
+});
+restoreDialog.addEventListener("close", () => {
+  if (!restoreDialog.open) state.library.backup.pending = null;
+});
+
+const shortcutsButton = document.getElementById("shortcutsBtn");
+const shortcutDialog = createShortcutDialog({ surface: "panel", restoreFocus: () => shortcutsButton?.focus() });
+shortcutsButton?.addEventListener("click", () => shortcutDialog.open());
+
+// Panel keyboard layer (ADR-0030): keys, the command palette and tooltips all
+// come from the command registry in lib/shortcuts.mjs. CodeMirror handles
+// formatting and Save first while the note has focus.
+const closeLibraryIfOpen = () => { if (state.library.viewOpen) setLibraryViewOpen(false); };
+let paletteReturnFocus = null;
+const panelPalette = createPalette({
+  onError: (error) => reportError("Couldn't run that command.", error),
+  restoreFocus: () => { if (document.activeElement === document.body || !document.activeElement) paletteReturnFocus?.focus?.(); },
+});
+const panelActions = {
+  "command-palette": () => openPanelPalette(),
+  "shortcut-help": () => shortcutDialog.open(),
+  "save-note-as": () => handleSaveAs({ preferDirectoryPicker: true }),
+  "focus-title": () => { closeLibraryIfOpen(); meetingNameInput.focus(); meetingNameInput.select(); },
+  "focus-note": () => { closeLibraryIfOpen(); noteEditor.focus(); },
+  "open-editor": () => document.getElementById("openEditorBtn").click(),
+  "backup-notes": createNoteBackup,
+  "restore-note-backup": () => { setLibraryViewOpen(true); restoreInput.click(); },
+  "import-notes": () => { setLibraryViewOpen(true); libraryImportInput?.click(); },
+  "toggle-page-access": () => pageAccessToggle?.click(),
+  "font-serif": () => setEditorFont("serif"),
+  "font-sans": () => setEditorFont("sans"),
+  "font-mono": () => setEditorFont("mono"),
+};
+const runRegistryCommand = (id) => (panelActions[id] ? panelActions[id]() : runPanelCommand(id));
+const paletteAvailable = (command) => {
+  if (!command.surfaces.some((surface) => surface === "panel" || surface === "global")) return false;
+  if (["open-jot-it", "command-palette"].includes(command.id)) return false;
+  if (command.id === "detach-sidebar") return !openWindowButton?.hidden;
+  if (command.id === "reattach-sidebar") return !attachWindowButton?.hidden;
+  if (["add-page-selection", "dismiss-page-selection"].includes(command.id)) return Boolean(state.editor.pendingSelection);
+  if (command.id === "delete-selected-library-notes") return state.library.multiSelect;
+  return true;
+};
+function openPanelPalette() {
+  paletteReturnFocus = document.activeElement;
+  const items = COMMANDS.filter(paletteAvailable).map((command) => {
+    const binding = primaryKey(command.id);
+    return { label: command.label, group: command.group, keywords: `${command.group} ${command.id.replace(/-/g, " ")}`,
+      shortcut: binding ? formatKey(binding) : "", run: () => runRegistryCommand(command.id) };
+  });
+  panelPalette.open({ title: "Commands", placeholder: "Find a Jot it! action…", initial: items });
+}
+// Capture phase, so panel keys win over CodeMirror defaults such as Mod+/
+// (toggle comment); formatting and Save stay with CodeMirror inside the note.
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]")) return;
+  const match = findCommand(event, { surface: "panel", inText: isTextTarget(event.target) });
+  if (!match || ["new-note", "open-library", "open-jot-it"].includes(match.command.id)) return;
+  const inNote = Boolean(event.target.closest?.("#notes"));
+  if (inNote && (match.command.format || match.command.id === "save-note")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  Promise.resolve(runRegistryCommand(match.command.id)).catch((error) => reportError("Couldn't run that shortcut.", error));
+}, true);
+labelControl(saveButton, "save-note");
+labelControl(document.getElementById("saveAsBtn"), "save-note-as");
+labelControl(shortcutsButton, "shortcut-help");
 openWindowButton?.addEventListener("click", detachSidebar);
 attachWindowButton?.addEventListener("click", reattachSidebar);
 

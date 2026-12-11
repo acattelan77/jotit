@@ -1,6 +1,6 @@
 # Privacy Policy - Jot it!
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
 
 ## Summary
 
@@ -18,7 +18,10 @@ data to any server. It does not use analytics, ads, or tracking.
   selections** and Chrome grants access to web pages. While the notes UI is
   open the extension shows the selection as pending and only inserts it after
   you click **Add selection**; otherwise selection messages are dropped. Text
-  you send with the right-click **Send selection to Jot it!** item.
+  you send with the right-click **Jot it!** menu: **Send selection to Jot it!**
+  adds it to your note; Proofread, Reorganize and Shorten show an on-device
+  suggestion in the side panel. The right-click menu needs no access to web
+  pages: Chrome passes only the selected text when you click an item.
 - Images you explicitly paste into the editor, including supported copied web
   image URLs and local clipboard image data.
 - Local preferences such as title lock and debug logging.
@@ -60,6 +63,16 @@ Visible backing files are read-checked for external changes while the workspace
 is visible and idle. Checks never request permission automatically or send data
 elsewhere. Explicitly reloading a document with unsaved edits first preserves an
 independent local recovery copy. Forgetting recent folders does not delete files.
+
+## Portable Note Backups
+
+Back up notes writes a user-selected local JSON file containing the note library,
+inline image data and captured active draft. Restore reads that local file only
+after selection and adds notes without overwriting existing versions. Backups
+are plain files, not encrypted archives or cloud synchronization. They exclude
+workspace recovery, file/directory handles, permissions, preferences and model
+caches. No backup/restore data is sent to a server. Keep an external backup before
+changing extension identity/profile or uninstalling.
 
 ## Network Use
 
@@ -111,7 +124,13 @@ Web Store listing.
 
 ## Optional Local Writing Tools
 
-The full editor can run SmolLM3 3B locally for writing suggestions. The optional
+The side panel, the full editor and the right-click menu can run SmolLM3 3B
+locally for writing suggestions. One copy of the model runs in a hidden
+extension page (an offscreen document) that only the extension's own pages can
+talk to; it keeps no text after answering. Text you select on a web page and
+send to a writing tool is processed the same way, on your device, and is not
+written back to the page; it is added to a note only if you choose Add to
+note. The optional
 Download model action retrieves about 1.75 GB of pinned model data from Hugging
 Face and its download CDN. Those providers receive ordinary download-request
 metadata such as your IP address; no note text, prompts, titles, URLs or usage

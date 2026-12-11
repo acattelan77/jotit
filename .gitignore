@@ -11,3 +11,19 @@ npm-debug.log*
 # Local browser captures and install packages
 artifacts/
 .playwright-cli/
+
+# Generated release archives and browser outputs (runtime bundles stay tracked)
+*.zip
+output/
+playwright-report/
+test-results/
+design-system/uploads/
+
+# Local secrets and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

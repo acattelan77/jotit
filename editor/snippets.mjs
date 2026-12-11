@@ -38,7 +38,7 @@ export function createSnippetManager({ store, onInsert, onError }) {
   }
   const mayDiscard = () => !saving && (!dirty || window.confirm("Discard unsaved snippet changes?"));
   function render() {
-    $("snippetList").replaceChildren(...items.map(item => new Option(`${item.kind === "template" ? "Template" : "Snippet"} · ${item.name}`, item.id)));
+    $("snippetList").setOptions([...items.map(item => new Option(`${item.kind === "template" ? "Template" : "Snippet"} · ${item.name}`, item.id))]);
     $("snippetList").value = selected;
   }
   async function save() {

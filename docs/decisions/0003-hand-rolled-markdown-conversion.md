@@ -1,9 +1,11 @@
 # 0003. Hand-rolled Markdown↔HTML conversion and YAML frontmatter serialization
 
-Status: Accepted
+Status: Accepted (HTML conversion superseded by [0017](0017-shared-codemirror-notes.md); YAML decision retained)
 Date: 2026-07-09 (retroactively documented)
 
-[ADR-0017](0017-shared-codemirror-notes.md) replaced the live panel HTML round-trip with direct Markdown editing. The YAML frontmatter decision still applies.
+[ADR-0017](0017-shared-codemirror-notes.md) replaced the live panel HTML round-trip with direct Markdown editing. The unused
+converters and their DOM test shim were removed on 2026-12-11. The YAML
+frontmatter decision still applies.
 [ADR-0021](0021-offline-editor-productivity.md) uses the existing CodeMirror
 parser and a safe DOM renderer for preview, rather than extending this converter.
 

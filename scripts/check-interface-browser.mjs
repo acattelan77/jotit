@@ -151,8 +151,15 @@ export function startEditor(container) {
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-light.png"), fullPage: true });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/editor-ui-dark.png"), fullPage: true });
+  // ADR-0035: menus live in the header (one row from 1100px), the Files toggle starts the tab strip.
+  assert.equal(await page.locator(".workspace-header #fileMenu, .workspace-header #toolsMenu").count(), 2);
+  assert.equal(await page.locator(".tab-strip > #toggleExplorer + #tabs").count(), 1);
   for (const width of [320, 375, 480, 768, 1280, 2048]) {
     await page.setViewportSize({ width, height: 960 });
+    const [brandBox, menuBox, notesBox] = await page.evaluate(() => ["brand", "action-menu", "header-actions"].map(name => document.querySelector(`.workspace-header .${name}`).getBoundingClientRect().toJSON()));
+    assert.ok(notesBox.top < brandBox.bottom, `Header actions share the brand row at ${width}px`);
+    if (width >= 1100) assert.ok(menuBox.top < brandBox.bottom, `Menus share the header row at ${width}px`);
+    else assert.ok(menuBox.top >= brandBox.bottom, `Menus take a second header row at ${width}px`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector(".actions").scrollWidth <= document.querySelector(".actions").clientWidth), true, `No toolbar/page overflow at ${width}px`);
     assert.ok((await content.boundingBox()).height >= 200, `Writing area remains useful at ${width}px`);
     await page.waitForFunction(() => {

@@ -16,6 +16,10 @@ folder index for anyone who lands here directly (e.g. browsing on GitHub).
   issues, resolved-issues log.
 - [`plan/v2-plan.md`](plan/v2-plan.md) — milestones, owners and exit
   criteria from 1.18.0 to the 2.0 Chrome Web Store launch.
+- [`plan/v2-review-guide.md`](plan/v2-review-guide.md) — how to review the
+  2.0.0 build: loading it, native checks, key test, right-click menu, the
+  writing-tools evaluation; [`plan/v2-review-choices.md`](plan/v2-review-choices.md)
+  lists the provisional choices to confirm.
 - [`plan/store-submission.md`](plan/store-submission.md) — Chrome Web Store
   listing copy, permission justifications and privacy-form answers.
 - [`handoffs/`](handoffs/) — dated session logs for agent-to-agent

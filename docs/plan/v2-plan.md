@@ -166,8 +166,8 @@ browser checks pass.
 
 Owned by the "Make Jot it fully keyboard-driven" thread. The proposal is the
 doc "Jot it! keyboard shortcut map (proposal)"
-(https://claude.ai/artifact/7mZknhSZS1mDRhQqH7rN5s), waiting for Alessandro's
-OK. It lands before the layout batches because they and the context menu read
+(https://claude.ai/artifact/7mZknhSZS1mDRhQqH7rN5s), approved by Alessandro on
+2026-12-10 and bound provisionally in PR 10 (ADR-0030). It lands before the layout batches because they and the context menu read
 from the registry it creates.
 
 What the map contains:
@@ -179,7 +179,8 @@ What the map contains:
 * **Side panel keys, new, active when the panel has focus.** Command palette
   Mod+Shift+P; shortcuts help Mod+/ (or ? outside text fields); Escape closes
   the topmost overlay and returns focus. Export Mod+S, Save as Mod+Shift+S,
-  jump to title, body and library search with Mod+Shift+1, 2 and 3, add the
+  jump to title and body with Mod+Shift+1 and 2 (Mod+Shift+3 was dropped: it
+  is the macOS screenshot key; Open library focuses search), add the
   pending page selection with Mod+Shift+Enter. Formatting shared with Markdown
   files in the workspace: Bold Mod+B, Italic Mod+I, Heading Mod+Alt+1, bullet
   list Mod+Shift+8, numbered list Mod+Shift+7, inline code Mod+E, code block
@@ -210,8 +211,11 @@ Steps:
 * One PR off `main`, rebased after PR 8: registry, panel keymap, palette, help
   overlay, library navigation, date picker keys, workspace additions, focus
   fixes, ADR, spec and browser tests. **Claude.**
-* About five minutes of real-keypress checking on his Mac with the help
-  overlay open, as part of the single build review. **Alessandro.**
+* About five minutes of real-keypress checking on his Mac, as part of the
+  single build review: keyboard icon in the panel header (or Tools, then
+  Keyboard shortcuts… in the editor), then **Test keys**, press each listed
+  key once, then **Copy results** and paste the report in the project.
+  **Alessandro.**
 
 Keys to watch in that check. On 2026-07-10 Cmd+E did not reach the panel on
 his machine because something else had it, and the proposal reuses Mod+E for
@@ -238,6 +242,11 @@ shipped map; the Mac check recorded with no unresolved collision.
   Macros, with keyboard navigation; the command palette groups commands
   and shows their keys, read from the M3 registry. The menus move after the
   registry exists, so menu labels and shortcuts come from it too. **Claude.**
+  Built as one PR under ADR-0035 (2026-12-11).
+* **Writing font choice** (added 2026-12-11 by Alessandro, ADR-0034). Serif
+  stays the default; Sans serif and Monospace can be chosen from the panel's
+  Text size and font menu, the workspace status bar or either command
+  palette. Code files stay monospace. Ships in the 2.0 build. **Claude.**
 * Open point carried from the UX doc: Batch C changes menu positions for
   existing users. The release notes say so. **Alessandro** reviews the ADR.
 

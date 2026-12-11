@@ -28,7 +28,9 @@ export const createPanelState = () => ({
     filterThisSite: false,
     multiSelect: false,
     selectedIds: new Set(),
+    focusId: null,
     saveQueue: Promise.resolve(),
+    backup: { busy: false, pending: null },
   },
   saveFolder: {
     handle: null,

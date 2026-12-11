@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Jot it!",
-  "version": "1.18.0",
+  "version": "2.0.0",
   "description": "Quick notes while you browse, plus a local text and code editor.",
   "minimum_chrome_version": "116",
   "action": {
@@ -83,11 +83,14 @@
     "export-library": { "description": "Export all library notes" },
     "toggle-library-current-site": { "description": "Toggle current-site library filter" },
     "toggle-library-multi-select": { "description": "Toggle library multi-select" },
-    "delete-selected-library-notes": { "description": "Delete selected library notes" }
+    "delete-selected-library-notes": { "description": "Delete selected library notes" },
+    "writing-proofread": { "description": "Proofread the selection or note" },
+    "writing-reorganize": { "description": "Reorganize the selection or note" },
+    "writing-shorten": { "description": "Shorten the selection or note" }
   },
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'nonce-jotit-codemirror'; img-src 'self' data:; font-src 'self'; connect-src http: https:; object-src 'none'; base-uri 'none'; frame-src 'none'"
   },
-  "permissions": ["sidePanel", "storage", "downloads", "tabs", "scripting", "contextMenus"],
+  "permissions": ["sidePanel", "storage", "downloads", "tabs", "scripting", "contextMenus", "offscreen"],
   "optional_host_permissions": ["http://*/*", "https://*/*"]
 }

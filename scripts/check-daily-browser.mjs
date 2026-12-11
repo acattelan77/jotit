@@ -60,7 +60,17 @@ try {
     }
     window.showDirectoryPicker = () => { window.pickerHadActivation = navigator.userActivation.isActive; return Promise.resolve(one); };
   });
-  await clickControl(page, "#commandPalette"); await waitPalette(); await choose("Open folder");
+  await clickControl(page, "#commandPalette"); await waitPalette();
+  // ADR-0035: grouped by menu with registry shortcuts when the query is empty; groups become detail text while filtering.
+  const headings = await page.locator("#navigationResults .navigation-group").allTextContents();
+  assert.deepEqual(headings.slice(0, 3), ["File", "Edit", "View"]);
+  assert.ok(headings.includes("Tools") && headings.includes("Help"));
+  assert.match(await page.locator("#navigationResults [role=option]").filter({ hasText: "Find and replace" }).locator("kbd").textContent(), /F$/);
+  await page.fill("#navigationQuery", "split");
+  assert.equal(await page.locator("#navigationResults .navigation-group").count(), 0);
+  assert.equal(await page.locator("#navigationResults [role=option]").first().locator("small").textContent(), "View");
+  await page.fill("#navigationQuery", "");
+  await choose("Open folder");
   await page.waitForFunction(() => document.querySelector("#folderName").textContent === "project-one");
   assert.equal(await page.evaluate(() => pickerHadActivation), true);
   // Open one palette from another; a queued close event must not cancel the new one.
