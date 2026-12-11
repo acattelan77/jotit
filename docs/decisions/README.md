@@ -63,3 +63,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0026](0026-optional-page-access.md) | Ask for page access only when the user turns on Page selections | Accepted |
 | [0027](0027-ux-ownership-polish.md) | Quieter note chrome and consistent editor commands | Accepted (amends 0022) |
 | [0028](0028-panel-state-in-session-storage.md) | Keep panel bookkeeping in session storage | Accepted (amends 0002) |
+| [0029](0029-keep-tabs-permission.md) | Keep the tabs permission for 2.0 | Accepted (provisional) |
