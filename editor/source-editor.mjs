@@ -6,6 +6,7 @@ import { defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language"
 import { markdown } from "@codemirror/lang-markdown";
 import { oneDarkHighlightStyle } from "@codemirror/theme-one-dark";
 import { applyMarkdownFormat } from "./markdown-format.mjs";
+import { COMMANDS, codemirrorKey } from "../lib/shortcuts.mjs";
 
 export const colorScheme = matchMedia("(prefers-color-scheme: dark)");
 export const appearance = new Compartment();
@@ -32,11 +33,15 @@ export function sourceEditorExtensions(label, { spellcheck = false } = {}) {
   ];
 }
 
+// Formatting keys come from the command registry (lib/shortcuts.mjs), so the
+// panel, the workspace, tooltips and help always agree.
 export function markdownEditingKeys(enabled) {
-  return Prec.high(keymap.of([
-    { key: "Mod-b", run: view => enabled() && applyMarkdownFormat(view, "bold") },
-    { key: "Mod-i", run: view => enabled() && applyMarkdownFormat(view, "italic") },
-  ]));
+  const bindings = [];
+  for (const command of COMMANDS) {
+    if (!command.format) continue;
+    for (const binding of command.keys) bindings.push({ key: codemirrorKey(binding), run: view => enabled() && applyMarkdownFormat(view, command.format) });
+  }
+  return Prec.high(keymap.of(bindings));
 }
 
 export function createMarkdownEditor(parent, { onUpdate, onSave, handlers, extensions = [] }) {
