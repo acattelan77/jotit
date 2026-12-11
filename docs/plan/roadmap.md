@@ -9,6 +9,10 @@ change.
 
 ## Now
 
+Review PRs [#19](https://github.com/acattelan77/jotit/pull/19)–[#23](https://github.com/acattelan77/jotit/pull/23)
+are integrated into `release/2.0`; combined verification and conflict resolutions
+are recorded in the [merge handoff](../handoffs/log/2026-12-11-0035-v2-review-integration.md).
+
 Jot it! 2.0 is the first Chrome Web Store release. Milestones, owners and exit
 criteria are in [v2-plan.md](v2-plan.md) (2026-12-10).
 
@@ -153,28 +157,32 @@ critical vulnerability. Before distribution, retain authoritative provenance
 for the exact compiled model WASM and rights/source evidence for app/inline
 icons (S3/S6). Content-script storage isolation, passive-message validation
 and HTTP attachment policy remain scoped hardening/product follow-ups.
-The missing Roboto OFL notice is supplied by the assessment PR.
+The Roboto OFL notice is now included with the packaged fonts.
 
 ## Resolved
 
-- **2.0 candidate delivery and detach failure regressions** — 2026-12-11.
-  The proposed bug-fix PR preserves queued selections across worker restart,
-  retains unacknowledged clicks and routes them to the source window
-  (ADR-0036). Failed popup creation restores the docked panel best effort.
+- **2.0 candidate bug fixes** — merged into `release/2.0` on 2026-12-11
+  ([#19](https://github.com/acattelan77/jotit/pull/19)). Queued selections survive
+  worker restart; the queue retains unacknowledged clicks and routes them to the source window
+  (ADR-0036). Failed popup creation restores the docked panel best effort;
+  closing Keyboard shortcuts preserves focus moved by a newer command.
 
-- **2.0 candidate housecleaning** — 2026-12-11, proposed in its own PR.
+- **2.0 candidate housecleaning** — merged into `release/2.0` on 2026-12-11
+  ([#21](https://github.com/acattelan77/jotit/pull/21)).
   Removed the unused legacy Markdown↔HTML converters/DOM test shim and two
   unused background bindings. Current editing/preview use CodeMirror (ADR-0017/0021).
   Removed an unreferenced screenshot/icon, tightened artifact/secret ignores,
   and aligned current README, glossary and specs with the candidate.
 
-- **2.0 source hygiene** — 2026-12-11, proposed in a separate formatting PR.
+- **2.0 source hygiene** — merged into `release/2.0` on 2026-12-11
+  ([#22](https://github.com/acattelan77/jotit/pull/22)).
   Editor defaults and dependency-free `npm run lint`/CI checks cover maintained
   source syntax and whitespace; writing transport statements are expanded
   without changing behaviour. See ADR-0037.
 
 - **Portable note backup/restore for upgrade safety** — 2026-12-11, explicitly
-  approved during the 2.0 review and proposed in its own PR. Library JSON backups
+  approved during the 2.0 review and merged into `release/2.0`
+  ([#23](https://github.com/acattelan77/jotit/pull/23)). Library JSON backups
   preserve exact note data and the live draft; validated additive restore keeps
   conflicts and protects the current note. See the [backup spec](../specs/note-backup.md)
   and ADR-0038. Identity is unchanged; native Store migration remains release QA.
