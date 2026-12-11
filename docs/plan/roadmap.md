@@ -9,13 +9,15 @@ change.
 
 ## Now
 
-Version 2.1.0 is packaged and verified as a local installer. The owner accepted removing
+Version [2.1.0](https://github.com/acattelan77/jotit/releases/tag/v2.1.0) is
+published on GitHub and verified against the local installer. The owner accepted removing
 experimental AI writing and explicitly retained the full-tab editor and all
 other features. Projects, macros and folder replacement remain secondary
 workspace capabilities. [ADR-0041](../decisions/0041-remove-experimental-ai-writing.md)
 records the removed dependency/runtime/permissions and superseded decisions.
-The owner subsequently requested local/GitHub alignment. GitHub publication
-of 2.1.0 is now being completed; Chrome Web Store submission remains separate.
+Local/GitHub alignment is complete: PR #33 is merged, tag `v2.1.0` and its
+installer are published, and local main matches origin. Chrome Web Store
+submission remains separate.
 
 The preceding active-note deletion and export collision fixes are included;
 see Resolved below. Notes, library, recovery, preferences, file/folder workflows,
@@ -27,7 +29,9 @@ The 2.0.2 review and positioning evidence remains in
 
 Completed release checks: clean locked install, rebuilt committed assets, source
 hygiene (97 files), 216 unit tests and all eight browser drivers against the
-freshly extracted 49-file runtime ZIP. See the [handoff](../handoffs/log/2026-12-11-0051-remove-ai-2-1-0-installer.md). Native browser
+freshly extracted 49-file runtime ZIP. GitHub CI and the release workflow passed;
+the downloaded installer matches every local/tag runtime file. See the
+[publication handoff](../handoffs/log/2026-12-11-0052-align-github-2-1-0.md). Native browser
 menus, permission/file dialogs, physical keys, public screenshots, Store URL and
 project/remaining asset-license decisions remain separate launch checks.
 [GO_LIVE_PLAN.md](../../GO_LIVE_PLAN.md) and
