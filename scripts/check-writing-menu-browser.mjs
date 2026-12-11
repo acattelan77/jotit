@@ -1,3 +1,4 @@
+import { waitForAsync } from "./editor-browser-controls.mjs";
 // Right-click writing commands and the side-panel review (ADR-0031), with the
 // fake writing worker inside the real offscreen host. Chrome's native context
 // menu cannot be opened headless, so the checks send the same messages the
@@ -130,6 +131,25 @@ try {
   assert.equal(loads, 1, "One model load serves the panel and the editor");
   await editor.locator("#writingAccept").click();
   assert.equal((await editor.locator("#editor .cm-line").allTextContents()).join("\n"), "Maria checks the figures.");
+
+  // Only the worker consumes the durable queue, after the panel restores
+  // its draft and registers. Both pending clicks arrive exactly once.
+  await worker.evaluate(async () => {
+    await chrome.storage.session.set({ pendingContextMenuSelections: [
+      { text: "Queued first passage", url: "https://example.org/first", queuedAt: Date.now() },
+      { text: "Queued second passage", url: "https://example.org/second", queuedAt: Date.now() },
+    ] });
+  });
+  await panel.reload();
+  await panel.waitForFunction(() => document.getElementById("notes").textContent.includes("Queued second passage"));
+  const restored = await noteText();
+  for (const text of ["Queued first passage", "Queued second passage"]) {
+    assert.equal(restored.split(text).length - 1, 1, "queued click inserted once");
+  }
+  await waitForAsync(panel, async () => {
+    const stored = await chrome.storage.session.get("pendingContextMenuSelections");
+    return stored.pendingContextMenuSelections?.length === 0;
+  });
 
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, [], "No network requests");

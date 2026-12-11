@@ -46,6 +46,18 @@ try {
   assert.equal(await page.locator("#shortcutDialog").evaluate(dialog => dialog.open), false);
   assert.equal(await page.evaluate(() => document.activeElement?.id), "shortcutsBtn", "focus returns to the trigger");
 
+  // close() queues its close event. A subsequent command can already have
+  // moved focus by the time that event arrives; it must not steal it back.
+  await page.click("#shortcutsBtn");
+  await page.waitForSelector("#shortcutDialog[open] .shortcut-row");
+  const afterClose = await page.evaluate(() => new Promise(resolve => {
+    const dialog = document.getElementById("shortcutDialog");
+    dialog.addEventListener("close", () => resolve(document.activeElement?.id), { once: true });
+    dialog.close();
+    document.getElementById("meetingName").focus();
+  }));
+  assert.equal(afterClose, "meetingName", "a queued close event preserves newer focus");
+
   // Panel bindings.
   const focused = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.className || "");
   const note = page.locator("#notes .cm-content");

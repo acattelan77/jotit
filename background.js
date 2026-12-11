@@ -404,14 +404,18 @@ const openDetachedPanelWindowForTab = async (tab, source = "unknown") => {
     url.searchParams.set("sourceUrl", tab.url);
   }
 
-  const createdWindow = await chrome.windows.create({
-    url: url.toString(),
-    type: "popup",
-    width: 420,
-    height: 720,
-  });
-
-  if (!createdWindow?.id) {
+  let createdWindow;
+  try {
+    createdWindow = await chrome.windows.create({
+      url: url.toString(),
+      type: "popup",
+      width: 420,
+      height: 720,
+    });
+    if (!Number.isInteger(createdWindow?.id)) {
+      throw new Error("Failed to open detached window.");
+    }
+  } catch (error) {
     try {
       await chrome.sidePanel.setOptions({
         tabId: tab.id,
@@ -419,10 +423,11 @@ const openDetachedPanelWindowForTab = async (tab, source = "unknown") => {
         path: "sidepanel.html",
       });
       await chrome.sidePanel.open({ tabId: tab.id });
+      await panelState.addPanelTab(tab.id);
     } catch (restoreError) {
       // Best effort restore; ignore.
     }
-    return { ok: false, error: "Failed to open detached window." };
+    return { ok: false, error: String(error) };
   }
 
   await panelState.setDetachedWindow(createdWindow.id, tab.id);
@@ -539,32 +544,34 @@ const flushPendingPanelCommands = () => {
 const MAX_CONTEXT_MENU_SELECTION_LENGTH = 4000;
 const PENDING_CONTEXT_MENU_SELECTIONS_KEY = "pendingContextMenuSelections";
 
-const forwardContextMenuSelection = (payload) => {
-  chrome.runtime.sendMessage(
-    { type: "CONTEXT_MENU_SELECTION", ...payload },
-    () => {
-      if (chrome.runtime.lastError) {
-        debugLog("background", "CONTEXT_MENU_SELECTION forward failed", {
-          error: chrome.runtime.lastError?.message || "",
-        });
-      }
+// The service worker is the sole queue consumer (ADR-0036). Read the latest
+// session snapshot for every operation, and serialize read/deliver/write so
+// a new click cannot overwrite a previous worker's undelivered selection.
+let contextMenuQueue = Promise.resolve();
+const updateContextMenuQueue = (operation) => {
+  const result = contextMenuQueue.then(async () => {
+    const area = chrome.storage?.session;
+    if (area) {
+      const stored = await area.get(PENDING_CONTEXT_MENU_SELECTIONS_KEY);
+      pendingContextMenuSelections = Array.isArray(stored?.[PENDING_CONTEXT_MENU_SELECTIONS_KEY])
+        ? stored[PENDING_CONTEXT_MENU_SELECTIONS_KEY] : [];
     }
-  );
+    pendingContextMenuSelections = await operation(pendingContextMenuSelections);
+    if (area) await area.set({ [PENDING_CONTEXT_MENU_SELECTIONS_KEY]: pendingContextMenuSelections });
+  });
+  contextMenuQueue = result.catch(error => {
+    debugLog("background", "CONTEXT_MENU_SELECTION queue failed", { error: String(error) });
+  });
+  return contextMenuQueue;
 };
 
-const persistPendingContextMenuSelections = () => {
-  if (!chrome.storage?.session) return;
-  chrome.storage.session.set(
-    { [PENDING_CONTEXT_MENU_SELECTIONS_KEY]: pendingContextMenuSelections },
-    () => {
-      if (chrome.runtime.lastError) {
-        debugLog("background", "CONTEXT_MENU_SELECTION persist failed", {
-          error: chrome.runtime.lastError.message || "",
-        });
-      }
-    }
-  );
-};
+const forwardContextMenuSelection = (payload) => new Promise(resolve => {
+  chrome.runtime.sendMessage({ type: "CONTEXT_MENU_SELECTION", ...payload }, response => {
+    // A listener can exist without accepting this payload (wrong window,
+    // detached owner, or a panel still restoring its draft).
+    resolve(!chrome.runtime.lastError && response?.ok === true);
+  });
+});
 
 // Best-effort docked-panel open for the context-menu flow. Deliberately NO
 // detached-window fallback (unlike the action-click path): some Chromium
@@ -598,54 +605,27 @@ const tryOpenSidePanelForContextMenu = async (tab) => {
   }
 };
 
-const queueContextMenuSelection = (payload, tab) => {
-  pendingContextMenuSelections.push(payload);
-  // Persisted so a service-worker restart between queueing and delivery
-  // doesn't lose the selection;
-  // the panel also consumes this key directly on load.
-  persistPendingContextMenuSelections();
+const queueContextMenuSelection = async (payload, tab) => {
+  await updateContextMenuQueue(items => [...items, payload]);
   void tryOpenSidePanelForContextMenu(tab);
 };
 
-const deliverContextMenuSelection = (payload, tab) => {
-  chrome.runtime.sendMessage(
-    { type: "CONTEXT_MENU_SELECTION", ...payload },
-    () => {
-      if (!chrome.runtime.lastError) return;
-      debugLog("background", "CONTEXT_MENU_SELECTION panel unavailable", {
-        error: chrome.runtime.lastError.message || "",
-      });
-      queueContextMenuSelection(payload, tab);
-    }
-  );
+const deliverContextMenuSelection = async (payload, tab) => {
+  if (await forwardContextMenuSelection(payload)) return;
+  await queueContextMenuSelection(payload, tab);
+  // Registration may have raced the storage write. Retry once without
+  // opening another presentation; otherwise the next PANEL_OPEN retries.
+  await flushPendingContextMenuSelections();
 };
 
-const flushPendingContextMenuSelections = () => {
-  const fromMemory = pendingContextMenuSelections;
-  pendingContextMenuSelections = [];
-  const forwardAll = (stored) => {
-    const selections = [...fromMemory, ...stored];
-    if (stored.length) {
-      chrome.storage.session.remove(PENDING_CONTEXT_MENU_SELECTIONS_KEY);
-    }
-    selections.forEach((payload) => forwardContextMenuSelection(payload));
-  };
-  if (!chrome.storage?.session) {
-    forwardAll([]);
-    return;
+const flushPendingContextMenuSelections = () => updateContextMenuQueue(async items => {
+  const remaining = [];
+  for (const payload of items) {
+    if (Number.isFinite(payload.queuedAt) && Date.now() - payload.queuedAt > 15 * 60 * 1000) continue;
+    if (!await forwardContextMenuSelection(payload)) remaining.push(payload);
   }
-  // Merge in payloads persisted by a previous service-worker incarnation.
-  chrome.storage.session.get(PENDING_CONTEXT_MENU_SELECTIONS_KEY, (result) => {
-    if (chrome.runtime.lastError) {
-      forwardAll([]);
-      return;
-    }
-    const stored = Array.isArray(result?.[PENDING_CONTEXT_MENU_SELECTIONS_KEY])
-      ? result[PENDING_CONTEXT_MENU_SELECTIONS_KEY]
-      : [];
-    forwardAll(stored);
-  });
-};
+  return remaining;
+});
 
 // Writing commands on the extension's own pages run there, on the selection
 // or the whole note, with the usual review (ADR-0031). The message is a
@@ -685,6 +665,7 @@ const handleContextMenuSelection = async (info, tab, action = null) => {
     url: typeof info.pageUrl === "string" ? info.pageUrl : "",
     title: typeof tab?.title === "string" ? tab.title : "",
     tabId,
+    windowId: Number.isInteger(tab?.windowId) ? tab.windowId : null,
     queuedAt: Date.now(),
     // Lets a docked panel skip the insert when a detached window owns this
     // tab (both would otherwise receive the broadcast and insert twice).
@@ -702,7 +683,7 @@ const handleContextMenuSelection = async (info, tab, action = null) => {
   });
   // Probe for a live panel document first; only if nothing is listening do
   // we queue and try to open the panel.
-  deliverContextMenuSelection(payload, tab);
+  await deliverContextMenuSelection(payload, tab);
 };
 
 chrome.commands?.onCommand.addListener((command) => {

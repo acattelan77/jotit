@@ -66,6 +66,12 @@ confirmed or changed in the 2.0 build review
 
 ### Fixed
 
+- Closing Keyboard shortcuts no longer steals focus from a later keyboard action.
+
+- Queued right-click selections survive a background-worker restart and stay
+  queued until an initialized panel in the source window accepts them.
+- If a detached window cannot be created, the docked panel is restored best effort.
+
 - Closing a detached window reattaches the docked panel, and page selections
   still reach an open panel, after Chrome has put the extension's background
   worker to sleep.

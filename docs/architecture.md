@@ -34,7 +34,7 @@ types (all handled centrally in background.js):
 | `PANEL_OPEN {tabId}` / `PANEL_OPEN_ACTIVE` / `PANEL_CLOSE {tabId, windowId?}` | panel → background | Track which tabs have a visible panel (`openPanelTabs` Set). `PANEL_OPEN*` also flushes a command queued while the panel was opening. `PANEL_CLOSE` with a matching detached `windowId` removes its auto-reattach mapping when switching to the workspace. |
 | `PAGE_SELECTION_CANDIDATE {text, url, title}` | content script → background → panel | Background only re-broadcasts if the panel is actually visible for that tab (checks `openPanelTabs`/detached-window map); otherwise silently drops it. |
 | `RUN_PANEL_COMMAND {command}` | background → open panel | Forward a named `chrome.commands` shortcut to the open panel document. The panel accepts it only from the extension origin. |
-| `CONTEXT_MENU_SELECTION {text, url, title, tabId}` | background → open panel | Forward a "Send selection to Jot it!" context-menu click. If no panel is listening, background queues the payload, opens the panel, and flushes the queue when the panel registers with `PANEL_OPEN*`. Accepted by the panel only from the extension-origin service worker. |
+| `CONTEXT_MENU_SELECTION {text, url, title, tabId, windowId}` | background → open panel | Forward a "Send selection to Jot it!" context-menu click. If no initialized panel acknowledges it, background queues it and retries on `PANEL_OPEN*` (ADR-0036). Accepted by the panel only from the extension-origin service worker. |
 | `ACTIVATE_NOTES {windowId, noteId?, cursorOffset?}` | editor → docked panel | Restore the requested linked note, or show the existing draft for file documents. Acknowledge only after draft persistence; the editor then saves recovery and closes its own tab. |
 | `DEBUG_LOG` / `GET_DEBUG_LOGS` / `CLEAR_DEBUG_LOGS` | any → background | Debug utility channel, gated by `debugLogsEnabled` storage flag. |
 | `PING_SELECTION` | background → content script | Liveness probe used to decide whether to inject the content script on-demand. |
@@ -118,22 +118,24 @@ draft. The panel dedupes identical text+URL re-deliveries within 5s
 (`CONTEXT_MENU_DEDUPE_MS`), so a double click on the menu item or a queued
 payload flushed right after a direct delivery can't insert twice.
 
-If no panel is listening, background queues the payload (with a `queuedAt`
-timestamp) both in memory and in
-`chrome.storage.session["pendingContextMenuSelections"]` — the latter
-survives a service-worker restart and is consumed by the panel itself on
-load (`consumeQueuedContextMenuSelections()`). Background also makes a
-**best-effort** `chrome.sidePanel.open()` attempt with **no detached-window
-fallback**: some Chromium variants reject `sidePanel.open()` from a
-context-menu event regardless of user activation, and the detached fallback
-then opens a second, unwanted Jot it! window next to the user's existing
-panel. If the open fails, the payload is simply delivered the next time the
-panel announces (`PANEL_OPEN*` flush) or loads; queued payloads older than
-15 minutes are dropped rather than inserted into an unrelated later note.
-The payload carries a `detachedForTab` flag so that when a detached window
-owns the tab, only that window inserts — a docked panel receiving the same
-broadcast skips it. In standalone mode the panel drops payloads whose
-`tabId` doesn't match its `sourceTabId`.
+If no initialized panel acknowledges the payload, background queues it in
+`chrome.storage.session["pendingContextMenuSelections"]`. Background is the
+sole queue reader/writer; serialized operations restore the current snapshot
+before appending or flushing, so a new click after worker eviction preserves
+previous selections. `PANEL_OPEN*` retries delivery after draft restoration.
+A selection is removed only after `{ok:true}` from a panel that handled it;
+unacknowledged items remain queued and items over 15 minutes old expire.
+See [ADR-0036](decisions/0036-acknowledged-context-menu-queue.md).
+
+Background makes a **best-effort** `chrome.sidePanel.open()` attempt with
+**no detached-window fallback**: some Chromium variants reject this from a
+context-menu event. The payload's `windowId` routes it to the originating
+browser window's docked panel; `detachedForTab` routes it to the detached
+window instead. Standalone panels also require their `sourceTabId` to match.
+Existing session items without `windowId` retain legacy routing. Five-second
+in-panel deduplication covers immediate retries; delivery is not an atomic
+transaction with note persistence, so interruption after insertion but before
+queue persistence can still cause a later replay.
 
 ### Save / Save As (export)
 Entirely local to the panel document — no messaging involved. Both handlers:
@@ -232,7 +234,7 @@ The remembered save folder is not in `chrome.storage` (a
 `FileSystemDirectoryHandle` is not JSON-serializable): it lives in the
 IndexedDB database `"jotit-save-folder"`, store `"handles"`, key
 `"saveFolder"` — see [ADR-0010](decisions/0010-remembered-save-folder.md).
-| `pendingContextMenuSelections` (**storage.session**, not local) | array of `CONTEXT_MENU_SELECTION` payloads | background | background flush, panel on load |
+| `pendingContextMenuSelections` (**storage.session**, not local) | array of `CONTEXT_MENU_SELECTION` payloads | background | background flush |
 
 ### Note library (IndexedDB)
 
