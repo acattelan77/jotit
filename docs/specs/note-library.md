@@ -18,6 +18,11 @@ tags, or a graph view; those were considered and dropped (see
 favor of staying a fast-capture tool that feeds Obsidian, rather than
 reimplementing what Obsidian already does well.
 
+For full-fidelity upgrade/profile migration, use
+[portable note backup and restore](note-backup.md). Markdown Export all/Import
+remain file-interchange tools; they do not restore every identity, timestamp,
+pin, inline attachment and draft field.
+
 ## Behavior
 
 ### What creates a library entry

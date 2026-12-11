@@ -229,7 +229,16 @@ Requires Chrome 116 or newer.
 Keep the unzipped folder on your computer. Chrome loads the extension from that
 folder, so deleting or moving it can disable the extension.
 
-To update later, download the latest ZIP, unzip it, replace the **contents** of
+Before moving to another extension folder/profile or a Store installation,
+use **Library → Back up notes** and retain the JSON file. In the new copy,
+choose **Restore backup**, verify your notes/images, and only then retire the
+old installation. Restore keeps existing notes and saves conflicting versions
+separately. Markdown Export all remains useful for Obsidian, but does not
+preserve all note identities, metadata or inline image data on re-import.
+See [note backup and upgrade safety](docs/specs/note-backup.md).
+
+To update later, keep the same Chrome profile and **do not uninstall**. Download
+the latest ZIP, unzip it, replace the **contents** of
 the folder you already load from, then click **Reload** for Jot it! on
 `chrome://extensions`. Chrome identifies an unpacked extension by its folder
 path: loading a different folder installs a separate copy with an empty note
