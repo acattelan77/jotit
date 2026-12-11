@@ -63,11 +63,7 @@ review.
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)
 
-- Consider promoting `detachedWindows`/`openPanelTabs` in `background.js`
-  from in-memory `Map`/`Set` to `chrome.storage.session`, closing the
-  service-worker-eviction gap described in
-  [ADR-0002](../decisions/0002-storage-local-shared-state.md). Write a new
-  ADR if you do this.
+- 2.0 work follows [v2-plan.md](v2-plan.md).
 
 ## Agreed feature priorities — 2026-12-10
 
@@ -123,26 +119,21 @@ each — not by strict priority. When you fix one, move it to a "Resolved"
 section below with the date and a one-line pointer to the fix, don't just
 delete it (keeps the history legible instead of silently vanishing).
 
-1. **In-memory-only background state lost on service-worker eviction** —
-   `detachedWindows`, `openPanelTabs`, `debugLogs` in `background.js`. See
-   [ADR-0002](../decisions/0002-storage-local-shared-state.md) and
-   [panel-detach-reattach.md](../specs/panel-detach-reattach.md#known-fragility).
-   Fix candidate: `chrome.storage.session`.
-2. **Hand-rolled YAML frontmatter serialization** (`toYamlString` is just
+1. **Hand-rolled YAML frontmatter serialization** (`toYamlString` is just
    `JSON.stringify`) — fine for the current flat-scalar/flat-list usage, will
    break silently if a future field needs real structure. See
    [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
-3. **Regex-based Markdown↔HTML converter** — only handles the exact subset
+2. **Regex-based Markdown↔HTML converter** — only handles the exact subset
    the editor's own toolbar produces; fragile against hand-edited or
    externally-authored Markdown re-imported into the app. See
    [ADR-0003](../decisions/0003-hand-rolled-markdown-conversion.md).
-4. **Version metadata kept in sync by hand** — `package.json` and
+3. **Version metadata kept in sync by hand** — `package.json` and
    `manifest.json`. A repository-integrity test fails if they drift. The
    visible sidebar version was removed on 2026-12-10, eliminating the third
    copy. The manifest/package/lockfile versions remain the release metadata;
    do not maintain another current-version value in this backlog.
    See `GO_LIVE_PLAN.md`/`RELEASE_CHECKLIST.md` for the manual bump steps.
-5. **CSP console warning when overwriting coloured code** — replacing a
+4. **CSP console warning when overwriting coloured code** — replacing a
    selection of syntax-coloured text makes Chrome's contenteditable try to keep
    the colour with an inline `style` attribute, which the editor's
    `style-src` CSP blocks (logged as a console error). Harmless — CodeMirror
@@ -150,6 +141,11 @@ delete it (keeps the history legible instead of silently vanishing).
    which switch to plain text before overwriting coloured content.
 
 ## Resolved
+
+- **Background state lost on service-worker eviction** — 2026-12-11, on
+  `release/2.0`. `detachedWindows` and `openPanelTabs` are mirrored to
+  `chrome.storage.session` by `lib/panel-session-state.js`; `debugLogs` stays
+  in memory. See [ADR-0029](../decisions/0029-panel-state-in-session-storage.md).
 
 - **Local artifact and documentation hygiene** — 2026-12-10. Removed superseded
   builds, obsolete isolated browser/model caches and redundant captures/summaries.

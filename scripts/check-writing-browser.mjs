@@ -51,6 +51,13 @@ try {
   assert.deepEqual(await page.evaluate(() => fakeWriting.commands), [], "No worker/model activity before use");
   const stamp = page.locator('#workspaceFormatting [data-format="timestamp"]');
   assert.equal((await stamp.textContent()).trim(), ""); assert.match(await stamp.getAttribute("title"), /^Insert timestamp \(.+\)$/);
+  // An empty document gets a neutral hint, not an error, and Generate stays off.
+  await open();
+  assert.equal(await page.textContent("#writingStatus"), "Write or select some text first.");
+  assert.equal(await page.locator("#writingStatus.error").count(), 0, "Empty-document hint is not styled as an error");
+  assert.equal(await page.locator("#writingGenerate").isDisabled(), true);
+  await page.keyboard.press("Escape"); await page.waitForFunction(() => !document.getElementById("writingDialog").open);
+  await page.evaluate(() => { fakeWriting.commands = []; });
   await content.fill("Original English text."); await open();
   assert.match(await page.textContent("#writingModel"), /SmolLM3 3B/);
   assert.match(await page.textContent("#writingLoad"), /1\.75 GB/);
