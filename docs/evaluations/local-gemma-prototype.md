@@ -1,5 +1,10 @@
 # Local Gemma writing prototype evaluation
 
+Historical AI evaluation: the feature and harness were removed in 2.1.0 by
+[ADR-0041](../decisions/0041-remove-experimental-ai-writing.md).
+Results below describe the earlier model/runtime, not current product capabilities.
+
+
 Date: 2026-12-10
 
 Historical evaluation of the 1.16.0 prototype. The Gemma configuration is

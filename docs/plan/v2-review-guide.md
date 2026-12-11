@@ -1,5 +1,11 @@
 # Jot it! 2.0.0: build review guide
 
+Historical 2.0 plan/review: the AI milestone is superseded by
+[ADR-0041](../decisions/0041-remove-experimental-ai-writing.md) for 2.1.0.
+Use the [current release checklist](../../RELEASE_CHECKLIST.md) and README
+for the retained feature set and verification commands.
+
+
 The single review of the 2.0 build, per `v2-plan.md` ("Delivery: one 2.0
 build"). It merges Gate 1 native QA, the checks headless tests cannot do, and
 the provisional choices to confirm. Work through it on your Mac in current

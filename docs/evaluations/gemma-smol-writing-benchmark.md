@@ -1,5 +1,10 @@
 # Gemma 3 1B vs SmolLM3 3B for Jot it!
 
+Historical AI evaluation: the feature and harness were removed in 2.1.0 by
+[ADR-0041](../decisions/0041-remove-experimental-ai-writing.md).
+Results below describe the earlier model/runtime, not current product capabilities.
+
+
 Date: 2026-12-10
 
 ## Recommendation
@@ -160,8 +165,8 @@ benchmark uses the pinned MLC conversions and WASM hashes recorded in the eviden
 - [Paired inputs and reviewed outputs](gemma-smol-writing-benchmark-outputs.md)
 - [Machine-readable evidence](gemma-smol-writing-benchmark-results.json): all 120
   raw/normalized responses, timings, usage, assignments, settings and source hashes.
-- [Benchmark instructions and rubric](../../scripts/benchmarks/README.md)
-- [Manual assessments](../../scripts/benchmarks/review-assessments.json)
+- [Benchmark instructions and rubric](https://github.com/acattelan77/jotit/blob/v2.0.2/scripts/benchmarks/README.md)
+- [Manual assessments](https://github.com/acattelan77/jotit/blob/v2.0.2/scripts/benchmarks/review-assessments.json)
 
 ```sh
 BENCH_MODELS=gemma,smol node scripts/benchmark-writing-models.mjs

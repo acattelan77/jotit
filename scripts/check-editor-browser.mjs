@@ -5,6 +5,7 @@ import { mkdtemp, rm, mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { checkEditorSelection } from "./editor-selection-checks.mjs";
+import { checkNoteDeletionAndExports } from "./note-library-export-checks.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const extensionRoot = process.env.JOTIT_EXTENSION_PATH || root;
@@ -40,6 +41,7 @@ try {
   const page = await context.newPage();
   await page.goto(`${origin}/editor.html`);
   await page.waitForSelector(".cm-content");
+  assert.equal(await page.locator("#openWritingTools, #writingDialog").count(), 0, "AI UI was removed while the full editor remains");
   const content = page.locator(".cm-content");
   assert.equal(await page.locator("#workspaceFormatting").isVisible(), true);
   assert.equal(await page.inputValue("#language"), "markdown");
@@ -231,6 +233,8 @@ try {
     };
   });
   assert.equal(await panel.locator("#moreMenu, #versionNumber, #saveFolderBtn").count(), 0);
+  assert.equal(await panel.locator("#writingReviewDialog, #writingReviewDownload").count(), 0);
+  assert.equal(await panel.evaluate(() => chrome.runtime.getManifest().permissions.includes("offscreen")), false);
   assert.equal(await panel.locator(".standalone-brand").isVisible(), false, "Chrome supplies the docked brand header");
   const commandLabels = ["New note", "Library", "Open editor", "Detach panel", "Keyboard shortcuts"];
   for (const width of [280, 320, 380, 520]) {
@@ -543,6 +547,7 @@ try {
   assert.doesNotMatch(await panel.locator("#statusMessage").textContent(), /Saved locally/);
   assert.equal(await panel.locator("#libraryView").isVisible(), false);
   await panel.screenshot({ animations: "disabled", path: path.join(root, "artifacts/sidebar-return.png") });
+  await checkNoteDeletionAndExports(context, origin);
   assert.deepEqual(errors, [], "No page errors or CSP violations");
   assert.deepEqual(requests, [], "Editor and notes make no HTTP requests");
   console.log("Chromium extension checks passed: editing, syntax, undo, search/replace, recovery, file fidelity, linked notes, Markdown defaults, import-before-close, launch failure, cold launch/reuse/reload, Notes return with real tab removal and preserved edits, silent autosave, layout and offline/CSP.");

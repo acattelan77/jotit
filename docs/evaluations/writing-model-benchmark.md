@@ -1,5 +1,10 @@
 # Qwen3.5 2B vs SmolLM3 3B for Jot it!
 
+Historical AI evaluation: the feature and harness were removed in 2.1.0 by
+[ADR-0041](../decisions/0041-remove-experimental-ai-writing.md).
+Results below describe the earlier model/runtime, not current product capabilities.
+
+
 Date: 2026-12-10
 
 ## Recommendation
@@ -153,9 +158,9 @@ The benchmark configurations record the immutable converted-weight and WASM revi
   thirty cases, including failures; one copy per identical repeat pair.
 - [Machine-readable evidence](writing-model-benchmark-results.json): 120 raw and
   normalized responses, timings, usage, assignments, settings and source hashes.
-- [`scripts/benchmarks/README.md`](../../scripts/benchmarks/README.md): commands,
+- [`scripts/benchmarks/README.md`](https://github.com/acattelan77/jotit/blob/v2.0.2/scripts/benchmarks/README.md): commands,
   scope, scoring rubric and cache/download behavior.
-- [`review-assessments.json`](../../scripts/benchmarks/review-assessments.json):
+- [`review-assessments.json`](https://github.com/acattelan77/jotit/blob/v2.0.2/scripts/benchmarks/review-assessments.json):
   auditable manual judgments; alternative interpretations can be compared with
   the complete output rather than inferred from a single aggregate score.
 

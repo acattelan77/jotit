@@ -28,8 +28,6 @@ export const RUNTIME_PATHS = [
   "sidepanel.css",
   "sidepanel.js",
   "note-library.js",
-  "offscreen.html",
-  "offscreen.js",
   "panel/",
   "editor.html",
   "editor/editor.css",

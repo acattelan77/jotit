@@ -1,7 +1,11 @@
 # 0031. One offscreen writing model, and writing commands in the right-click menu
 
-Status: Proposed (provisional choices listed below; amends 0024 and 0025)
+Status: AI superseded by 0041; selection capture retained
 Date: 2026-12-11
+
+AI feature/runtime decisions superseded for 2.1.0 by
+[0041](0041-remove-experimental-ai-writing.md). This record documents earlier releases.
+Selection-only capture and its acknowledged queue are retained; the AI host/review protocol is retired.
 
 ## Context
 

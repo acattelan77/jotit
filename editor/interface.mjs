@@ -26,7 +26,6 @@ const paths = {
   refresh: ["M20 7a9 9 0 0 0-15-2L2 8m0-5v5h5", "M4 17a9 9 0 0 0 15 2l3-3m0 5v-5h-5"],
   chevron: ["m8 10 4 4 4-4"],
   close: ["m6 6 12 12M6 18 18 6"],
-  sparkle: ["M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z", "M19 15v4m-2-2h4M5 3v3M3.5 4.5h3"],
   projects: ["M3 8V5h5l2 2h8v2", "M5 12V9h5l2 2h9v10H5z"],
   snippet: ["M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2", "M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"],
   macros: ["M3 6h11M3 12h11M3 18h7", "M16 14v7l5-3.5z"],

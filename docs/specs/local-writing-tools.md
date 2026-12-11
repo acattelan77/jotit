@@ -1,4 +1,9 @@
-# Spec: Local writing tools prototype
+# Archived spec: local writing tools (through 2.0.2)
+
+Removed in 2.1.0 by [ADR-0041](../decisions/0041-remove-experimental-ai-writing.md).
+This document describes historical behavior, not available features or current
+commands. The AI source/build/evaluation harness was removed; retained reports
+record earlier experiments.
 
 [ADR-0024](../decisions/0024-local-gemma-writing-review.md) records dependency,
 download and local-inference decisions; [ADR-0025](../decisions/0025-smollm-writing-preservation.md)
@@ -158,6 +163,6 @@ runner is development-only. Its recommendation led to ADR-0025; the production
 extension now includes the pinned SmolLM3 runtime, while model weights remain optional.
 
 The packaged executable model library is built from recorded sources using the
-[maintainer recipe](../../scripts/wasm/README.md), under ADR-0040. Normal builds
+[maintainer recipe](https://github.com/acattelan77/jotit/blob/v2.0.2/scripts/wasm/README.md), under ADR-0040. Normal builds
 verify its integrity and licence bundle offline; replacing it requires real-model
 validation in addition to the deterministic browser suite.

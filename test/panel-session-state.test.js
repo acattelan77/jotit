@@ -159,6 +159,42 @@ const sendMessage = (events, message, sender) =>
 describe("service worker restart", () => {
   const panelSender = { id: "jotit", url: "chrome-extension://jotit/sidepanel.html" };
 
+  it("replaces the old menus with selection-only capture on install/update", () => {
+    const events = loadServiceWorker(createSessionArea(), []), items = [];
+    let removed = false;
+    events.chrome.contextMenus.removeAll = callback => { removed = true; callback(); };
+    events.chrome.contextMenus.create = (item, callback) => { items.push(JSON.parse(JSON.stringify(item))); callback?.(); };
+    events.onInstalled.listeners[0]();
+    assert.equal(removed, true);
+    assert.deepEqual(items.map(item => item.title), ["Jot it!", "Send selection to Jot it!"]);
+    assert.deepEqual(items[1].contexts, ["selection"]);
+    assert.deepEqual(items[1].documentUrlPatterns, ["http://*/*", "https://*/*", "file:///*"]);
+    assert.equal(items[1].parentId, items[0].id);
+  });
+
+  it("discards queued old AI requests while retaining normal captures", async () => {
+    const key = "pendingContextMenuSelections";
+    const session = createSessionArea({ [key]: [
+      { text: "old AI request", action: "shorten", queuedAt: Date.now() },
+      { text: "ordinary capture", queuedAt: Date.now() },
+    ] });
+    const events = loadServiceWorker(session, []), delivered = [];
+    events.chrome.runtime.sendMessage = (message, callback) => { delivered.push(message.text); callback({ ok: true }); };
+    await events.evaluate("flushPendingContextMenuSelections()");
+    assert.deepEqual(delivered, ["ordinary capture"]);
+    assert.deepEqual(session.data[key], []);
+  });
+
+  it("keeps right-click capture without page permissions and bounds its payload", async () => {
+    const events = loadServiceWorker(createSessionArea(), []), delivered = [];
+    events.chrome.runtime.sendMessage = (message, callback) => { delivered.push(message); callback({ ok: true }); };
+    await events.evaluate('handleContextMenuSelection({ selectionText: "x".repeat(5000), pageUrl: "https://example.com/" }, { id: 4, windowId: 10, title: "Source" })');
+    assert.equal(delivered.length, 1);
+    assert.equal(delivered[0].text.length, 4000);
+    assert.equal(delivered[0].url, "https://example.com/");
+    assert.equal(delivered[0].action, undefined);
+  });
+
   it("reattaches a detached panel after the worker restarts", async () => {
     const session = createSessionArea();
     const firstCalls = [];

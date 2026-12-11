@@ -1,5 +1,10 @@
 # Real-text writing evaluation: set and protocol
 
+Historical AI evaluation: the feature and harness were removed in 2.1.0 by
+[ADR-0041](../../decisions/0041-remove-experimental-ai-writing.md).
+Results below describe the earlier model/runtime, not current product capabilities.
+
+
 Purpose: decide, per action, whether Proofread, Reorganize and Shorten are
 featured or labelled experimental in Jot it! 2.0 (plan M5, ADR-0031). The
 earlier benchmarks used synthetic notes; this set uses real, openly licensed

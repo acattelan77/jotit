@@ -196,6 +196,19 @@ complete library/draft restore format.
   touch (and cannot touch) the already-exported file sitting on disk. Make
   this distinction clear in the UI copy so users don't think "delete"
   destroys their exported file.
+- Deleting the currently open note also clears its live editor content,
+  library identity, body baseline, page history and pending selection, and removes
+  a matching persisted draft. Library stays open; New note and subsequent writing
+  work normally, and reloading cannot restore the deleted draft. Deleting another
+  entry leaves the current note/draft alone; cancelling changes nothing.
+- Single and bulk deletion share this cleanup. The panel suspends edits/commands,
+  cancels the debounce and drains pending draft/library writes before deletion.
+  Each deletion takes the existing per-note Web Lock used by linked saves. A linked
+  workspace retains its recovery text, but cannot save it back over a deleted entry.
+- A matching draft is removed before the library entry; if removing the draft
+  fails, the entry is not deleted. A failed library deletion restores that draft
+  when the slot is still empty and leaves the visible note open. Bulk deletion can
+  finish some entries before another fails; successful deletions remain applied.
 
 ### Export all (bulk export)
 

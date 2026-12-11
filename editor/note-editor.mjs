@@ -1,19 +1,10 @@
 import { StateField } from "@codemirror/state";
 import { Decoration, EditorView, WidgetType } from "@codemirror/view";
-import { isolateHistory } from "@codemirror/commands";
 import { syntaxTree } from "@codemirror/language";
 import { createMarkdownEditor } from "./source-editor.mjs";
 import { applyMarkdownFormat, fencedMarkdown } from "./markdown-format.mjs";
 
 export { fencedMarkdown };
-// The side panel's writing review (ADR-0030) uses the same proposal, safety
-// and transport code as the editor, from this bundle.
-export { createWritingClient } from "./writing-client.mjs";
-export { WRITING_MODEL } from "./writing-model-config.mjs";
-export { writingTarget, acceptedWritingChange, preserveWritingEdges, writingReviewWarnings, detectWritingLanguage, MAX_WRITING_INPUT } from "./writing-proposals.mjs";
-export { writingPreservationIssues } from "./writing-preservation.mjs";
-export { wordDiff } from "../lib/word-diff.mjs";
-
 class ImagePreview extends WidgetType {
   constructor(src, label) {
     super();
@@ -81,7 +72,6 @@ export function createNoteEditor(parent, { onUpdate, onSave, onPaste, openLink, 
   return {
     get text() { return view.state.doc.toString(); },
     get selection() { return view.state.selection.main; },
-    get selectionRanges() { return view.state.selection.ranges.map(({ from, to }) => ({ from, to })); },
     get selectedText() { return view.state.sliceDoc(this.selection.from, this.selection.to); },
     get hasFocus() { return view.hasFocus; },
     get revision() { return revision; },
@@ -106,11 +96,5 @@ export function createNoteEditor(parent, { onUpdate, onSave, onPaste, openLink, 
       view.focus();
     },
     format: command => applyMarkdownFormat(view, command),
-    // Accepted writing suggestion: one undo step restores the original.
-    replaceRange({ from, to, insert }) {
-      view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + insert.length },
-        scrollIntoView: true, annotations: [isolateHistory.of("full")], userEvent: "input.writing" });
-      view.focus();
-    },
   };
 }

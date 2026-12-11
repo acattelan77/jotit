@@ -5,6 +5,32 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [2.1.0] — 2026-12-11
+
+GitHub release only.
+
+### Removed
+
+- Experimental AI Proofread, Reorganize and Shorten, their download/review UI,
+  offscreen host, model runtime and inference dependencies. The offscreen
+  permission and WebAssembly CSP exception are no longer requested.
+- AI-only benchmarks, model compilation and review-test fixtures. Historical
+  evaluation reports remain available for previous releases.
+
+### Unchanged
+
+- The full-tab editor and its text/file features, including projects, macros and
+  folder replacement. These remain secondary workspace tools behind the core
+  browser note-taking workflow.
+
+### Fixed
+
+- Deleting the active note now clears its draft and editor state, including in
+  bulk deletion, so New note and reloading do not retain a deleted-note conflict.
+  Pending saves are drained and a failed deletion keeps the note available.
+- Repeated Save, Save As, library-row and bulk exports preserve existing Markdown
+  and image files. Image links use the actual collision-suffixed attachment names.
+
 ## [2.0.2] — 2026-12-11
 
 GitHub release only.

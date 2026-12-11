@@ -10,10 +10,12 @@ function fixture() {
   const library = {
     getEntry: async id => structuredClone(entries.get(id)),
     putEntry: async entry => entries.set(entry.id, structuredClone(entry)),
+    deleteEntry: async id => entries.delete(id),
   };
   const storage = {
     get: async key => ({ [key]: structuredClone(values[key]) }),
     set: async changes => Object.assign(values, structuredClone(changes)),
+    remove: async key => { delete values[key]; },
   };
   const locks = { request: (key, action) => {
     const next = (queues.get(key) || Promise.resolve()).catch(() => {}).then(action);
@@ -24,6 +26,39 @@ function fixture() {
 }
 
 describe("shared Markdown notes", () => {
+  it("deletes a note and its matching draft without allowing a queued editor save to resurrect it", async () => {
+    const { link, entries, values } = fixture();
+    const results = await Promise.allSettled([
+      link.remove("note"),
+      link.save({ id: "note", text: "late edit", baseline: "original" }),
+    ]);
+    assert.equal(results[0].status, "fulfilled");
+    assert.equal(results[1].status, "rejected");
+    assert.match(results[1].reason.message, /deleted/);
+    assert.equal(entries.has("note"), false);
+    assert.equal(values.noteDraft, undefined);
+  });
+  it("deleting another note keeps the current draft unchanged", async () => {
+    const { link, entries, values } = fixture();
+    values.noteDraft = { libraryEntryId: "other", notes: "keep this" };
+    await link.remove("note");
+    assert.equal(entries.has("note"), false);
+    assert.deepEqual(values.noteDraft, { libraryEntryId: "other", notes: "keep this" });
+  });
+  it("does not delete the entry when its active draft cannot be cleared", async () => {
+    const { link, entries, storage, values } = fixture();
+    storage.remove = async () => { throw new Error("Draft storage unavailable"); };
+    await assert.rejects(link.remove("note"), /Draft storage unavailable/);
+    assert.equal(entries.get("note").notes, "original");
+    assert.equal(values.noteDraft.notes, "original");
+  });
+  it("restores the draft and keeps the entry when library deletion fails", async () => {
+    const { link, library, entries, values } = fixture();
+    library.deleteEntry = async () => { throw new Error("Library unavailable"); };
+    await assert.rejects(link.remove("note"), /Library unavailable/);
+    assert.equal(entries.get("note").notes, "original");
+    assert.equal(values.noteDraft.notes, "original");
+  });
   it("updates exact Markdown in the library and matching draft while retaining metadata", async () => {
     const { link, entries, values } = fixture();
     const text = "# Heading\n\n**café 日本語**  \n";

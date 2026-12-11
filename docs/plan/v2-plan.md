@@ -1,5 +1,11 @@
 # Jot it! 2.0 plan
 
+Historical 2.0 plan/review: the AI milestone is superseded by
+[ADR-0041](../decisions/0041-remove-experimental-ai-writing.md) for 2.1.0.
+Use the [current release checklist](../../RELEASE_CHECKLIST.md) and README
+for the retained feature set and verification commands.
+
+
 Date: 2026-12-10. Starting point: version 1.18.0 on `main` (PR 7 merged,
 commit `dd4a2e1`), `v1.18.0` not tagged, PR 8 (UX polish and Batch A,
 ADR-0027) open. Goal: a 2.0.0 release that is the first Chrome Web Store

@@ -1,5 +1,10 @@
 # Gemma 3 1B vs SmolLM3 3B — paired outputs
 
+Historical AI evaluation: the feature and harness were removed in 2.1.0 by
+[ADR-0041](../decisions/0041-remove-experimental-ai-writing.md).
+Results below describe the earlier model/runtime, not current product capabilities.
+
+
 Synthetic inputs. Final native-nonthinking-v2 comparison. Both measured repeats produced identical reviewed text for every case; one copy is shown.
 
 ## en-reorganize-meeting

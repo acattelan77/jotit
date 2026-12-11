@@ -1,4 +1,4 @@
-importScripts("lib/panel-session-state.js", "lib/writing-commands.js");
+importScripts("lib/panel-session-state.js", "lib/context-menu.js");
 
 const configurePanelBehavior = async () => {
   if (!chrome.sidePanel?.setPanelBehavior) return;
@@ -12,57 +12,14 @@ const configurePanelBehavior = async () => {
   }
 };
 
-const CONTEXT_MENU_SEND_SELECTION = "send-selection-to-jot-it";
-const { contextMenuItems, parseContextMenuId } =
-  globalThis.JotItWritingCommands;
-
-// One "Jot it!" submenu per surface, generated from the writing commands
-// (ADR-0030). Web pages: Send selection plus writing tools on the selection.
-// Extension pages (panel, editor): writing tools on the selection or note.
+const { contextMenuItems, isSelectionMenuId } = globalThis.JotItContextMenu;
+// Keep the selection-only menu available without optional page access.
 const createContextMenus = () => {
   if (!chrome.contextMenus?.create) return;
   chrome.contextMenus.removeAll(() => {
     void chrome.runtime.lastError;
-    for (const item of contextMenuItems(chrome.runtime.getURL(""))) {
-      chrome.contextMenus.create(item, () => void chrome.runtime.lastError);
-    }
+    for (const item of contextMenuItems()) chrome.contextMenus.create(item, () => void chrome.runtime.lastError);
   });
-};
-
-// The local writing model runs in one offscreen document shared by every
-// extension page (ADR-0030). Pages ask for it here; only this worker can
-// create it.
-const WRITING_HOST_PATH = "offscreen.html";
-let creatingWritingHost = null;
-const ensureWritingHost = async () => {
-  if (!chrome.offscreen?.createDocument) {
-    throw new Error("This version of Chrome can't run the local writing model.");
-  }
-  const url = chrome.runtime.getURL(WRITING_HOST_PATH);
-  if (chrome.runtime.getContexts) {
-    const contexts = await chrome.runtime.getContexts({
-      contextTypes: ["OFFSCREEN_DOCUMENT"],
-      documentUrls: [url],
-    });
-    if (contexts.length) return;
-  }
-  if (!creatingWritingHost) {
-    creatingWritingHost = chrome.offscreen
-      .createDocument({
-        url: WRITING_HOST_PATH,
-        reasons: ["WORKERS"],
-        justification:
-          "Runs the optional on-device writing model in one worker shared by the side panel, the editor and the right-click menu.",
-      })
-      .catch((error) => {
-        // Another page created it first.
-        if (!/single offscreen|already/i.test(String(error))) throw error;
-      })
-      .finally(() => {
-        creatingWritingHost = null;
-      });
-  }
-  await creatingWritingHost;
 };
 
 // Page access is optional (ADR-0026). The selection helper is registered
@@ -199,9 +156,6 @@ const PANEL_COMMANDS = new Set([
   "toggle-library-current-site",
   "toggle-library-multi-select",
   "delete-selected-library-notes",
-  "writing-proofread",
-  "writing-reorganize",
-  "writing-shorten",
 ]);
 const OPEN_IF_NEEDED_COMMANDS = new Set(["new-note", "open-library"]);
 const RESTRICTED_MESSAGE_TYPES = new Set([
@@ -210,7 +164,6 @@ const RESTRICTED_MESSAGE_TYPES = new Set([
   "PANEL_OPEN",
   "PANEL_OPEN_ACTIVE",
   "PANEL_CLOSE",
-  "WRITING_HOST_ENSURE",
 ]);
 let pendingPanelCommands = [];
 let pendingContextMenuSelections = [];
@@ -620,39 +573,19 @@ const deliverContextMenuSelection = async (payload, tab) => {
 const flushPendingContextMenuSelections = () => updateContextMenuQueue(async items => {
   const remaining = [];
   for (const payload of items) {
+    if (payload.action) continue; // Discard retired AI requests; never insert them as captures.
     if (Number.isFinite(payload.queuedAt) && Date.now() - payload.queuedAt > 15 * 60 * 1000) continue;
     if (!await forwardContextMenuSelection(payload)) remaining.push(payload);
   }
   return remaining;
 });
 
-// Writing commands on the extension's own pages run there, on the selection
-// or the whole note, with the usual review (ADR-0031). The message is a
-// broadcast; the page whose path matches and that has focus handles it.
-const runWritingCommandInExtensionPage = (action, info) => {
-  chrome.runtime.sendMessage(
-    {
-      type: "RUN_WRITING_COMMAND",
-      action,
-      pageUrl: typeof info.frameUrl === "string" && info.frameUrl ? info.frameUrl : info.pageUrl || "",
-    },
-    () => void chrome.runtime.lastError
-  );
-};
-
 chrome.contextMenus?.onClicked.addListener((info, tab) => {
-  const parsed = parseContextMenuId(info.menuItemId);
-  const legacy = info.menuItemId === CONTEXT_MENU_SEND_SELECTION;
-  if (!parsed && !legacy) return;
-  const action = parsed?.command.action || null;
-  if (parsed?.surface === "ext") {
-    if (action) runWritingCommandInExtensionPage(action, info);
-    return;
-  }
-  void handleContextMenuSelection(info, tab, action);
+  if (!isSelectionMenuId(info.menuItemId)) return;
+  void handleContextMenuSelection(info, tab);
 });
 
-const handleContextMenuSelection = async (info, tab, action = null) => {
+const handleContextMenuSelection = async (info, tab) => {
   const text =
     typeof info.selectionText === "string" ? info.selectionText.trim() : "";
   if (!text) return;
@@ -670,13 +603,8 @@ const handleContextMenuSelection = async (info, tab, action = null) => {
     // tab (both would otherwise receive the broadcast and insert twice).
     detachedForTab,
   };
-  // A writing command on a web page: the panel reviews the plain selection
-  // text and offers Copy and Add to note. Nothing is written into the page,
-  // so no host access is needed.
-  if (action) payload.action = action;
   debugLog("background", "CONTEXT_MENU_SELECTION", {
     tabId,
-    action,
     textLength: payload.text.length,
     url: payload.url,
   });
@@ -716,13 +644,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (RESTRICTED_MESSAGE_TYPES.has(message.type) && !isTrustedSender) {
     sendResponse({ ok: false, error: "Untrusted sender." });
     return;
-  }
-
-  if (message.type === "WRITING_HOST_ENSURE") {
-    ensureWritingHost()
-      .then(() => sendResponse({ ok: true }))
-      .catch((error) => sendResponse({ ok: false, error: error?.message || String(error) }));
-    return true;
   }
 
   if (message.type === "DETACH_AND_OPEN") {

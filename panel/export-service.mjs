@@ -10,6 +10,7 @@ export const createExportService = ({
   BlobCtor = Blob,
   decodeBase64 = atob,
   maxImageBytes = 20 * 1024 * 1024,
+  locks = globalThis.navigator?.locks,
 }) => {
   const {
     slugify,
@@ -267,14 +268,48 @@ export const createExportService = ({
       conflictAction,
     });
 
+  const rewriteAttachmentPaths = (markdown, paths) => markdown.replace(
+    /!\[([^\]]*)\]\(([^)\s]+)\)/g,
+    (original, alt, src) => paths.has(src)
+      ? `![${alt}](${encodeURI(paths.get(src)).replaceAll("(", "%28").replaceAll(")", "%29")})` : original
+  );
+
+  const completedDownloadFilename = async (id) => {
+    // Chrome chooses the final filename, including any collision suffix. Do
+    // not publish Markdown until its attachments have completed at those paths.
+    const deadline = Date.now() + 30_000;
+    while (Date.now() < deadline) {
+      const item = await new Promise((resolve, reject) => {
+        chromeApi.downloads.search({ id }, items => {
+          const error = chromeApi.runtime.lastError;
+          if (error) reject(error);
+          else resolve(items?.[0]);
+        });
+      });
+      if (!item || item.state === "interrupted") throw new Error("Image download failed. No Markdown file was exported.");
+      if (item.state === "complete" && item.filename) return item.filename.replaceAll("\\", "/").split("/").pop();
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    throw new Error("Image download has not completed. No Markdown file was exported; try again after checking Downloads.");
+  };
+
   const downloadImageAttachments = async (attachments, exportRoot = "") => {
+    const paths = new Map();
     for (const attachment of attachments) {
-      await downloadBlob(
+      const id = await downloadBlob(
         attachment.blob,
         exportRoot ? `${exportRoot}/${attachment.path}` : attachment.path,
-        { saveAs: false, conflictAction: "overwrite" }
+        { saveAs: false, conflictAction: "uniquify" }
       );
+      paths.set(attachment.path, `attachments/${await completedDownloadFilename(id)}`);
     }
+    return paths;
+  };
+
+  const downloadNote = async (prepared, options) => {
+    const { exportData, exportRoot, noteDownloadFilename } = prepared;
+    const paths = await downloadImageAttachments(exportData.attachments, exportRoot);
+    return downloadMarkdown(rewriteAttachmentPaths(exportData.markdown, paths), noteDownloadFilename, options);
   };
 
   const writeBlobFile = async (directoryHandle, filename, blob) => {
@@ -284,8 +319,10 @@ export const createExportService = ({
     const writable = await fileHandle.createWritable();
     try {
       await writable.write(blob);
-    } finally {
       await writable.close();
+    } catch (error) {
+      await writable.abort().catch(() => {});
+      throw error;
     }
   };
 
@@ -297,17 +334,21 @@ export const createExportService = ({
     );
 
   const writeAttachmentsToDirectory = async (directoryHandle, attachments) => {
-    if (!attachments.length) return;
+    const paths = new Map();
+    if (!attachments.length) return paths;
     const attachmentsDirectory = await directoryHandle.getDirectoryHandle(
       "attachments",
       { create: true }
     );
     for (const attachment of attachments) {
-      const filename = attachment.path.split("/").pop();
-      if (filename) {
+      const basename = attachment.path.split("/").pop();
+      if (basename) {
+        const filename = await toAvailableFilename(attachmentsDirectory, basename);
         await writeBlobFile(attachmentsDirectory, filename, attachment.blob);
+        paths.set(attachment.path, `attachments/${filename}`);
       }
     }
+    return paths;
   };
 
   const fileExists = async (directoryHandle, filename) => {
@@ -316,6 +357,7 @@ export const createExportService = ({
       return true;
     } catch (error) {
       if (error?.name === "NotFoundError") return false;
+      if (error?.name === "TypeMismatchError") return true;
       throw error;
     }
   };
@@ -335,26 +377,24 @@ export const createExportService = ({
 
   // Writes a prepared note package with the same layout Save uses in
   // Downloads: a bare .md, or <exportRoot>/<file>.md + attachments/ when
-  // the note has images. The .md is uniquified, attachments overwrite.
+  // the note has images. Both Markdown and attachments get unused filenames.
   const writeNoteToDirectory = async (
     directoryHandle,
-    { downloadFilename, exportData, exportRoot }
+    { downloadFilename, exportData, exportRoot },
+    { useSubfolder = true } = {}
   ) => {
-    const targetDirectory = exportRoot
-      ? await directoryHandle.getDirectoryHandle(exportRoot, { create: true })
-      : directoryHandle;
-    const filename = await toAvailableFilename(
-      targetDirectory,
-      downloadFilename
-    );
-    await writeTextFile(
-      targetDirectory,
-      filename,
-      exportData.markdown,
-      "text/markdown"
-    );
-    await writeAttachmentsToDirectory(targetDirectory, exportData.attachments);
-    return exportRoot ? `${exportRoot}/${filename}` : filename;
+    const write = async () => {
+      const targetDirectory = exportRoot && useSubfolder
+        ? await directoryHandle.getDirectoryHandle(exportRoot, { create: true })
+        : directoryHandle;
+      const filename = await toAvailableFilename(targetDirectory, downloadFilename);
+      const paths = await writeAttachmentsToDirectory(targetDirectory, exportData.attachments);
+      await writeTextFile(targetDirectory, filename, rewriteAttachmentPaths(exportData.markdown, paths), "text/markdown");
+      return exportRoot && useSubfolder ? `${exportRoot}/${filename}` : filename;
+    };
+    // Serialize this extension's directory exports across panels so two saves
+    // cannot both select an unused name before either creates the file.
+    return locks ? locks.request("jotit-note-export", write) : write();
   };
 
   return {
@@ -363,6 +403,7 @@ export const createExportService = ({
     buildYamlFrontmatter,
     downloadImageAttachments,
     downloadMarkdown,
+    downloadNote,
     prepareNoteExport,
     writeAttachmentsToDirectory,
     writeNoteToDirectory,

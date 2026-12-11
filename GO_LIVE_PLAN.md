@@ -31,18 +31,15 @@ privacy disclosures, verified permissions, and a clean release package.
   - `downloads` for Markdown export.
   - `tabs` for active page title and URL context.
   - `scripting` for the selected-text helper in tabs opened before install.
-  - `contextMenus` for the Jot it! right-click menu (Send selection and the
-    writing tools).
-  - `offscreen` for the one hidden page that hosts the optional on-device
-    writing model (ADR-0031).
+  - `contextMenus` for the Jot it! right-click Send selection action.
   - optional `http://*/*` and `https://*/*`, requested from **Page
     selections**, for selected-text capture on web pages and for downloading
     pasted web images at export (ADR-0026).
   The 2026-12-10 audit maps each permission to its code in
   [`docs/plan/store-submission.md`](docs/plan/store-submission.md).
 - [x] Confirm the content security policy still avoids remote scripts,
-  `unsafe-eval`, and `unsafe-inline`. Optional inference uses only pinned,
-  packaged WASM with `wasm-unsafe-eval`.
+  `unsafe-eval`, `unsafe-inline`, and `wasm-unsafe-eval`. AI inference was removed
+  in 2.1.0 under ADR-0041.
 
 ## Phase 2: Functional QA
 
@@ -83,15 +80,13 @@ privacy disclosures, verified permissions, and a clean release package.
 ## Phase 3: Privacy And Store Disclosures
 
 - [x] Verify `PRIVACY.md` describes the current behavior exactly (code review
-  2026-12-10; Network Use now names the model download and selection helper):
+  2026-12-11 for 2.1.0; Network Use names image export and no model download):
   - local draft storage;
   - active page title and URL context;
   - selected-text handling;
   - pasted local image and copied web image handling;
   - Markdown export through Chrome Downloads;
   - user-initiated image attachment downloads;
-  - explicit optional SmolLM3 model-data downloads, with prompts and inference
-    remaining on-device and no cloud fallback;
   - the note library (IndexedDB, on-device only, retained until deleted or
     uninstalled);
   - no analytics or tracking.
@@ -119,8 +114,7 @@ privacy disclosures, verified permissions, and a clean release package.
 
 - [ ] Build the upload ZIP with `npm run package`. The runtime file list is
   owned by `RUNTIME_PATHS` in `scripts/package-release.mjs`, including editor
-  bundles, the pinned local WASM and license notices. Optional model weights
-  are downloaded separately and are not packaged.
+  bundles and license notices. AI model/worker/WASM assets must not be packaged.
 - [x] Exclude development-only files (verified 2026-12-10 with
   `npm run package -- --list`: 39 runtime files only):
   - design-system references;

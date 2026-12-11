@@ -23,6 +23,7 @@ export const createPanelState = () => ({
   library: {
     currentEntryId: null,
     viewOpen: false,
+    deleting: false,
     entries: [],
     sortMode: "updated",
     filterThisSite: false,

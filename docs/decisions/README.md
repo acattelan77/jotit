@@ -58,14 +58,14 @@ one of those don't need an ADR — put that context in the relevant
 | [0021](0021-offline-editor-productivity.md) | Offline editor productivity features | Accepted (amends 0003 and 0011) |
 | [0022](0022-writing-first-layout.md) | Writing first across the sidebar and workspace | Accepted (amends 0014, 0016 and 0019; workspace navigation placement superseded by 0023) |
 | [0023](0023-preview-width-and-new-file-controls.md) | Remember preview width and choose new-file types in File | Accepted (amends 0021 and 0022) |
-| [0024](0024-local-gemma-writing-review.md) | Optional local Gemma writing tools with explicit review | Accepted (model choice superseded by 0025; amends 0001, 0004 and 0011) |
-| [0025](0025-smollm-writing-preservation.md) | Use SmolLM3 with structural Markdown checks before acceptance | Accepted (supersedes model choice in 0024) |
+| [0024](0024-local-gemma-writing-review.md) | Optional local Gemma writing tools with explicit review | Accepted timestamp placement; AI superseded by 0041 |
+| [0025](0025-smollm-writing-preservation.md) | Use SmolLM3 with structural Markdown checks before acceptance | Superseded by 0041 |
 | [0026](0026-optional-page-access.md) | Ask for page access only when the user turns on Page selections | Accepted |
 | [0027](0027-ux-ownership-polish.md) | Quieter note chrome and consistent editor commands | Accepted (amends 0022) |
 | [0028](0028-marker-and-ink-brand.md) | Marker and ink brand on the Material 3 token system | Accepted, provisional (amends 0016; pressed states and active line amended by 0033) |
 | [0029](0029-panel-state-in-session-storage.md) | Keep panel bookkeeping in session storage | Accepted (amends 0002) |
 | [0030](0030-command-registry-and-key-test.md) | One command registry, in-panel keys, and a real key test | Accepted, keys provisional until the 2.0 review (partly amends 0008) |
-| [0031](0031-offscreen-writing-model-and-context-menu.md) | One offscreen writing model, and writing commands in the right-click menu | Proposed (amends 0024 and 0025) |
+| [0031](0031-offscreen-writing-model-and-context-menu.md) | One offscreen writing model, and writing commands in the right-click menu | AI superseded by 0041; selection capture retained |
 | [0032](0032-keep-tabs-permission.md) | Keep the tabs permission for 2.0 | Accepted (provisional) |
 | [0033](0033-side-panel-layout-batch-b.md) | One footer row, a formatting bar that never wraps, and neutral pressed states | Accepted, provisional (amends 0022 and 0028) |
 | [0034](0034-writing-font-choice.md) | A writing font choice for note text, serif by default | Accepted, provisional (extends 0028) |
@@ -74,4 +74,5 @@ one of those don't need an ADR — put that context in the relevant
 | [0037](0037-source-hygiene-without-dependencies.md) | Check source hygiene without adding a formatter dependency | Accepted |
 | [0038](0038-portable-note-backups.md) | Portable, additive note backups for safe upgrades | Accepted (amends 0006/0007) |
 | [0039](0039-adjustable-writing-width.md) | Center prose in an adjustable writing page | Accepted (amends 0011/0023 presentation) |
-| [0040](0040-source-built-writing-wasm.md) | Build the writing WASM from recorded licensed sources | Accepted (amends 0025) |
+| [0040](0040-source-built-writing-wasm.md) | Build the writing WASM from recorded licensed sources | Superseded by 0041 (historical provenance) |
+| [0041](0041-remove-experimental-ai-writing.md) | Remove experimental AI writing and retain the full editor | Accepted; supersedes AI decisions in 0024/0025/0031/0040 |

@@ -55,9 +55,8 @@ syntax highlighting alone does not enable note formatting. Code documents show
 their document tools without a blank formatting group. A comparison temporarily
 hides source formatting. Advanced menu commands, Tools snippets/macros/text
 transformations and the command palette remain available. Apply transformation
-is text only. Tools → Local writing tools opens the optional SmolLM3 prototype;
-see [local-writing-tools.md](local-writing-tools.md) for model downloading and
-review/accept/reject behavior.
+is text only. Experimental AI writing was removed in 2.1.0; see
+[ADR-0041](../decisions/0041-remove-experimental-ai-writing.md).
 
 The bottom footer separates document settings (position, language, indentation,
 encoding, wrapping and zoom) from Save as/Save file. File menu entries mirror

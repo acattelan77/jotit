@@ -70,6 +70,32 @@ a Save As fallback, while Save As prefers the File System Access API. Changes
 to export construction belong in `panel/export-service.mjs`; changes to
 handler orchestration still need both paths verified.
 
+## Repeated exports and collisions
+
+All note-export entry points (Save file, Save as, library-row Save and Export all)
+preserve existing destination files. A collision appends ` (1)`, ` (2)` and so on
+to the new Markdown or attachment filename. It does not replace the earlier file.
+This applies to both text-only notes and notes with images.
+
+Directory exports share `writeNoteToDirectory`, with a direct-root option for
+Save as; Save/row exports retain their existing image-package subfolder, and
+Export all retains a subfolder per note. The `jotit-note-export` Web Lock serializes
+this extension's directory exports across panels during filename allocation and
+writing. It does not coordinate unrelated applications editing the destination.
+
+Attachment writes finish before the new Markdown is written. The export service
+rewrites image destinations to the filenames actually allocated, encoding spaces
+and parentheses so suffixed names remain valid Markdown links. The prepared
+Markdown/attachment objects are not mutated and can be reused.
+
+Downloads uses Chrome's `uniquify` for images as well as Markdown. Before exporting
+the Markdown, the service polls `downloads.search` for each image's completed
+download and uses its final filename, including Chrome's suffix. An interrupted,
+missing or not-completed-within-30-seconds image download fails the note export
+instead of publishing Markdown with a guessed image path. Existing files are
+preserved; failed exports can leave new attachment files behind. Export is not a
+multi-file transaction or an external file synchronization mechanism.
+
 ## Remembered save folder
 
 See [ADR-0010](../decisions/0010-remembered-save-folder.md).
