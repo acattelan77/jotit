@@ -36,6 +36,10 @@ Each document tab retains its own undo history, selections, and scroll while
 the workspace is open. The editor supports line numbers, folding, multiple and
 rectangular selections, bracket matching/closing, autocomplete, regex search
 and replace, go to line, wrapping, and tabs/2/4-space indentation settings.
+Markdown and plain text use an adjustable centered writing page; bounded pages
+soft-wrap without changing the saved per-document wrap preference. Width controls
+and Full width behavior are specified in
+[Writing width](editor-interface.md#writing-width).
 **File → New file…** opens a dialog with File type and File name. Markdown
 (`.md`) is selected initially; plain text (`.txt`), JSON, the supported code/data
 languages, CSV and TSV are also offered. Changing type updates the suggested

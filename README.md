@@ -6,8 +6,8 @@ window, and exports clean Markdown files when you are done. It also includes a
 full-tab text and code editor with syntax colouring for 20 languages, folder
 search and replace, and local recovery copies, all working offline.
 
-The 2.0.0 release candidate is on **release/2.0**; it has not been merged to
-main or published. Build-review steps are in the
+Version [2.0.0 is published on GitHub](https://github.com/acattelan77/jotit/releases/tag/v2.0.0).
+Chrome Web Store submission remains separate. Build-review steps are in the
 [2.0 review guide](docs/plan/v2-review-guide.md).
 
 ## What It Does
@@ -56,6 +56,10 @@ Ctrl/⌘+S saves. Document tabs
 keep separate undo histories. The editor has line numbers, code folding,
 multiple cursors, bracket matching, autocomplete, regex find/replace and go to
 line. Language, indentation and wrapping are set per document in the status bar.
+The next release adds a centered writing page for Markdown and plain text:
+drag either ruler edge or use **View → Writing width** to adjust it. The default
+is 816px; your choice is remembered and fits smaller panes automatically.
+Bounded pages wrap prose; **Full width** restores the document's own wrap setting.
 
 Use **View → Markdown preview** (the eye icon) for a live preview beside the
 source. Drag the divider left/right to adjust its width; the workspace remembers

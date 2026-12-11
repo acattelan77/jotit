@@ -9,6 +9,12 @@ change.
 
 ## Now
 
+Adjustable workspace writing width implemented for the next release: centered
+816px prose pages, ruler drag/keys, presets/custom width and remembered preference,
+with automatic fitting in narrow/split/preview layouts. See
+[ADR-0039](../decisions/0039-adjustable-writing-width.md) and
+[interface spec](../specs/editor-interface.md#writing-width). Published 2.0.0 is unchanged.
+
 Projects manager spacing polish: the list and creation buttons now share a
 12px-spaced column with aligned widths on desktop and narrow screens. Desktop
 box bottoms and both creation/folder-action button rows align across columns.

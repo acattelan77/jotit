@@ -5,6 +5,14 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [Unreleased]
+
+### Added
+
+- A centered, adjustable writing page for Markdown and plain text in the editor.
+  Drag the ruler edges or use View → Writing width for presets and a custom width.
+  The default is 816px; your choice is remembered and fits smaller panes automatically.
+
 ## [2.0.0] — 2026-12-11
 
 GitHub release only. Items marked provisional remain subject to the 2.0 build review

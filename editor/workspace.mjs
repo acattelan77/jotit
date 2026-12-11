@@ -48,6 +48,7 @@ import { createSnippetManager, templateFilename } from "./snippets.mjs";
 import { createMacroManager, replayMacro } from "./macros.mjs";
 import { createWritingTools } from "./writing-tools.mjs";
 import { createProjectManager } from "./projects.mjs";
+import { mountWritingLayout, WRITING_WIDTH_PRESETS } from "./writing-layout.mjs";
 
 const $ = id => document.getElementById(id);
 const store = createEditorStore();
@@ -65,6 +66,9 @@ let primaryView, secondaryView, primaryId, secondaryId = null, mergeView, mutati
 let folders, palette, diskComparison, snippets, macros, projects, writingTools;
 let projectId = null;
 let previewOpen = false, previewTimer, previewSplit = .5, previewResizer;
+let writingLayout;
+const boundedWriting = doc => (doc?.language === "markdown" || doc?.language === "text") && writingLayout?.value !== "full";
+const wrappingExtension = doc => doc.wrap || boundedWriting(doc) ? EditorView.lineWrapping : [];
 const sessionSnapshot = (overrides = {}) => ({ version: 1, documents, activeId, primaryId, secondaryId, previewOpen, previewSplit, projectId, ...overrides });
 const paneDocuments = new WeakMap();
 
@@ -167,7 +171,7 @@ function makeState(doc) {
     editability.of([]),
     EditorState.allowMultipleSelections.of(true),
     languageConfig.of(documentLanguageExtensions(doc.language)),
-    wrapping.of(doc.wrap ? EditorView.lineWrapping : []),
+    wrapping.of(wrappingExtension(doc)),
     indentation.of(indentUnit.of(doc.indent === "tab" ? "\t" : " ".repeat(Number(doc.indent) || 2))),
     markdownEditingKeys(() => canFormat() && current().id === doc.id),
     keymap.of([{ key: "Mod-s", run: () => { run(() => saveFile(false)); return true; } },
@@ -204,7 +208,9 @@ function updateStatus() {
   $("encoding").textContent = `UTF-8${doc.bom ? " BOM" : ""} · ${doc.eol}`;
   $("language").value = doc.language;
   $("indent").value = doc.indent;
-  $("wrap").setAttribute("aria-pressed", String(doc.wrap));
+  $("wrap").setAttribute("aria-pressed", String(doc.wrap || boundedWriting(doc)));
+  $("wrap").disabled = mutating || boundedWriting(doc);
+  $("wrap").title = boundedWriting(doc) ? "Word wrap is on for bounded writing widths. Choose Full width to turn it off." : "Toggle word wrap";
   const selection = view.state.selection.main;
   const line = view.state.doc.lineAt(selection.head);
   $("toggleBookmark").setAttribute("aria-pressed", String(view.state.field(bookmarkField).includes(line.from)));
@@ -299,7 +305,7 @@ function renderTabs() {
 }
 function paneState(doc) {
   const saved = states.get(doc.id);
-  return saved ? saved.update({ effects: [appearance.reconfigure(appearanceExtensions()), editability.reconfigure([])] }).state : makeState(doc);
+  return saved ? saved.update({ effects: [appearance.reconfigure(appearanceExtensions()), editability.reconfigure([]), wrapping.reconfigure(wrappingExtension(doc))] }).state : makeState(doc);
 }
 function createPane(parent, id) {
   const candidate = new EditorView({ parent, state: paneState(documents.find(doc => doc.id === id)) });
@@ -651,7 +657,7 @@ function showCommands() {
   const groups = { newDocument: "File", openFile: "File", openFolder: "File", recentFolders: "File", saveFile: "File", saveAs: "File", openRecovery: "File", projectButton: "File",
     find: "Edit", goToLine: "Edit", toggleBookmark: "Edit", showBookmarks: "Edit",
     quickOpen: "Navigate", openNotes: "Navigate", openLibrary: "Navigate",
-    toggleSplit: "View", compareDocuments: "View", wrap: "View", togglePreview: "View", checkDiskChanges: "View", showSearch: "View", refreshFolder: "View", reconnectFolder: "File", compareDisk: "View", reloadDisk: "File",
+    toggleSplit: "View", compareDocuments: "View", wrap: "View", togglePreview: "View", writingWidth: "View", checkDiskChanges: "View", showSearch: "View", refreshFolder: "View", reconnectFolder: "File", compareDisk: "View", reloadDisk: "File",
     openWritingTools: "Tools", openSnippets: "Tools", recordMacro: "Tools", openMacros: "Tools", openShortcuts: "Help" };
   const command = (label, id, keywords = "") => ({ label, keywords, group: groups[id] || "Tools", shortcut: registryIds[id] ? shortcut(registryIds[id]) : "", run: () => $(id).click() });
   const items = [command("New file…", "newDocument", "create txt md json"), command("Open file…", "openFile"), command("Open folder…", "openFolder"),
@@ -666,6 +672,8 @@ function showCommands() {
     ...writingCommandItems(),
     command("Snippets and templates", "openSnippets", "insert reusable text"), command("Keyboard shortcuts", "openShortcuts", "keys help test"), command("Markdown preview", "togglePreview"),
     ...EDITOR_FONTS.map(font => ({ label: `Writing font: ${font.label}`, group: "View", keywords: "typeface serif sans mono text view", run: () => setEditorFont(font.value) })),
+    command("Writing width…", "writingWidth", "page margins reading ruler"),
+    ...WRITING_WIDTH_PRESETS.map(item => ({ label: `Writing width: ${item.label}`, group: "View", keywords: "page margins reading ruler", run: () => writingLayout.set(item.value) })),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
     { label: "Forget recent folders", group: "File", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
   ];
@@ -803,6 +811,17 @@ async function initialize() {
   });
   mountEditorFont($("editorFont"), () => {
     document.querySelectorAll(".cm-editor").forEach(element => EditorView.findFromDOM(element)?.requestMeasure());
+  });
+  writingLayout = mountWritingLayout({
+    onChange: () => {
+      for (const candidate of [primaryView, secondaryView].filter(Boolean)) {
+        const doc = documents.find(item => item.id === paneDocuments.get(candidate));
+        if (doc) candidate.dispatch({ effects: wrapping.reconfigure(wrappingExtension(doc)) });
+        candidate.requestMeasure();
+      }
+      if (view) updateStatus();
+    },
+    onError: text => message(text, true),
   });
   mountFormattingToolbar($("workspaceFormatting"), command => {
     if (canFormat()) applyMarkdownFormat(view, command);
@@ -972,8 +991,8 @@ async function initialize() {
   };
   $("language").onchange = () => {
     current().language = $("language").value;
-    view.dispatch({ effects: languageConfig.reconfigure(documentLanguageExtensions(current().language)) });
-    scheduleRecovery(); view.focus();
+    view.dispatch({ effects: [languageConfig.reconfigure(documentLanguageExtensions(current().language)), wrapping.reconfigure(wrappingExtension(current()))] });
+    updateStatus(); scheduleRecovery(); view.focus();
   };
   $("indent").onchange = () => {
     current().indent = $("indent").value;
@@ -981,6 +1000,7 @@ async function initialize() {
     scheduleRecovery(); view.focus();
   };
   $("wrap").onclick = () => {
+    if (boundedWriting(current())) return;
     current().wrap = !current().wrap;
     view.dispatch({ effects: wrapping.reconfigure(current().wrap ? EditorView.lineWrapping : []) });
     updateStatus(); scheduleRecovery(); view.focus();

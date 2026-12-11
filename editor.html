@@ -37,6 +37,7 @@
               <button data-command="toggleExplorer" data-icon="folder">Files sidebar</button>
               <button data-command="toggleSplit" data-icon="split">Split editor</button>
               <button data-command="togglePreview" data-icon="preview">Markdown preview</button>
+              <button id="writingWidth" data-icon="width">Writing width…</button>
               <button id="compareDocuments" data-icon="compare">Compare documents…</button>
               <button data-command="wrap" data-icon="wrap">Word wrap</button>
               <button data-command="checkDiskChanges" data-icon="refresh">Check files for changes</button>
@@ -96,8 +97,8 @@
           </nav>
           <div id="editorRow" class="editor-row">
             <div id="sourcePanes" class="source-panes">
-              <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div id="editor" role="tabpanel" aria-label="Document editor"></div></section>
-              <section id="secondaryPane" class="editor-pane" hidden><label class="pane-label">Right pane <select id="secondaryDocument" aria-label="Right pane document"></select></label><div id="secondaryEditor" role="tabpanel" aria-label="Second document editor"></div></section>
+              <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div class="writing-ruler editor-controls" aria-label="Writing width ruler"></div><div id="editor" class="source-editor" role="tabpanel" aria-label="Document editor"></div></section>
+              <section id="secondaryPane" class="editor-pane" hidden><label class="pane-label">Right pane <select id="secondaryDocument" aria-label="Right pane document"></select></label><div class="writing-ruler editor-controls" aria-label="Writing width ruler"></div><div id="secondaryEditor" class="source-editor" role="tabpanel" aria-label="Second document editor"></div></section>
             </div>
             <div id="previewDivider" class="preview-divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize Markdown preview" aria-controls="sourcePanes markdownPreview" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" title="Drag left or right to resize preview. Arrow keys resize; Enter resets." hidden></div>
             <aside id="markdownPreview" class="markdown-preview" aria-label="Markdown preview" hidden><div class="pane-label">Preview</div><article id="previewContent" tabindex="0"></article></aside>
@@ -123,6 +124,13 @@
       <input id="fileInput" type="file" multiple hidden>
     </main>
     <p id="message" role="status" aria-live="polite">Opening your workspace…</p>
+    <dialog id="writingWidthDialog" aria-labelledby="writingWidthTitle">
+      <h2 id="writingWidthTitle">Writing width</h2>
+      <p class="menu-help">Choose a comfortable page width for Markdown and plain text. It fits automatically on smaller screens. You can also drag either ruler edge.</p>
+      <label class="new-file-field">Page width<select id="writingWidthPreset"></select></label>
+      <label class="new-file-field">Custom width <output id="writingWidthValue" for="writingWidthRange"></output><input id="writingWidthRange" type="range" min="480" max="1200" step="8" value="816" aria-label="Custom writing width"></label>
+      <div class="dialog-actions"><button id="writingWidthReset">Reset to standard</button><button id="writingWidthDone" class="primary">Done</button></div>
+    </dialog>
     <dialog id="writingDialog" aria-labelledby="writingTitle">
       <h2 id="writingTitle">Local writing tools <small>Prototype</small></h2>
       <p id="writingModel"></p>
