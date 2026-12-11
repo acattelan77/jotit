@@ -16,6 +16,7 @@ export function createPalette({ onError, restoreFocus }) {
       option.type = "button"; option.role = "option"; option.id = `navigation-option-${index}`; option.tabIndex = -1;
       option.setAttribute("aria-selected", String(index === selected));
       label.textContent = item.label; detail.textContent = item.detail || "";
+      if (item.shortcut) { const key = document.createElement("kbd"); key.textContent = item.shortcut; option.append(key); }
       option.append(label, detail); option.onclick = () => execute(index);
       return option;
     }));

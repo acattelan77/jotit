@@ -13,6 +13,9 @@ import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "./lib/editor-zoom.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, NoteConflictError, reconcileNoteText } from "./lib/note-link.mjs";
+import { createShortcutDialog } from "./lib/shortcut-dialog.mjs";
+import { COMMANDS, findCommand, formatKey, isMacPlatform, isTextTarget, labelControl, primaryKey } from "./lib/shortcuts.mjs";
+import { createPalette } from "./editor/palette.mjs";
 
 const STORAGE_KEY = "noteDraft";
 const meetingNameInput = document.getElementById("meetingName");
@@ -996,7 +999,89 @@ const renderLibraryList = (searchTerm) => {
 
     libraryList.appendChild(row);
   });
+  applyLibraryRoving();
 };
+
+// The library list is one tab stop; arrows move between notes and letter
+// keys act on the focused note (command registry, ADR-0030).
+const libraryRows = () => Array.from(libraryList?.querySelectorAll(".library-row") || []);
+const applyLibraryRoving = () => {
+  const rows = libraryRows();
+  const target = rows.find((row) => row.dataset.id === state.library.focusId)
+    || rows.find((row) => row.dataset.id === state.library.currentEntryId) || rows[0];
+  for (const row of rows) {
+    for (const control of row.querySelectorAll("button, input")) control.tabIndex = -1;
+    row.querySelector(".library-row__open").tabIndex = row === target ? 0 : -1;
+  }
+};
+const focusLibraryRow = (row) => {
+  if (!row) return;
+  state.library.focusId = row.dataset.id;
+  applyLibraryRoving();
+  row.querySelector(".library-row__open")?.focus();
+};
+const libraryEntryFor = (row) => state.library.entries.find((entry) => entry.id === row?.dataset.id);
+
+libraryList?.addEventListener("keydown", async (event) => {
+  const row = event.target.closest?.(".library-row");
+  if (!row || event.defaultPrevented || event.altKey) return;
+  const rows = libraryRows();
+  const index = rows.indexOf(row);
+  const mod = isMacPlatform() ? event.metaKey : event.ctrlKey;
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  const entry = libraryEntryFor(row);
+  if (mod) {
+    if (key === "a" && state.library.multiSelect) {
+      event.preventDefault();
+      for (const item of rows) state.library.selectedIds.add(item.dataset.id);
+      for (const checkbox of libraryList.querySelectorAll(".library-row__checkbox")) checkbox.checked = true;
+      updateLibraryBulkBar();
+    }
+    return;
+  }
+  const move = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: rows.length - 1 }[key];
+  if (move !== undefined) {
+    event.preventDefault();
+    focusLibraryRow(rows[Math.max(0, Math.min(rows.length - 1, move))]);
+    return;
+  }
+  if (key === "/") { event.preventDefault(); librarySearchInput?.focus(); return; }
+  if (key === "Escape") { event.preventDefault(); setLibraryViewOpen(false); return; }
+  if (!entry) return;
+  if (state.library.multiSelect) {
+    if (key === " ") {
+      event.preventDefault();
+      const checkbox = row.querySelector(".library-row__checkbox");
+      checkbox.checked = !checkbox.checked;
+      checkbox.dispatchEvent(new Event("change"));
+    } else if (key === "Delete" || key === "Backspace") {
+      event.preventDefault();
+      await deleteSelectedLibraryEntries();
+    }
+    return;
+  }
+  if (key === "p") { event.preventDefault(); state.library.focusId = entry.id; await toggleLibraryEntryPinned(entry); focusLibraryRow(libraryRows().find((item) => item.dataset.id === entry.id)); }
+  else if (key === "e") { event.preventDefault(); await exportLibraryEntry(entry); }
+  else if (key === "Delete" || key === "Backspace") {
+    event.preventDefault();
+    const neighbour = rows[index + 1] || rows[index - 1];
+    state.library.focusId = neighbour?.dataset.id || null;
+    await deleteLibraryEntryPrompt(entry);
+    const next = libraryRows().find((item) => item.dataset.id === state.library.focusId) || libraryRows()[Math.min(index, libraryRows().length - 1)];
+    if (next) focusLibraryRow(next); else librarySearchInput?.focus();
+  }
+});
+librarySearchInput?.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown") {
+    const rows = libraryRows();
+    if (!rows.length) return;
+    event.preventDefault();
+    focusLibraryRow(rows.find((row) => row.querySelector(".library-row__open").tabIndex === 0) || rows[0]);
+  } else if (event.key === "Escape" && !librarySearchInput.value) {
+    event.preventDefault();
+    setLibraryViewOpen(false);
+  }
+});
 
 const loadLibraryList = async () => {
   if (!libraryList) return;
@@ -2107,6 +2192,63 @@ libraryFilterSiteBtn?.addEventListener("click", toggleLibraryCurrentSiteFilter);
 libraryMultiSelectBtn?.addEventListener("click", toggleLibraryMultiSelectMode);
 libraryBulkCancelBtn?.addEventListener("click", exitLibraryMultiSelectMode);
 libraryBulkDeleteBtn?.addEventListener("click", deleteSelectedLibraryEntries);
+const shortcutsButton = document.getElementById("shortcutsBtn");
+const shortcutDialog = createShortcutDialog({ surface: "panel", restoreFocus: () => shortcutsButton?.focus() });
+shortcutsButton?.addEventListener("click", () => shortcutDialog.open());
+
+// Panel keyboard layer (ADR-0030): keys, the command palette and tooltips all
+// come from the command registry in lib/shortcuts.mjs. CodeMirror handles
+// formatting and Save first while the note has focus.
+const closeLibraryIfOpen = () => { if (state.library.viewOpen) setLibraryViewOpen(false); };
+let paletteReturnFocus = null;
+const panelPalette = createPalette({
+  onError: (error) => reportError("Couldn't run that command.", error),
+  restoreFocus: () => { if (document.activeElement === document.body || !document.activeElement) paletteReturnFocus?.focus?.(); },
+});
+const panelActions = {
+  "command-palette": () => openPanelPalette(),
+  "shortcut-help": () => shortcutDialog.open(),
+  "save-note-as": () => handleSaveAs({ preferDirectoryPicker: true }),
+  "focus-title": () => { closeLibraryIfOpen(); meetingNameInput.focus(); meetingNameInput.select(); },
+  "focus-note": () => { closeLibraryIfOpen(); noteEditor.focus(); },
+  "open-editor": () => document.getElementById("openEditorBtn").click(),
+  "import-notes": () => { setLibraryViewOpen(true); libraryImportInput?.click(); },
+  "toggle-page-access": () => pageAccessToggle?.click(),
+};
+const runRegistryCommand = (id) => (panelActions[id] ? panelActions[id]() : runPanelCommand(id));
+const paletteAvailable = (command) => {
+  if (!command.surfaces.some((surface) => surface === "panel" || surface === "global")) return false;
+  if (["open-jot-it", "command-palette"].includes(command.id)) return false;
+  if (command.id === "detach-sidebar") return !openWindowButton?.hidden;
+  if (command.id === "reattach-sidebar") return !attachWindowButton?.hidden;
+  if (["add-page-selection", "dismiss-page-selection"].includes(command.id)) return Boolean(state.editor.pendingSelection);
+  if (command.id === "delete-selected-library-notes") return state.library.multiSelect;
+  return true;
+};
+function openPanelPalette() {
+  paletteReturnFocus = document.activeElement;
+  const items = COMMANDS.filter(paletteAvailable).map((command) => {
+    const binding = primaryKey(command.id);
+    return { label: command.label, keywords: `${command.group} ${command.id.replace(/-/g, " ")}`,
+      shortcut: binding ? formatKey(binding) : "", run: () => runRegistryCommand(command.id) };
+  });
+  panelPalette.open({ title: "Commands", placeholder: "Find a Jot it! action…", initial: items });
+}
+// Capture phase, so panel keys win over CodeMirror defaults such as Mod+/
+// (toggle comment); formatting and Save stay with CodeMirror inside the note.
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]")) return;
+  const match = findCommand(event, { surface: "panel", inText: isTextTarget(event.target) });
+  if (!match || ["new-note", "open-library", "open-jot-it"].includes(match.command.id)) return;
+  const inNote = Boolean(event.target.closest?.("#notes"));
+  if (inNote && (match.command.format || match.command.id === "save-note")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  Promise.resolve(runRegistryCommand(match.command.id)).catch((error) => reportError("Couldn't run that shortcut.", error));
+}, true);
+labelControl(saveButton, "save-note");
+labelControl(document.getElementById("saveAsBtn"), "save-note-as");
+labelControl(shortcutsButton, "shortcut-help");
 openWindowButton?.addEventListener("click", detachSidebar);
 attachWindowButton?.addEventListener("click", reattachSidebar);
 

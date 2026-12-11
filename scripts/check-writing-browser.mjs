@@ -50,7 +50,7 @@ try {
   const generate = async () => { await page.locator("#writingGenerate").click(); await page.waitForFunction(() => document.getElementById("writingStop").hidden); };
   assert.deepEqual(await page.evaluate(() => fakeWriting.commands), [], "No worker/model activity before use");
   const stamp = page.locator('#workspaceFormatting [data-format="timestamp"]');
-  assert.equal((await stamp.textContent()).trim(), ""); assert.equal(await stamp.getAttribute("title"), "Insert timestamp");
+  assert.equal((await stamp.textContent()).trim(), ""); assert.match(await stamp.getAttribute("title"), /^Insert timestamp \(.+\)$/);
   // An empty document gets a neutral hint, not an error, and Generate stays off.
   await open();
   assert.equal(await page.textContent("#writingStatus"), "Write or select some text first.");
