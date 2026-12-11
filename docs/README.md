@@ -14,6 +14,8 @@ folder index for anyone who lands here directly (e.g. browsing on GitHub).
 - [`decisions/`](decisions/) — ADRs: why the codebase looks the way it does.
 - [`plan/roadmap.md`](plan/roadmap.md) — current work, backlog, known
   issues, resolved-issues log.
+- [`plan/v2-plan.md`](plan/v2-plan.md) — milestones, owners and exit
+  criteria from 1.18.0 to the 2.0 Chrome Web Store launch.
 - [`plan/store-submission.md`](plan/store-submission.md) — Chrome Web Store
   listing copy, permission justifications and privacy-form answers.
 - [`handoffs/`](handoffs/) — dated session logs for agent-to-agent
