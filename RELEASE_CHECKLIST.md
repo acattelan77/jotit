@@ -232,6 +232,10 @@
   Release → Run workflow. Rebuilds use the selected workflow revision's release
   scripts and writing-test fixture/regression, while application runtime files
   and browser scenarios remain at the tag. Test fixtures never enter the ZIP.
+  For the 2.0.0 recovery only, a push of the corrected workflow revision to
+  `codex/publish-v2.0.0` also rebuilds the existing `v2.0.0` tag through all the
+  same checks. This supports publication through existing Git write access
+  when the API credential cannot dispatch workflows; it never moves the tag.
 - [ ] Download the ZIP from the release (or the workflow artifact) for the
   Chrome Web Store upload.
 
