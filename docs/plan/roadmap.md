@@ -9,6 +9,10 @@ change.
 
 ## Now
 
+In progress on `codex/source-built-writing-wasm`: source-built SmolLM3 WASM,
+recorded build inputs/licences and real-model verification for a follow-up PR
+([ADR-0039](../decisions/0039-source-built-writing-wasm.md)).
+
 Projects manager spacing polish: the list and creation buttons now share a
 12px-spaced column with aligned widths on desktop and narrow screens. Desktop
 box bottoms and both creation/folder-action button rows align across columns.

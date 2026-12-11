@@ -626,11 +626,13 @@ remain independent. No disk write occurs inside a project transaction.
 writing inference; [ADR-0025](decisions/0025-smollm-writing-preservation.md) changes
 the model to SmolLM3 3B. The worker is bundled as `editor/dist/writing-worker.js`.
 WebLLM 0.2.89 runs quantized SmolLM3 3B. `writing-model-config.mjs` owns its immutable
-model-data revision, local WASM path, runtime source and SHA256. The executable
+model-data revision, local WASM path and SHA256. The executable
 `editor/dist/smollm3-3b.wasm` is packaged with the extension; normal builds verify
-its checksum offline. `scripts/fetch-writing-runtime.mjs` is an explicit maintainer
-fetch, not part of startup or the normal build. The generated notice includes
-runtime/model licensing. SmolLM uses its native non-thinking template with a
+its checksum offline. [ADR-0040](decisions/0040-source-built-writing-wasm.md)
+records its source-built provenance. The explicit maintainer [recipe](../scripts/wasm/README.md)
+uses pinned licensed sources and records build inputs/output hashes; it is not part
+of startup or the normal build. The generated runtime notice preserves source and
+system-library licences. SmolLM uses its native non-thinking template with a
 system end delimiter, empty-thinking assistant history prefix and
 `enable_thinking=false`. Chat is reset before each request. Only a leading empty
 thinking protocol block is removed from reviewed output; substantive commentary

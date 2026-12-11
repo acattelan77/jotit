@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.js test/*.test.mjs",
     "lint": "node scripts/lint-source.mjs",
     "build": "node scripts/build-editor.mjs",
     "tokens": "node scripts/design-tokens.mjs",

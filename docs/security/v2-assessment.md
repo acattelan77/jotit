@@ -234,3 +234,20 @@ The release notes disclose this uncertainty. A licensed-source rebuild or
 authoritative supplier evidence remains follow-up work. This acceptance is
 limited to GitHub 2.0.0; it does not clear S3/S6 or the other Chrome Web Store
 submission gates and does not authorize a Store submission.
+
+## Source-built WASM follow-up — 2026-12-11
+
+S3 is addressed for the replacement standalone model library in the separate
+follow-up change, rather than retroactively clearing the supplier binary shipped
+in 2.0.0/2.0.1. The [source-build record](../evaluations/source-built-writing-wasm.md)
+links the immutable MLC/TVM/TIRx/FFI/DLPack/Emscripten inputs, source licence hashes,
+actual output and linker-map evidence, full redistributed notices and successful
+real SmolLM3 inference. Normal builds verify the committed binary and notice
+bundle offline; the supplier-binary downloader is removed. See [ADR-0040](../decisions/0040-source-built-writing-wasm.md).
+
+This closes the missing-build-input evidence for this replacement, subject to
+review of the recorded inputs/notices. It does not establish new rights for
+unrelated logos/SVG assets (S6), rebuild the existing quantized model/tokenizer
+data, or certify Store compliance. The real-model harness's request collector
+does not observe offscreen-worker downloads, as documented in its evaluation;
+do not describe that run as a complete network trace.

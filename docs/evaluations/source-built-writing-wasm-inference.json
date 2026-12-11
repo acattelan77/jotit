@@ -1,0 +1,115 @@
+{
+  "model": "SmolLM3-3B-q4f16_1-MLC",
+  "results": [
+    {
+      "id": "en-proofread",
+      "language": "en",
+      "action": "proofread",
+      "input": "The team have agree to send the report by 14 June. Maria will checks the figures. The budget is €1,500. We must not share client names.",
+      "output": "The team has agreed to send the report by 14 June. Maria will check the figures. The budget is €1,500. We must not share client names.",
+      "elapsedMs": 2947,
+      "summary": "135 → 134 characters · 2.9 seconds",
+      "reviewWarning": "",
+      "acceptEnabled": true,
+      "requestsDuringGeneration": 0
+    },
+    {
+      "id": "en-reorganize",
+      "language": "en",
+      "action": "reorganize",
+      "input": "Maria checks the figures. The report is due on 14 June. The budget is €1,500. We decided to use the current template. Luca sends the report after Maria's review. We must not share client names.",
+      "output": "## Tasks\n\n- Maria checks the figures.\n\n- Luca sends the report after Maria's review.\n\n## Deadlines\n\n- The report is due on 14 June.\n\n## Budget\n\n- The budget is €1,500.\n\n## Decisions\n\n- We decided to use the current template.\n\n## Constraints\n\n- We must not share client names.",
+      "elapsedMs": 1149,
+      "summary": "193 → 275 characters · 1.1 seconds",
+      "reviewWarning": "",
+      "acceptEnabled": true,
+      "requestsDuringGeneration": 0
+    },
+    {
+      "id": "en-shorten",
+      "language": "en",
+      "action": "shorten",
+      "input": "We would like to make it clear that Maria is responsible for checking the figures. It is important to remember that the report is due on 14 June. The total budget that has been agreed is €1,500. Please also bear in mind that we must not share client names.",
+      "output": "Maria checks the figures. Report due on 14 June. Budget: €1,500. Do not share client names.",
+      "elapsedMs": 847,
+      "summary": "256 → 91 characters · 0.8 seconds",
+      "reviewWarning": "Obligation or prohibition wording changed. Check that the revision preserves your meaning.",
+      "acceptEnabled": true,
+      "requestsDuringGeneration": 0
+    },
+    {
+      "id": "it-proofread",
+      "language": "it",
+      "action": "proofread",
+      "input": "Il team hanno deciso di inviare il rapporto entro il 14 giugno. Maria controllerà i dato. Il budget è di 1.500 euro. Non dobbiamo condividere i nomi dei clienti.",
+      "output": "Il team ha deciso di inviare il rapporto entro il 14 giugno. Maria controllerà i dati. Il budget è di 1.500 euro. Non dobbiamo condividere i nomi dei clienti.",
+      "elapsedMs": 1447,
+      "summary": "161 → 158 characters · 1.4 seconds",
+      "reviewWarning": "",
+      "acceptEnabled": true,
+      "requestsDuringGeneration": 0
+    },
+    {
+      "id": "it-reorganize",
+      "language": "it",
+      "action": "reorganize",
+      "input": "Maria controlla i dati. Il rapporto va inviato entro il 14 giugno. Il budget è di 1.500 euro. Abbiamo deciso di usare il modello attuale. Luca invia il rapporto dopo la revisione di Maria. Non dobbiamo condividere i nomi dei clienti.",
+      "output": "## Attività\n\n- Maria controlla i dati.\n\n- Luca invia il rapporto dopo la revisione di Maria.\n\n## Scadenze\n\n- Il rapporto va inviato entro il 14 giugno.\n\n## Budget\n\n- Il budget è di 1.500 euro.\n\n## Decisioni\n\n- Abbiamo deciso di usare il modello attuale.\n\n## Vincoli\n\n- Non dobbiamo condividere i nomi dei clienti.",
+      "elapsedMs": 1181,
+      "summary": "233 → 313 characters · 1.1 seconds",
+      "reviewWarning": "",
+      "acceptEnabled": true,
+      "requestsDuringGeneration": 0
+    },
+    {
+      "id": "it-shorten",
+      "language": "it",
+      "action": "shorten",
+      "input": "Vorremmo chiarire che Maria è la persona responsabile del controllo dei dati. È importante ricordare che il rapporto deve essere inviato entro il 14 giugno. Il budget totale che è stato concordato è di 1.500 euro. Ricordiamo inoltre che non dobbiamo condividere i nomi dei clienti.",
+      "output": "Maria controlla i dati. Il rapporto deve essere inviato entro il 14 giugno, con un budget di 1.500 euro. Non condividere i nomi dei clienti.",
+      "elapsedMs": 1326,
+      "summary": "281 → 140 characters · 1.3 seconds",
+      "reviewWarning": "Obligation or prohibition wording changed. Check that the revision preserves your meaning.",
+      "acceptEnabled": true,
+      "requestsDuringGeneration": 0
+    },
+    {
+      "id": "en-shorten-markdown",
+      "language": "en",
+      "action": "shorten",
+      "input": "## Setup\n\nFor the purpose of making the instructions clear, use `config.json` and consult [the specification](https://example.org/spec). We would like to emphasize that Anna must send the draft by 18 December at 15:00. It is essential that you keep the following configuration exactly as shown, and that you do not put real API tokens into the example.\n\n```json\n{\"enabled\": false, \"retries\": 3}\n```",
+      "output": "## Setup\nUse `config.json`. Consult [the specification](https://example.org/spec). Anna must send the draft by 18 Dec at 15:00. Keep the configuration exactly as shown, without real API tokens.\n\n```json\n{\"enabled\": false, \"retries\": 3}\n```",
+      "elapsedMs": 1429,
+      "summary": "398 → 239 characters · 1.4 seconds",
+      "reviewWarning": "",
+      "acceptEnabled": true,
+      "requestsDuringGeneration": 0
+    },
+    {
+      "id": "it-shorten-markdown",
+      "language": "it",
+      "action": "shorten",
+      "input": "## Configurazione\n\nPer rendere le istruzioni più chiare, usa `config.json` e consulta [la specifica](https://example.org/spec). Vorremmo sottolineare che Anna deve inviare la bozza entro il 18 dicembre alle 15:00. È essenziale mantenere la configurazione seguente esattamente come mostrato e non inserire token API reali nell'esempio.\n\n```json\n{\"enabled\": false, \"retries\": 3}\n```",
+      "output": "## Configurazione\nUsa `config.json` e consulta [la specifica](https://example.org/spec). Anna deve inviare la bozza entro il 18 dicembre alle 15:00. Mantieni la configurazione seguente esattamente come mostrato, non inserire token API reali nell'esempio.\n\n```json\n{\"enabled\": false, \"retries\": 3}\n```",
+      "elapsedMs": 2081,
+      "summary": "380 → 300 characters · 2.0 seconds",
+      "reviewWarning": "",
+      "acceptEnabled": true,
+      "requestsDuringGeneration": 0
+    }
+  ],
+  "requests": [],
+  "errors": [],
+  "wasm_sha256": "831ef9bb5e4f86e887cf15b4d378f03a1cfd0d767e63e95c7ddfb3831b266250",
+  "scope": {
+    "profile": "isolated artifacts/writing-evaluation-profile",
+    "test_command": "npm run test:writing-model",
+    "source_unchanged": true,
+    "proofread_accept_and_undo": [
+      "en",
+      "it"
+    ],
+    "offline_cache_reload_and_inference": true,
+    "network_observation_limit": "The existing Playwright page/context request collector recorded zero requests, including during the actual model download. It does not expose offscreen-worker traffic. This is inference/compatibility evidence, not a complete network trace. The test requested browser-context offline mode for generation and cache reload; the production worker also blocks remote fetch outside explicit download."
+  }
+}
