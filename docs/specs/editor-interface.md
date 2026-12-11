@@ -126,6 +126,8 @@ Snippet, macro and project managers use labeled native dialogs, error regions,
 keyboard-accessible controls and responsive stacked fields. Their saved-item,
 project and folder lists are design-system list rows (`lib/list-box.mjs`): one
 tab stop, Up/Down, Home/End and type-ahead, selected row in `--accent-faint`.
+The Projects list and its creation buttons share one column with 12px vertical
+gaps and matching widths, including when the manager stacks on narrow screens.
 The command palette (panel and editor) groups commands under registry group
 headings with their shortcuts when the query is empty, and shows the group as
 detail text while filtering. See

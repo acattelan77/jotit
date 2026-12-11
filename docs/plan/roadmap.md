@@ -9,6 +9,9 @@ change.
 
 ## Now
 
+Projects manager spacing polish: the list and creation buttons now share a
+12px-spaced column with aligned widths on desktop and narrow screens.
+
 Review PRs [#19](https://github.com/acattelan77/jotit/pull/19)–[#23](https://github.com/acattelan77/jotit/pull/23)
 are integrated into `release/2.0`; combined verification and conflict resolutions
 are recorded in the [merge handoff](../handoffs/log/2026-12-11-0035-v2-review-integration.md).
