@@ -5,6 +5,14 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [2.0.2] — Unreleased
+
+### Changed
+
+- Build the local writing-model WASM from pinned licensed sources, with recorded
+  compiler inputs, licence notices and real-model compatibility checks. Model
+  weights and writing behavior are unchanged. See the [build record](docs/evaluations/source-built-writing-wasm.md).
+
 ## [2.0.1] — 2026-12-11
 
 GitHub release only. The bundled writing-model WASM is unchanged from 2.0.0;

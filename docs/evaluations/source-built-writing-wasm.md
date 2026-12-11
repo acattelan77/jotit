@@ -7,7 +7,10 @@ and the [rebuild recipe](../../scripts/wasm/README.md).
 ## Build and licence evidence
 
 The [build receipt](source-built-writing-wasm.json) records source submodules,
-Emscripten identity, actual bitcode/output hashes and the linker-map hash.
+Emscripten identity, actual bitcode/output hashes and the linker-map hash. Two separate runtime/model
+builds produced byte-identical output: SHA-256
+`831ef9bb5e4f86e887cf15b4d378f03a1cfd0d767e63e95c7ddfb3831b266250`
+(7,375,862 bytes). This is same-host evidence, not a cross-platform guarantee.
 [inputs.json](../../scripts/wasm/inputs.json) pins the model configuration and
 all source commits that contribute runtime code. The recipe rejects changed
 commits, tracked source edits, submodule drift and changed licence inputs. It
@@ -53,3 +56,11 @@ and results](source-built-writing-wasm-inference.json) preserve all eight output
 Shorten still warned when obligation/prohibition wording changed in the two
 plain-text cases. Its experimental status and review requirement remain unchanged;
 this runtime change does not establish semantic accuracy on arbitrary notes.
+
+## Candidate regression checks
+
+The integrated 2.0.2 follow-up candidate passed `npm run build`, all 233 unit
+tests, source lint, and all ten browser drivers, including the 2.0.1 writing-width
+flows. Real-model evaluation passed again using the isolated cache after current
+main was integrated. The ordinary build verifies the committed WASM/notices
+offline and does not rebuild or download executable code.
