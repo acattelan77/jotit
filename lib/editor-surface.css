@@ -94,3 +94,48 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Keyboard shortcuts dialog and key test (lib/shortcut-dialog.mjs). */
+.shortcut-dialog { width: min(440px, 94vw); max-height: 86dvh; padding: 20px; color: var(--ink); background: var(--surface); border: 1px solid var(--border-soft, var(--border)); border-radius: var(--radius-lg, 16px); box-shadow: var(--shadow, none); font: inherit; }
+.shortcut-dialog::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.shortcut-dialog:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.shortcut-dialog h2 { margin: 0 0 6px; font-size: 18px; font-weight: 500; }
+.shortcut-dialog h3 { margin: 14px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
+.shortcut-dialog__status { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.shortcut-dialog__body { overflow: auto; max-height: 56dvh; }
+.shortcut-dialog dl { margin: 0; }
+.shortcut-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--border-soft, var(--border)); font-size: 14px; }
+.shortcut-row dt { margin: 0; }
+.shortcut-row dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.shortcut-dialog kbd { padding: 1px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-muted); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+.probe-list { list-style: none; margin: 0; padding: 0; }
+.probe-row { display: grid; grid-template-columns: 18px auto 1fr; gap: 10px; align-items: center; padding: 4px 0; font-size: 14px; color: var(--muted); }
+.probe-row.is-received { color: var(--ink); }
+.probe-row.is-received .probe-row__mark { color: var(--accent); font-weight: 700; }
+.probe-other { min-height: 1em; color: var(--muted); font-size: 12px; }
+.shortcut-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.shortcut-dialog__action { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-full, 999px); color: var(--ink); background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+.shortcut-dialog__action--primary { border-color: transparent; color: var(--accent); background: var(--accent-faint); font-weight: 500; }
+.shortcut-dialog__action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Command palette dialog, shared by the workspace and the side panel. */
+#navigationDialog { color: var(--ink); background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); box-shadow: var(--shadow); max-height: 90dvh; }
+#navigationDialog::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+#navigationDialog h2 { font-weight: 500; }
+#navigationResults button kbd { float: right; margin-left: 8px; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-muted); color: var(--muted); font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+#closeNavigation { border: 0; background: transparent; color: var(--icon); width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer; }
+#closeNavigation:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#navigationDialog { width: 620px; max-width: 94vw; padding: 0; overflow: hidden; }
+.navigation-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 20px 10px; }
+.navigation-heading h2 { font-size: 12px; margin: 0; color: var(--muted-soft); letter-spacing: 0; }
+#navigationQuery { display: block; width: calc(100% - 40px); margin: 0 20px; padding: 10px 0; border: 0; border-radius: 0; background: transparent; font-size: 18px; letter-spacing: -.3px; outline-offset: 0; }
+#navigationQuery:focus-visible { outline: 0; }
+#navigationDialog:focus-within { border-color: var(--accent); }
+#navigationStatus { color: var(--muted-soft); font-size: 12px; margin: 8px 20px 12px; }
+#navigationResults { max-height: 46dvh; overflow: auto; padding: 4px 8px; border-top: 1px solid var(--border); }
+#navigationResults button { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 10px 12px; background: transparent; }
+#navigationResults button[aria-selected=true] { background: var(--accent-faint); color: var(--accent); }
+#navigationResults span, #navigationResults small { display: block; overflow-wrap: anywhere; }
+#navigationResults small { color: var(--muted-soft); font-size: 12px; margin-top: 3px; }
+.navigation-help { margin: 0; padding: 12px 20px; color: var(--muted-soft); font-size: 12px; border-top: 1px solid var(--border); background: var(--bg); }
+.shortcut-dialog kbd.is-new::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 5px; border-radius: 50%; background: var(--accent); vertical-align: middle; }

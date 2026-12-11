@@ -50,7 +50,7 @@ try {
   const generate = async () => { await page.locator("#writingGenerate").click(); await page.waitForFunction(() => document.getElementById("writingStop").hidden); };
   assert.deepEqual(await page.evaluate(() => fakeWriting.commands), [], "No worker/model activity before use");
   const stamp = page.locator('#workspaceFormatting [data-format="timestamp"]');
-  assert.equal((await stamp.textContent()).trim(), ""); assert.equal(await stamp.getAttribute("title"), "Insert timestamp");
+  assert.equal((await stamp.textContent()).trim(), ""); assert.match(await stamp.getAttribute("title"), /^Insert timestamp \(.+\)$/);
   await content.fill("Original English text."); await open();
   assert.match(await page.textContent("#writingModel"), /SmolLM3 3B/);
   assert.match(await page.textContent("#writingLoad"), /1\.75 GB/);

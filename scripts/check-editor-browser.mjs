@@ -206,7 +206,7 @@ try {
   });
   assert.equal(await panel.locator("#moreMenu, #versionNumber, #saveFolderBtn").count(), 0);
   assert.equal(await panel.locator(".standalone-brand").isVisible(), false, "Chrome supplies the docked brand header");
-  const commandLabels = ["New note", "Library", "Open editor", "Detach panel"];
+  const commandLabels = ["New note", "Library", "Open editor", "Detach panel", "Keyboard shortcuts"];
   for (const width of [320, 380, 520]) {
     await panel.setViewportSize({ width, height: 720 });
     const buttons = panel.locator(".panel__header button:visible");
