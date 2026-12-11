@@ -34,7 +34,91 @@ types (all handled centrally in background.js):
 | `PANEL_OPEN {tabId}` / `PANEL_OPEN_ACTIVE` / `PANEL_CLOSE {tabId, windowId?}` | panel → background | Track which tabs have a visible panel (`openPanelTabs` Set). `PANEL_OPEN*` also flushes a command queued while the panel was opening. `PANEL_CLOSE` with a matching detached `windowId` removes its auto-reattach mapping when switching to the workspace. |
 | `PAGE_SELECTION_CANDIDATE {text, url, title}` | content script → background → panel | Background only re-broadcasts if the panel is actually visible for that tab (checks `openPanelTabs`/detached-window map); otherwise silently drops it. |
 | `RUN_PANEL_COMMAND {command}` | background → open panel | Forward a named `chrome.commands` shortcut to the open panel document. The panel accepts it only from the extension origin. |
-| `CONTEXT_MENU_SELECTION {text, url, title, tabId, windowId}` | background → open panel | Forward a "Send selection to Jot it!" context-menu click. If no initialized panel acknowledges the payload, background queues it in
+| `CONTEXT_MENU_SELECTION {text, url, title, tabId, windowId}` | background → open panel | Forward a "Send selection to Jot it!" context-menu click. If no initialized panel acknowledges it, background queues it and retries on `PANEL_OPEN*` (ADR-0036). Accepted by the panel only from the extension-origin service worker. |
+| `ACTIVATE_NOTES {windowId, noteId?, cursorOffset?}` | editor → docked panel | Restore the requested linked note, or show the existing draft for file documents. Acknowledge only after draft persistence; the editor then saves recovery and closes its own tab. |
+| `DEBUG_LOG` / `GET_DEBUG_LOGS` / `CLEAR_DEBUG_LOGS` | any → background | Debug utility channel, gated by `debugLogsEnabled` storage flag. |
+| `PING_SELECTION` | background → content script | Liveness probe used to decide whether to inject the content script on-demand. |
+
+**Trust boundary:** `DETACH_AND_OPEN`, `REGISTER_DETACH_WINDOW`,
+`PANEL_OPEN`, `PANEL_OPEN_ACTIVE`, `PANEL_CLOSE`, and the `DEBUG_LOG*` family are only accepted
+by background from senders whose `sender.id === chrome.runtime.id` and whose
+URL is the extension's own origin — i.e., only the side panel document, not
+arbitrary web pages. `RUN_PANEL_COMMAND` and `CONTEXT_MENU_SELECTION` are
+likewise accepted by the panel only from the extension-origin service worker.
+`ACTIVATE_NOTES` is accepted only from the extension's `editor.html` and only
+by an initialized docked panel in the requested window. Standalone pages and
+panels in other windows do not acknowledge it.
+`PAGE_SELECTION_CANDIDATE` is
+deliberately unrestricted since it legitimately originates from content
+scripts on arbitrary sites.
+
+## Key flows
+
+### Opening the panel
+`chrome.action.onClicked` → `openSidePanelFromActionClick(tab)` in
+background.js → `chrome.sidePanel.open({windowId})` when the window id is
+available (fires immediately, before awaiting anything, to preserve the
+user-gesture context Chrome requires). Opening at window scope keeps one
+docked panel presentation visible while the user browses across tabs. If a
+Chromium variant rejects the window-scoped open, background falls back to a
+tab-scoped open; on continued failure (e.g. a competing sidebar in some
+Chromium variants), it opens a standalone window. On success: the active tab
+is added to `openPanelTabs` and `ensureSelectionScript(tabId)` injects the
+content script if needed and the tab's origin is granted.
+The panel document itself runs `init()` on load: restores
+draft/context/title-lock from storage, updates the title from the active tab
+only while the note is still empty/unstarted, and calls
+`syncPanelOpenState()` to register itself with background
+(belt-and-suspenders alongside the background-side registration).
+
+### Detach → standalone window → reattach
+User clicks the detach button → panel sends `DETACH_AND_OPEN {tabId}` →
+background disables the docked panel for that tab and opens
+`sidepanel.html?standalone=1&sourceTabId=<id>&...` as
+a popup window, and records the mapping in `detachedWindows`. The standalone
+document detects `isStandalone` from the URL and drives its title/URL updates
+off `sourceTabId` (via `chrome.tabs.get`/`onUpdated`) instead of querying the
+active tab. Reattach: clicking the reattach button directly calls
+`chrome.sidePanel.setOptions/open` then `window.close()`. If the user just
+closes the standalone window without clicking reattach, `chrome.windows.onRemoved`
+in background.js best-effort re-enables and reopens the docked panel for the
+mapped tab.
+
+### Capturing a page selection
+`content-selection.js` listens for `selectionchange`/`mouseup`/`keyup`,
+debounces (200ms), trims/truncates (4000 chars), dedupes identical text sent
+within 1s, and sends `PAGE_SELECTION_CANDIDATE`. Background drops it unless
+the panel is visible for that tab; otherwise re-broadcasts it. The panel's
+listener dedupes and — in standalone mode — filters by `sourceTabId`. Nothing
+is inserted automatically: the panel shows a preview bar with **Add
+selection** / dismiss. Clicking **Add selection** inserts the text as a code
+block with the clickable source link as its own paragraph directly below the
+block, at the last known caret position.
+
+### Sending a selection via the browser context menu
+Right-clicking selected page text offers a **Jot it!** submenu with **Send
+selection to Jot it!** and the writing tools (`chrome.contextMenus`, items
+generated from `lib/writing-commands.js` on install/update; web pages use
+`contexts: ["selection"]`, ADR-0031). A writing tool sends the same payload
+with an `action` field; the panel then opens its writing review on the plain
+selection text (Copy, Add to note) instead of inserting it. Nothing is written
+back to the page. The click lands in background's
+`contextMenus.onClicked`, which trims/truncates the text (4000 chars, same
+cap as the content-script path) and probes for a live panel document with a
+`CONTEXT_MENU_SELECTION` message. Probing is deliberate: the stored
+`openPanelTabs`/`detachedWindows` bookkeeping (ADR-0029) says which panels
+were opened, but only a message round-trip proves one is listening now.
+
+Unlike the passive capture above, the menu click is itself the user's
+confirmation, so the panel inserts immediately — same
+code-block-plus-source-link shape via the shared
+`insertPageSelectionIntoNote()` helper, which also records the page visit,
+clears any pending-selection preview for the same text, and saves the
+draft. The panel dedupes identical text+URL re-deliveries within 5s
+(`CONTEXT_MENU_DEDUPE_MS`), so a double click on the menu item or a queued
+payload flushed right after a direct delivery can't insert twice.
+
+If no initialized panel acknowledges the payload, background queues it in
 `chrome.storage.session["pendingContextMenuSelections"]`. Background is the
 sole queue reader/writer; serialized operations restore the current snapshot
 before appending or flushing, so a new click after worker eviction preserves
