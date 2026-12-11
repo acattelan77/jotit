@@ -2265,8 +2265,7 @@ const createNoteBackup = async () => {
   if (!state.initialized || state.library.backup.busy) return;
   setBackupBusy(true);
   try {
-    await state.draftSaveQueue;
-    await state.library.saveQueue;
+    await Promise.allSettled([state.draftSaveQueue, state.library.saveQueue]);
     // Capture live text even if its debounced/local-storage save has failed.
     const live = getDraftData();
     const draft = live.notes.length || state.title.userEdited || live.libraryEntryId ? live : null;

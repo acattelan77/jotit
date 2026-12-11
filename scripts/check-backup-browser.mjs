@@ -69,6 +69,15 @@ try {
   assert.deepEqual(await panel.evaluate(() => NoteLibrary.getEntry("old-note")), fixtures[0], "version update preserves note bytes and metadata");
   const liveDraft = "Latest live draft  \n\n";
   await panel.locator("#notes .cm-content").fill(liveDraft);
+  // An earlier flush can reject (for example on disk-full). Backup must
+  // still capture live text instead of inheriting that rejected save queue.
+  await panel.evaluate(() => {
+    window.originalPutEntry = NoteLibrary.putEntry;
+    NoteLibrary.putEntry = async () => { throw new Error("Simulated quota failure"); };
+  });
+  await panel.click("#clearBtn");
+  await panel.waitForFunction(() => document.getElementById("statusMessage").textContent.includes("Your note is kept open"));
+  await panel.evaluate(() => { NoteLibrary.putEntry = window.originalPutEntry; });
   await panel.click("#libraryToggleBtn");
   // Substitute only the native download dialog; Blob generation and its
   // bytes come from the real backup button, library and current draft.
