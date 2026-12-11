@@ -38,6 +38,15 @@ newest last if you're listing chronologically, so check the tail) before
 starting work, in addition to the rest of `docs/`. They're the fastest way to
 learn what the immediately preceding agent was mid-thought on.
 
+## Public and machine-specific records
+
+Use `docs/handoffs/log/` for shareable project decisions and verification history.
+Store detailed personal installation/profile records and backup receipts in ignored
+`artifacts/local-handoffs/`, with a local index; see
+[development and local artifacts](../development.md#private-machine-records).
+Never commit note contents or private data snapshots. Historical local project
+records can be added later with their original session scope clearly marked.
+
 ## What NOT to put in a handoff
 
 - Anything that belongs in a permanent doc instead (architecture facts,

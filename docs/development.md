@@ -67,6 +67,22 @@ Retired experimental test profiles/toolchain outputs may be removed after their
 browsers close and useful receipts are retained. Historical evaluation reports,
 private note backups and installed unpacked folders are not disposable test output.
 
+### Private machine records
+
+Keep machine-specific installation/profile handoffs under ignored
+`artifacts/local-handoffs/`, with a local index. When present,
+`artifacts/local-installation.json` records the last verified loaded path and
+identity. Consult these before cleanup, and verify live Chrome state before
+removing any unpacked build. A versioned folder name can contain a newer runtime.
+Do not publish note/data snapshots, private backup receipts or profile details.
+Shareable release/build handoffs belong in `docs/handoffs/log/` instead.
+
+Protect directories containing `manifest.json`, installation rollback copies and
+note/data backups by default. Keep the current installer and published comparison
+copy. Superseded downloaded ZIP copies and temporary source copies can be removed
+after their replacements are verified; Git history and release tags retain source.
+Retain a local cleanup receipt with removed paths and previous branch heads.
+
 Before removing an unpacked build, verify it is not Chrome's active extension
 folder or obtain explicit authorization to remove it. Deleting a loaded folder
 breaks that installation. Moving to a different unpacked path gives Chrome a

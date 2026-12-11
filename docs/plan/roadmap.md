@@ -9,6 +9,13 @@ change.
 
 ## Now
 
+Repository housekeeping on December 11: archived five historical project handoffs,
+kept three installation records private, removed redundant artifacts and fully
+merged feature branches, and preserved the two worktrees and every unpacked
+installation/backup. See the [housekeeping handoff](../handoffs/log/2026-12-11-0056-repository-housekeeping.md).
+No application or release-version change was made.
+
+
 Version [2.1.1](https://github.com/acattelan77/jotit/releases/tag/v2.1.1) is
 published on GitHub and verified against the local installer. PR #34 is merged;
 local main is aligned with origin. Chrome Web Store submission remains separate.
