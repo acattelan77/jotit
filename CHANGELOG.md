@@ -5,10 +5,9 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
-## [2.0.0] — unreleased, review build
+## [2.0.0] — 2026-12-11
 
-The date is set when `v2.0.0` is tagged. Items marked provisional are
-confirmed or changed in the 2.0 build review
+GitHub release only. Items marked provisional remain subject to the 2.0 build review
 ([docs/plan/v2-review-guide.md](docs/plan/v2-review-guide.md)).
 
 ### Added
@@ -99,6 +98,10 @@ confirmed or changed in the 2.0 build review
 
 ### Known limitations
 
+- The bundled local-writing WASM retains an unresolved redistribution-licence
+  and build-provenance evidence gap. The project owner explicitly accepted this
+  uncertainty for this GitHub release; this does not establish licence compliance.
+  See the [security assessment](https://github.com/acattelan77/jotit/blob/v2.0.0/docs/security/v2-assessment.md).
 - The writing tools have not been evaluated on real text yet and can change
   meaning; review every suggestion before accepting or copying it.
 
