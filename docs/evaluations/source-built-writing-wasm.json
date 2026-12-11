@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "inputs_sha256": "f5734ec8f88d2eb596ea3a82ccd943c49ff904d456b17a78a985752e7f3d60d5",
+  "notices_sha256": "43048bafdf4cb176930512f05e90643e4e458b7d5daad66c3060a0686581febb",
+  "host": {
+    "system": "Darwin",
+    "release": "27.0.0",
+    "machine": "arm64"
+  },
+  "python": "3.13.14",
+  "emscripten": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.56 (cf90417346b78455089e64eb909d71d091ecc055)\nCopyright (C) 2014 the Emscripten authors (see AUTHORS.txt)\nThis is free and open source software under the MIT license.\nThere is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "submodules": [
+    "557948f1236db9e27089959de837cc23de6c6bbd 3rdparty/argparse (557948f)",
+    " 45804691223635953f311cf31a10c632553bbfc3 3rdparty/googletest (4580469)",
+    " ae721c50eaf761660b4f90cc590453cdb0c2acd0 3rdparty/stb (ae721c5)",
+    " 34885cfd7b9ef27b859c28a41e71413dd31926f5 3rdparty/tokenizers-cpp (34885cf)",
+    " 092bc69b6e815980bce7808595c914dd3a29f905 3rdparty/tokenizers-cpp/msgpack (092bc69)",
+    " 11051e3b73b3a6222a52acd720e39805dc7545ab 3rdparty/tokenizers-cpp/sentencepiece (11051e3)",
+    " 45221f26736e3dae91b973adf842e1950e2dcf3e 3rdparty/tvm (heads/mlc)",
+    " b2dd65dc864e09688245b316ac46c4a6cd07e15c 3rdparty/tvm/3rdparty/cutlass (b2dd65d)",
+    " 96b48221df9d010c2d5b7f65d1664f198c664d28 3rdparty/tvm/3rdparty/cutlass_fpA_intB_gemm (96b4822)",
+    " cc85b64cf676c45f98a17e3a47c0aafcf817f088 3rdparty/tvm/3rdparty/cutlass_fpA_intB_gemm/cutlass (cc85b64)",
+    " 07ba35bae96900e51b4d63ef3487ba24850da870 3rdparty/tvm/3rdparty/libflash_attn (07ba35b)",
+    " e0aaa3c3b38db9a89c31f04fef91e92123ad5e2e 3rdparty/tvm/3rdparty/libflash_attn/cutlass (e0aaa3c)",
+    " fdd60d0e46eb84f9db924a108a4867edb0941e2c 3rdparty/tvm/3rdparty/tvm-tirx (fdd60d0)",
+    " 6628c464e3b824d09c9cf65ac0c6c24f973f6d56 3rdparty/tvm/3rdparty/tvm-tirx/3rdparty/tvm-ffi (6628c46)",
+    " 84d107bf416c6bab9ae68ad285876600d230490d 3rdparty/tvm/3rdparty/tvm-tirx/3rdparty/tvm-ffi/3rdparty/dlpack (84d107b)",
+    " 793921876c981ce49759114d7bb89bb89b2d3a2d 3rdparty/tvm/3rdparty/tvm-tirx/3rdparty/tvm-ffi/3rdparty/libbacktrace (7939218)",
+    " d4f57c440f3da8e7330a1e5d50bba9c31f9433ea 3rdparty/xgrammar (d4f57c4)",
+    " bbd2f4d32427e548797929af08cfe2a9cbb3cf12 3rdparty/xgrammar/3rdparty/dlpack (bbd2f4d)"
+  ],
+  "bitcode": [
+    {
+      "path": "mlc-llm/web/dist/wasm/mlc_wasm_runtime.bc",
+      "sha256": "c264de85f69ef6eed5a787da58a10a82566fce7bc0ef33b72bd91b40d1a07422"
+    },
+    {
+      "path": "mlc-llm/3rdparty/tvm/web/dist/wasm/wasm_runtime.bc",
+      "sha256": "6bd2a179fc1e083994a41599d36c926638628b769df583215b6a0d14abe346e3"
+    },
+    {
+      "path": "mlc-llm/3rdparty/tvm/web/dist/wasm/tvmjs_support.bc",
+      "sha256": "c62c522325677621a5ce70d726b6621bd873c9abfa3a5db4221939dab6c71d32"
+    },
+    {
+      "path": "mlc-llm/3rdparty/tvm/web/dist/wasm/webgpu_runtime.bc",
+      "sha256": "209a3c73669a2f9b1ca422dc5bf87a10f11ba8c136293b16439d79a836553826"
+    }
+  ],
+  "output": {
+    "path": "editor/dist/smollm3-3b.wasm",
+    "bytes": 7375862,
+    "sha256": "831ef9bb5e4f86e887cf15b4d378f03a1cfd0d767e63e95c7ddfb3831b266250"
+  },
+  "link_map_sha256": "d0ea192831bc4abfbe0b3de9350c4111e55b628eee1e56f43b3e33ac60328841",
+  "linked_system_archives": [
+    "libbulkmemory.a",
+    "libc++-noexcept.a",
+    "libc++abi-noexcept.a",
+    "libc.a",
+    "libcompiler_rt.a",
+    "libdlmalloc.a",
+    "libnoexit.a",
+    "libstandalonewasm-nocatch-memgrow.a",
+    "libstubs.a"
+  ],
+  "command": [
+    "$BUILD/venv/bin/python",
+    "-m",
+    "mlc_llm",
+    "compile",
+    "$BUILD/model/mlc-chat-config.json",
+    "--device",
+    "webgpu",
+    "--overrides",
+    "context_window_size=4096;prefill_chunk_size=1024",
+    "--output",
+    "$BUILD/smollm3-3b.wasm"
+  ],
+  "repeat_build": {
+    "byte_identical": true,
+    "sha256": "831ef9bb5e4f86e887cf15b4d378f03a1cfd0d767e63e95c7ddfb3831b266250",
+    "scope": "Two separate runtime bitcode/model compilations on the same recorded host/toolchain; not cross-platform reproducibility."
+  }
+}

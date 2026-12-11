@@ -1,6 +1,6 @@
 # 0025. Use SmolLM3 with structural Markdown checks before acceptance
 
-Status: Accepted
+Status: Accepted; runtime provenance amended by [0040](0040-source-built-writing-wasm.md).
 Date: 2026-12-10
 Supersedes: model/runtime choice in [0024](0024-local-gemma-writing-review.md).
 Its download, privacy, worker protocol and explicit-review decisions remain accepted.

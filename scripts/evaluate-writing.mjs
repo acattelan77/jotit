@@ -97,9 +97,9 @@ try {
   assert.equal(results.filter(result => result.error).length, 0, "All eight generations must complete");
   assert.deepEqual(errors, []);
   assert.ok(requests.every(request => request.method === "GET" && request.body === null));
-  console.log("Completed", results.length, "real generations; network GETs were model download only.");
+  console.log("Completed", results.length, "real generations. Offscreen-worker download traffic is outside this request collector; this is not a full network trace.");
 } finally {
-  await writeFile(path.join(artifacts, "writing-evaluation.json"), JSON.stringify({ model: "SmolLM3-3B-q4f16_1-MLC", results, requests, errors }, null, 2));
+  await writeFile(path.join(artifacts, "writing-evaluation.json"), JSON.stringify({ model: "SmolLM3-3B-q4f16_1-MLC", results, requests, errors, networkCoverage: "Page/context collector excludes offscreen-worker download traffic; offline mode requested for generation/cache reload." }, null, 2));
   await page.screenshot({ path: path.join(artifacts, "writing-evaluation-final.png") }).catch(() => {});
   await context.close();
 }

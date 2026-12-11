@@ -22,6 +22,12 @@ with automatic fitting in narrow/split/preview layouts. See
 drivers against its 56-file runtime ZIP. GitHub publication uses the version-tag
 workflow. Published 2.0.0 is unchanged.
 
+GitHub 2.0.2 integration: PR #31 writing-surface/gutter polish and PR #32
+source-built SmolLM3 WASM with recorded build inputs/licences and real-model
+verification ([ADR-0040](../decisions/0040-source-built-writing-wasm.md)).
+The owner authorized merging, combined verification and GitHub publication;
+Chrome Web Store submission remains excluded.
+
 Projects manager spacing polish: the list and creation buttons now share a
 12px-spaced column with aligned widths on desktop and narrow screens. Desktop
 box bottoms and both creation/folder-action button rows align across columns.
@@ -181,9 +187,10 @@ delete it (keeps the history legible instead of silently vanishing).
 ## Security assessment follow-ups
 
 The [2.0 assessment](../security/v2-assessment.md) found no confirmed high or
-critical vulnerability. Before distribution, retain authoritative provenance
-for the exact compiled model WASM and rights/source evidence for app/inline
-icons (S3/S6). Content-script storage isolation, passive-message validation
+critical vulnerability. The source-built replacement WASM has recorded source,
+licence and inference evidence in the [build record](../evaluations/source-built-writing-wasm.md)
+(S3); previously published supplier binaries retain their evidence gap. Rights/source
+evidence for app/inline icons remains pending (S6). Content-script storage isolation, passive-message validation
 and HTTP attachment policy remain scoped hardening/product follow-ups.
 The Roboto OFL notice is now included with the packaged fonts.
 

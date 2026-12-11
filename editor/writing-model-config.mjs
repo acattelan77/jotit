@@ -3,8 +3,7 @@ export const WRITING_MODEL = Object.freeze({
   label: "SmolLM3 3B · 4-bit · local",
   model: "https://huggingface.co/mlc-ai/SmolLM3-3B-q4f16_1-MLC/resolve/f7d3b5969099d8b4ed0f8c9fc5fb2fc71ad00df0/",
   downloadMB: 1750,
-  librarySHA256: "30edb32fe3793a6c8bb19441b0f14c93d6b65d08fd92b532afd34f80e946c2c9",
-  librarySource: "https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/5b7251f3bdce957be2a7bf73a6f6c560d9874df4/web-llm-models/v0_2_87/base/SmolLM3-3B-q4f16_1_cs1k-webgpu.wasm",
+  librarySHA256: "831ef9bb5e4f86e887cf15b4d378f03a1cfd0d767e63e95c7ddfb3831b266250",
 });
 export function writingAppConfig(base) {
   const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });

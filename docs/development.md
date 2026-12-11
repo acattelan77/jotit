@@ -31,9 +31,15 @@ bundles, upstream notices and historical docs/mockups (ADR-0037). This is a
 syntax/hygiene check, not semantic linting. Keep formatting PRs separate from
 behaviour changes.
 
+The optional writing WASM has a separate [source-build recipe](../scripts/wasm/README.md)
+and [verification record](evaluations/source-built-writing-wasm.md). It requires a
+native compiler stack and is never rebuilt or fetched by ordinary editor builds.
+
 ## Verification
 
-Run checks appropriate to the change. The normal browser suite uses isolated
+Run checks appropriate to the change. `npm test` targets the project’s `test/`
+files explicitly so downloaded compiler/toolchain tests under `artifacts/` cannot
+be discovered accidentally. The normal browser suite uses isolated
 profiles and a writing-worker double; it does not download model weights.
 Real-model evaluation is explicit through `npm run test:writing-model`.
 Benchmark commands, pins and grading live in

@@ -156,3 +156,8 @@ A matched [Gemma 3 1B/SmolLM3 3B comparison](../evaluations/gemma-smol-writing-b
 reruns the same 30 cases with fresh responses for both models. The comparison
 runner is development-only. Its recommendation led to ADR-0025; the production
 extension now includes the pinned SmolLM3 runtime, while model weights remain optional.
+
+The packaged executable model library is built from recorded sources using the
+[maintainer recipe](../../scripts/wasm/README.md), under ADR-0040. Normal builds
+verify its integrity and licence bundle offline; replacing it requires real-model
+validation in addition to the deterministic browser suite.
