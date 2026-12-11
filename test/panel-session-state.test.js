@@ -10,11 +10,18 @@ const createSessionArea = (initial = {}) => {
   const data = { ...initial };
   return {
     data,
-    async get(key) {
-      return key in data ? { [key]: structuredClone(data[key]) } : {};
+    async get(key, callback) {
+      const result = key in data ? { [key]: structuredClone(data[key]) } : {};
+      callback?.(result);
+      return result;
     },
-    async set(items) {
+    async set(items, callback) {
       Object.assign(data, structuredClone(items));
+      callback?.();
+    },
+    async remove(key, callback) {
+      delete data[key];
+      callback?.();
     },
   };
 };
@@ -136,6 +143,8 @@ const loadServiceWorker = (sessionArea, calls) => {
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "background.js"), "utf8"), context);
+  events.evaluate = (source) => vm.runInContext(source, context);
+  events.chrome = chrome;
   return events;
 };
 
@@ -181,5 +190,45 @@ describe("service worker restart", () => {
       { tab: { id: 4, url: "https://example.com/" } }
     );
     assert.deepEqual(response, { ok: true });
+  });
+
+  it("restores the docked panel when creating a detached window rejects", async () => {
+    const calls = [];
+    const events = loadServiceWorker(createSessionArea(), calls);
+    events.chrome.windows.create = async () => { throw new Error("Popup unavailable"); };
+    const response = await sendMessage(events, { type: "DETACH_AND_OPEN", tabId: 9 }, panelSender);
+    assert.equal(response.ok, false);
+    assert.match(response.error, /Popup unavailable/);
+    assert.deepEqual(calls.slice(-2).map(([name, options]) => [name, options.tabId, options.enabled]), [
+      ["setOptions", 9, true], ["open", 9, undefined],
+    ]);
+    assert.equal(await events.evaluate("panelState.isPanelVisibleForTab(9)"), true);
+  });
+
+  it("retains queued selections from the previous worker when another click arrives", async () => {
+    const key = "pendingContextMenuSelections";
+    const session = createSessionArea({ [key]: [{ text: "first", queuedAt: Date.now() }] });
+    const events = loadServiceWorker(session, []);
+    await events.evaluate('queueContextMenuSelection({ text: "second", queuedAt: Date.now() }, {})');
+    assert.deepEqual(session.data[key].map(item => item.text), ["first", "second"]);
+  });
+
+  it("keeps unacknowledged selections, and consumes acknowledged ones once", async () => {
+    const key = "pendingContextMenuSelections";
+    const session = createSessionArea({ [key]: [
+      { text: "first", queuedAt: Date.now() }, { text: "second", queuedAt: Date.now() },
+    ] });
+    const events = loadServiceWorker(session, []);
+    const delivered = [];
+    events.chrome.runtime.sendMessage = (message, callback) => {
+      delivered.push(message.text);
+      callback(message.text === "first" ? { ok: true } : undefined);
+    };
+    await events.evaluate("flushPendingContextMenuSelections()");
+    assert.deepEqual(delivered, ["first", "second"]);
+    assert.deepEqual(session.data[key].map(item => item.text), ["second"]);
+    events.chrome.runtime.sendMessage = (message, callback) => callback({ ok: true });
+    await events.evaluate("flushPendingContextMenuSelections()");
+    assert.deepEqual(session.data[key], []);
   });
 });

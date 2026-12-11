@@ -131,6 +131,25 @@ try {
   await editor.locator("#writingAccept").click();
   assert.equal((await editor.locator("#editor .cm-line").allTextContents()).join("\n"), "Maria checks the figures.");
 
+  // Only the worker consumes the durable queue, after the panel restores
+  // its draft and registers. Both pending clicks arrive exactly once.
+  await worker.evaluate(async () => {
+    await chrome.storage.session.set({ pendingContextMenuSelections: [
+      { text: "Queued first passage", url: "https://example.org/first", queuedAt: Date.now() },
+      { text: "Queued second passage", url: "https://example.org/second", queuedAt: Date.now() },
+    ] });
+  });
+  await panel.reload();
+  await panel.waitForFunction(() => document.getElementById("notes").textContent.includes("Queued second passage"));
+  const restored = await noteText();
+  for (const text of ["Queued first passage", "Queued second passage"]) {
+    assert.equal(restored.split(text).length - 1, 1, "queued click inserted once");
+  }
+  await panel.waitForFunction(async () => {
+    const stored = await chrome.storage.session.get("pendingContextMenuSelections");
+    return stored.pendingContextMenuSelections?.length === 0;
+  });
+
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, [], "No network requests");
   console.log("Writing menu checks passed: offscreen host shared by panel and editor, download on first use, word diff, accept and undo, selection scope, Italian detection, page review-and-copy, dedupe, 280px layout, focused-page routing and no network.");

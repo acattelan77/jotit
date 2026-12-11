@@ -151,6 +151,11 @@ delete it (keeps the history legible instead of silently vanishing).
 
 ## Resolved
 
+- **2.0 candidate delivery and detach failure regressions** — 2026-12-11.
+  The proposed bug-fix PR preserves queued selections across worker restart,
+  retains unacknowledged clicks and routes them to the source window
+  (ADR-0036). Failed popup creation restores the docked panel best effort.
+
 - **Active-line text selection visibility** — 2026-12-11, unreleased on
   `release/2.0`. Distinct focused/inactive selection colours and a translucent
   active-line fill keep selected text visible. The marker-and-ink palette is

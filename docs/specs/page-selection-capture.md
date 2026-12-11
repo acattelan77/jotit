@@ -61,3 +61,13 @@ text to the extension.
 - Standalone mode must not offer selections from tabs other than its
   `sourceTabId` (step 8) — this is what keeps a detached window's captured
   text scoped to the page it was detached from.
+
+## Explicit context-menu delivery
+
+Send selection and writing-tool clicks are queued by the service worker when
+no initialized panel accepts them. Queued clicks survive worker restarts and
+are retried on panel registration; a rejected or wrong-window delivery does
+not consume the item. The originating browser window routes docked deliveries;
+a detached panel still requires its source tab. Passive candidates keep the
+drop-when-closed behavior above. Queue ownership and acknowledgement are in
+[ADR-0036](../decisions/0036-acknowledged-context-menu-queue.md).

@@ -17,6 +17,8 @@ another window — and bring it back later without losing draft state.
   unregisters itself as open for the source tab, and closes itself. Disabling
   the side panel prevents reopening for that tab, but does not by itself close
   a side panel document that Chrome is already showing.
+- If popup creation fails or returns no window, background best-effort re-enables
+  and reopens the docked panel and restores its open-state bookkeeping.
 - **Standalone document behavior:** detects `isStandalone` from the URL
   params. Title/URL auto-fill and tab-change listeners key off
   `sourceTabId` (via `chrome.tabs.get`/`chrome.tabs.onUpdated`) instead of

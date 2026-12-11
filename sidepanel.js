@@ -1608,12 +1608,13 @@ const CONTEXT_MENU_DEDUPE_MS = 5000;
 // Queued context-menu payloads older than this are dropped instead of
 // inserting hours-old text into whatever note happens to be open later.
 const QUEUED_CONTEXT_MENU_SELECTION_TTL_MS = 15 * 60 * 1000;
-const PENDING_CONTEXT_MENU_SELECTIONS_KEY = "pendingContextMenuSelections";
 
 let lastWritingRequest = { key: "", at: 0 };
 
 const handleContextMenuSelection = (payload) => {
-  if (typeof payload?.text !== "string" || !payload.text.trim()) return;
+  if (!state.initialized || typeof payload?.text !== "string" || !payload.text.trim()) return false;
+  if (!isStandalone && Number.isInteger(dockedWindowId) &&
+      Number.isInteger(payload.windowId) && payload.windowId !== dockedWindowId) return false;
   if (isStandalone && Number.isInteger(sourceTabId)) {
     if (payload.tabId !== sourceTabId) return;
   } else if (!isStandalone && payload.detachedForTab) {
@@ -1635,7 +1636,7 @@ const handleContextMenuSelection = (payload) => {
   if (typeof payload.action === "string") {
     // Writing command on a web page selection: review and copy only.
     const key = `${payload.action}\n${effectiveUrl}\n${text}`;
-    if (key === lastWritingRequest.key && now - lastWritingRequest.at < CONTEXT_MENU_DEDUPE_MS) return;
+    if (key === lastWritingRequest.key && now - lastWritingRequest.at < CONTEXT_MENU_DEDUPE_MS) return true;
     lastWritingRequest = { key, at: now };
     setLibraryViewOpen(false);
     writingReview.open({
@@ -1645,7 +1646,7 @@ const handleContextMenuSelection = (payload) => {
       url,
       title: typeof payload.title === "string" ? payload.title : "",
     });
-    return;
+    return true;
   }
   // Identical re-deliveries (double click on the menu item, or a queued
   // payload flushed right after a direct delivery) must not insert twice.
@@ -1655,7 +1656,7 @@ const handleContextMenuSelection = (payload) => {
     now - state.editor.lastInsertedAt < CONTEXT_MENU_DEDUPE_MS
   ) {
     debugLog("CONTEXT_MENU_SELECTION deduped", { url: effectiveUrl });
-    return;
+    return true;
   }
   debugLog("CONTEXT_MENU_SELECTION received", {
     length: text.length,
@@ -1667,19 +1668,7 @@ const handleContextMenuSelection = (payload) => {
     url,
     title: typeof payload.title === "string" ? payload.title : "",
   });
-};
-
-// Background queues selections in storage.session when no panel is
-// listening; consume any that were waiting when this document loaded.
-const consumeQueuedContextMenuSelections = () => {
-  if (!chrome.storage?.session) return;
-  chrome.storage.session.get(PENDING_CONTEXT_MENU_SELECTIONS_KEY, (result) => {
-    if (chrome.runtime.lastError) return;
-    const items = result?.[PENDING_CONTEXT_MENU_SELECTIONS_KEY];
-    if (!Array.isArray(items) || !items.length) return;
-    chrome.storage.session.remove(PENDING_CONTEXT_MENU_SELECTIONS_KEY);
-    items.forEach((item) => handleContextMenuSelection(item));
-  });
+  return true;
 };
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -1744,7 +1733,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sender?.id === chrome.runtime.id &&
       sender?.url === chrome.runtime.getURL("background.js");
     if (!isTrustedSender) return;
-    handleContextMenuSelection(message);
+    if (handleContextMenuSelection(message)) sendResponse({ ok: true });
     return;
   }
   if (message.type !== "PAGE_SELECTION_CANDIDATE") return;
@@ -2070,7 +2059,6 @@ const init = async () => {
   }
   updateEditorStats();
   syncPanelOpenState();
-  consumeQueuedContextMenuSelections();
   // Covers the migration gap for a draft that already had real body
   // content before this feature existed (or one the user never touches
   // again after this reload) — every other case is covered by the
