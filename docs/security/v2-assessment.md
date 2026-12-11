@@ -159,3 +159,38 @@ Choosing a project-wide licence is the owner's decision; no licence was invented
   were not rerun. No model data or user's actual notes were uploaded/downloaded.
 - This assessment reviewed tracked files and common credential patterns; it is
   not a complete historical secret scan or binary reverse engineering.
+
+## Addendum: approved upgrade-safety feature
+
+Reviewed backup/restore PR [#23](https://github.com/acattelan77/jotit/pull/23)
+at `c2cdc62cc4cd8360be639ec5166ff5803d8d03f0` after the owner approved it.
+Evidence in this addendum refers to that commit, not the initial candidate.
+
+- `panel/note-backup.mjs:66` validates the format/version, fields, types, dates,
+  counts and encoded size before restoration; unknown fields/versions and
+  duplicate source ids fail closed. JSON text is parsed as data, never evaluated.
+- `note-library.js:135` merges inside one readwrite transaction, reading each
+  original/derived-id collision before writing. It never replaces existing
+  entries; quota/write failure aborts the merge. Id mappings use Map rather
+  than untrusted object-property assignment. Repeated restores reuse equal
+  content/context/pins without resetting existing save timestamps.
+- `sidepanel.js:2264` downloads an explicitly requested local JSON Blob through
+  the existing downloads permission. The file contains note data in plaintext,
+  which PRIVACY.md discloses. No new origin grant, permission, endpoint, model
+  download or remote attachment fetch was introduced.
+- `sidepanel.js:2306` guards optional draft activation after preserving the
+  current note. Library merge and draft persistence are explicitly separate;
+  errors are reported and imported notes remain in Library. Backup does not
+  claim to include unflushed workspace buffers or backing files.
+- Six focused unit tests and the nine-driver browser suite pass on the feature
+  branch. New coverage checks same-identity version-update retention using
+  established schema fixtures and cross-identity/profile restore, exact
+  whitespace/images/metadata, collision preservation, repeated imports,
+  transaction rollback, cancellation, invalid files, safe title rendering,
+  narrow layout and no network. The native download chooser is substituted;
+  Store migration/native picker verification is still release QA.
+
+No additional high/critical finding was confirmed. This mitigates migration
+risk without changing current extension identities; an arbitrary new manifest
+key must not be added as a supposed automatic recovery for an old identity.
+The original S1/S3/S4/S5/S6 recommendations/evidence gates remain open.

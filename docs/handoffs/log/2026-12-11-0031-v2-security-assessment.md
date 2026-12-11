@@ -34,3 +34,10 @@ compiled WASM's redistribution/build provenance; a generated Apache assertion
 is not independent proof. S6 requires logo/inline-icon rights/source evidence.
 Keep these distribution gates distinct from the npm audit result. Root project
 licensing remains the owner's decision. Bug fixes are independent draft PR #19.
+
+## Approved backup/restore addendum
+
+Reviewed PR #23 at c2cdc62 after the owner's explicit feature approval and
+added commit-scoped evidence for bounded JSON parsing, atomic additive merge,
+plain local backup files, draft guards and tests. No new high/critical finding;
+existing distribution provenance gates remain open.
