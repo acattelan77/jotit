@@ -5,7 +5,9 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
-## [Unreleased]
+## [2.1.1] — 2026-12-11
+
+GitHub release only.
 
 ### Fixed
 
