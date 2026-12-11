@@ -97,6 +97,7 @@ kbd { font: 11px/1.5 var(--font-sans); color: var(--muted-soft); background: var
 .pane-label select { min-width: 0; max-width: 100%; padding: 1px 6px; font-size: 12px; }
 .editor-pane:focus-within .pane-label { color: var(--accent); }
 #editor, #secondaryEditor { flex: 1; min-height: 0; overflow: hidden; }
+.source-editor .cm-lineNumbers .cm-gutterElement { min-width: 0; padding: 0 2px; }
 .editor-pane { container: writing-pane / inline-size; }
 .writing-ruler { flex: none; height: 30px; background: var(--bg); padding-inline: 16px; }
 .editor-pane:not(:has(.cm-prose)) .writing-ruler { display: none; }
@@ -107,8 +108,8 @@ kbd { font: 11px/1.5 var(--font-sans); color: var(--muted-soft); background: var
 .writing-width-handle--right { right: -12px; }
 .writing-width-handle::before { content: ''; position: absolute; top: 12px; left: 6px; border: 6px solid transparent; border-top-color: var(--accent); }
 .writing-ruler.is-resizing { user-select: none; cursor: ew-resize; }
-:root[data-writing-width="page"] .source-editor:has(.cm-prose) { padding: 0 16px 16px; background: var(--bg); }
-:root[data-writing-width="page"] .source-editor > .cm-prose { width: 100%; max-width: var(--writing-page-width, 816px); margin-inline: auto; border: 1px solid var(--border-soft); box-shadow: 0 1px 3px #0000000a; }
+:root[data-writing-width="page"] .source-editor:has(.cm-prose) { padding: 0 16px; background: var(--bg); }
+:root[data-writing-width="page"] .source-editor > .cm-prose { width: 100%; max-width: var(--writing-page-width, 816px); margin-inline: auto; border: 1px solid var(--border-soft); border-bottom: 0; box-shadow: 0 1px 3px #0000000a; }
 :root[data-writing-width="page"] .editor-pane .cm-prose .cm-content { padding: 48px clamp(16px, 8cqw, 80px); }
 :root[data-writing-width="page"] .editor-pane .cm-prose .cm-line { padding-inline: 0 !important; }
 :root[data-writing-width="full"] .writing-ruler-track { max-width: none; }
@@ -188,7 +189,7 @@ dialog h2 { margin-top: 0; font-size: 18px; font-weight: 500; letter-spacing: -.
 .markdown-preview { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 160px; border-left: 1px solid var(--border); background: var(--surface); }
 .markdown-preview { container: writing-preview / inline-size; }
 :root[data-writing-width="page"] .markdown-preview { background: var(--bg); }
-:root[data-writing-width="page"] #previewContent { width: calc(100% - 32px); max-width: var(--writing-page-width, 816px); margin: 0 auto 16px; padding: 48px clamp(16px, 8cqw, 80px); border: 1px solid var(--border-soft); background: var(--surface); }
+:root[data-writing-width="page"] #previewContent { width: calc(100% - 32px); max-width: var(--writing-page-width, 816px); margin: 0 auto; padding: 48px clamp(16px, 8cqw, 80px); border: 1px solid var(--border-soft); border-bottom: 0; background: var(--surface); }
 @container writing-preview (max-width: 600px) {
   :root[data-writing-width="page"] #previewContent { width: calc(100% - 16px); padding: 24px 16px; }
 }
