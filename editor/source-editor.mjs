@@ -36,9 +36,11 @@ export function sourceEditorExtensions(label, { spellcheck = false } = {}) {
     EditorView.theme({
       "&": { color: "var(--ink)", backgroundColor: "var(--surface)" },
       ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted-soft)", borderColor: "var(--border)" },
-      ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--accent-faint)" },
+      ".cm-activeLine": { backgroundColor: "var(--editor-active-line)" },
+      ".cm-activeLineGutter": { backgroundColor: "var(--accent-faint)" },
       ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--ink)" },
-      "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--accent-soft)" },
+      ".cm-selectionBackground": { backgroundColor: "var(--editor-selection-inactive)" },
+      "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": { backgroundColor: "var(--editor-selection)" },
       ".cm-panels, .cm-tooltip": { color: "var(--ink)", backgroundColor: "var(--bg)" },
     }),
   ];

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { checkEditorSelection } from "./editor-selection-checks.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const extensionRoot = process.env.JOTIT_EXTENSION_PATH || root;
@@ -45,6 +46,7 @@ try {
   assert.equal(await page.locator("#fileStatus, #recoveryStatus").count(), 0);
   assert.match(await content.evaluate(element => getComputedStyle(element).fontFamily), /^"?Literata\b/);
   await content.fill("const answer = 42;\n");
+  await checkEditorSelection(page, content, "workspace", path.join(root, "artifacts/selection-visibility"));
   await selectControl(page, "#language", "javascript");
   assert.match(await content.evaluate(element => getComputedStyle(element).fontFamily), /monospace/);
   await page.waitForFunction(() => document.querySelector(".cm-line span"));
@@ -170,6 +172,7 @@ try {
   const note = panel.getByRole("textbox", { name: "Notes" });
   await panel.setViewportSize({ width: 320, height: 720 });
   await note.fill("A note copied to the editor");
+  await checkEditorSelection(panel, note, "sidebar", path.join(root, "artifacts/selection-visibility"));
   assert.match(await note.evaluate(element => getComputedStyle(element).fontFamily), /^"?Literata\b/);
   assert.equal(await panel.locator("#noteFormatting button").count(), 9);
   const formattingBar = await panel.locator("#noteFormatting").boundingBox();

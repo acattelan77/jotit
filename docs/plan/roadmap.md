@@ -142,6 +142,11 @@ delete it (keeps the history legible instead of silently vanishing).
 
 ## Resolved
 
+- **Active-line text selection visibility** — 2026-12-11, unreleased on
+  `release/2.0`. Distinct focused/inactive selection colours and a translucent
+  active-line fill keep selected text visible. The marker-and-ink palette is
+  retained; the core browser suite covers both surfaces, themes and focus states.
+
 - **Background state lost on service-worker eviction** — 2026-12-11, on
   `release/2.0`. `detachedWindows` and `openPanelTabs` are mirrored to
   `chrome.storage.session` by `lib/panel-session-state.js`; `debugLogs` stays

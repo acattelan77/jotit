@@ -76,6 +76,11 @@ toolbar and menu presentations.
 
 Icons are decorative SVGs with accessible button names and hover tooltips.
 Keep visible keyboard focus, light/dark palettes and reduced-motion behavior.
+Text selections use distinct focused and inactive editor-selection tokens in
+both writing surfaces. The active-line fill is translucent because CodeMirror
+draws its selection layer beneath text lines; it must not obscure selected text.
+Selections remain distinguishable on that line in light/dark mode and after
+focus moves to a toolbar or another control.
 At narrow widths, menu panels remain within the viewport and infrequent toolbar
 actions remain reachable through their menus. Tabs scroll within their strip;
 the page and action row must not overflow horizontally. Folder/split stacking
@@ -90,6 +95,10 @@ visibility and widths from 320 to 2048px. It
 captures light, dark, narrow and menu views and asserts no runtime/CSP errors or
 network requests. Existing file/folder/recovery suites access the real menus
 before interacting with relocated controls.
+
+The core editor browser suite checks selection geometry and composited colour
+contrast on the active line in the sidebar and workspace, focused/unfocused and
+light/dark. Captures and measurements are written to `artifacts/selection-visibility/`.
 
 
 ## Productivity controls
