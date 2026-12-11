@@ -1,0 +1,50 @@
+# Jot it! 2.0: provisional choices to confirm on the build
+
+Each 2.0 workstream records here the choices it made without stopping for the
+owner, per `v2-plan.md` ("Choices without stopping the line"). Alessandro
+confirms or changes each one while reviewing the 2.0 build. Keep one section
+per workstream; give the recommended option taken, the alternatives, and how
+to change it.
+
+## M2 Brand (ADR-0028)
+
+* **Accent variant: B, ink and marker.** Yellow only as fills (Save file, New
+  note tint, selection, pressed states); ink text and focus in light mode,
+  yellow accent in dark mode. Alternative A used an olive-gold accent for
+  links, icons and the filled button; it lost the marker look. To change: the
+  accent and primary rows in `scripts/design-tokens.mjs`, then `npm run tokens`.
+* **Reading font: Literata** for note content (panel title and note, Markdown
+  documents, preview). Alternatives sampled: Source Serif 4 (more neutral) and
+  iA Writer Quattro (typewriter feel, close to a known writing app's look).
+  To change: `--font-reading` and the `@font-face` rules in `theme.css`.
+* **Signature shape: marker-tip pill** (`18px 18px 18px 6px`) on New note and
+  Save file. Alternative: plain pill, or a fully squared 12px rectangle. To
+  change: `--shape-signature` in `theme.css`.
+* **What to look at:** whether yellow buttons read as primary without feeling
+  loud, whether Literata is comfortable at your usual zoom, and whether the
+  tip corner reads as intentional.
+
+## M5 Writing tools and right-click menu (ADR-0031)
+
+* **All three tools labelled experimental.** The real-text evaluation has not
+  run yet (it needs a WebGPU machine and access to Wikipedia and Hugging Face;
+  see `docs/evaluations/writing-tools-real-text.md`). Alternative: feature
+  Proofread on the earlier synthetic evidence (8 of 8 planted errors fixed),
+  which the plan's rule does not allow. To change: run `npm run eval:writing`,
+  then `WRITING_TOOL_STATUS` in `lib/writing-commands.js`.
+* **Panel review display.** Word diff for Proofread; clean suggestion with a
+  Show changes switch for Reorganize and Shorten. Alternative: always the
+  diff. To change: the `checked` default in `panel/writing-review.mjs`.
+* **Language.** Detected from the passage (English or Italian), browser
+  language as tie-break, changeable in the review. Alternative: always the
+  browser language. To change: `detectWritingLanguage` callers.
+* **Add to note.** Inserts the suggestion at the cursor as plain Markdown
+  followed by the page link. Alternative: a quote or code block like Send
+  selection. To change: `addToNote` in `sidepanel.js`.
+* **file: pages.** Web-page commands also appear on local files opened in
+  Chrome. To change: the `page` patterns in `lib/writing-commands.js`.
+* **What to look at:** right-click a selection on a web page, in the panel
+  note and in the editor, and check that the Jot it! submenu appears in each
+  (headless tests cannot open Chrome's native menu); that a web-page command
+  opens the side panel; and whether the suggestions are useful on your own
+  English and Italian text.

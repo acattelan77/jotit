@@ -6,6 +6,8 @@ Amends: [0014](0014-compact-editor-interface.md) (font and colour tokens)
 
 Layout amended by [0022](0022-writing-first-layout.md): navigation, editing
 and file actions follow the owner-approved Writing first design.
+Brand amended by [0028](0028-marker-and-ink-brand.md): marker and ink accent
+roles, a reading font for note content and a signature shape.
 
 ## Context
 
