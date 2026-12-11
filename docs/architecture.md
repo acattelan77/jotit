@@ -13,7 +13,7 @@ CodeMirror and ship as separate local bundles under
 
 | Context | File(s) | Lifecycle |
 |---|---|---|
-| Service worker (background) | `background.js` | Event-driven; Chrome can kill and respawn it at any time. `debugEnabled` is reloaded from storage; `detachedWindows` and `openPanelTabs` are restored from `chrome.storage.session` by `lib/panel-session-state.js` (ADR-0028); `debugLogs` is in-memory and lost. |
+| Service worker (background) | `background.js` | Event-driven; Chrome can kill and respawn it at any time. `debugEnabled` is reloaded from storage; `detachedWindows` and `openPanelTabs` are restored from `chrome.storage.session` by `lib/panel-session-state.js` (ADR-0029); `debugLogs` is in-memory and lost. |
 | Side panel document | `sidepanel.html`, `sidepanel.js`, `panel/*.mjs`, `lib/note-utils.js`, `note-library.js` | Loaded either docked (`chrome.sidePanel`) or as a standalone popup window (`chrome.windows.create`) pointed at the same `sidepanel.html?standalone=1&...`. `NoteUtils` and `NoteLibrary` are classic-script globals loaded before the module entry point; `sidepanel.js` and `panel/*.mjs` are native ES modules. The two presentation modes branch via `isStandalone` (URL search param). The document imports `editor/dist/note-editor.js` for its writing surface. |
 | Content script | `content-selection.js` | Registered by background with `chrome.scripting.registerContentScripts` only for the http(s) origins the user granted through **Page selections** ([ADR-0026](decisions/0026-optional-page-access.md)), `allFrames`, `document_idle`. Also injected on demand via `chrome.scripting.executeScript` into granted tabs when a `PING_SELECTION` probe gets no response (pages loaded before the grant, install or update). |
 | Standalone window | (no separate file) | Not a traditional `default_popup` — the manifest declares none. The "standalone window" is a `chrome.windows.create({type:"popup"})` loading `sidepanel.html`, functionally a second presentation of the side panel document. |
@@ -99,7 +99,7 @@ Right-clicking selected page text offers **Send selection to Jot it!**
 `contextMenus.onClicked`, which trims/truncates the text (4000 chars, same
 cap as the content-script path) and probes for a live panel document with a
 `CONTEXT_MENU_SELECTION` message. Probing is deliberate: the stored
-`openPanelTabs`/`detachedWindows` bookkeeping (ADR-0028) says which panels
+`openPanelTabs`/`detachedWindows` bookkeeping (ADR-0029) says which panels
 were opened, but only a message round-trip proves one is listening now.
 
 Unlike the passive capture above, the menu click is itself the user's

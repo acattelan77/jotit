@@ -120,7 +120,7 @@ editor and the optional local writing tools edit those same notes.
   record the pages visited in the exported note and filter the library by
   the current site. Titles and URLs are stored only on the device, in the
   user's notes. The permission is needed because the panel stays open while
-  the user switches tabs, which `activeTab` does not cover (ADR-0029).
+  the user switches tabs, which `activeTab` does not cover (ADR-0032).
 - **scripting:** Registers the selection helper on the sites the user allowed
   through the optional Page selections setting, and adds it to tabs that were
   already open, so selected text can be added without reloading the page.

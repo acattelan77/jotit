@@ -1,4 +1,4 @@
-# 0029. Keep the tabs permission for 2.0
+# 0032. Keep the tabs permission for 2.0
 
 Status: Accepted (provisional, to confirm in the 2.0 build review)
 Date: 2026-12-11

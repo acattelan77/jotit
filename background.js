@@ -118,7 +118,7 @@ chrome.permissions?.onRemoved?.addListener(() => {
 void configurePanelBehavior();
 
 // Open panels and detached windows, mirrored to chrome.storage.session so a
-// service-worker restart keeps them (ADR-0028).
+// service-worker restart keeps them (ADR-0029).
 const panelState = self.PanelSessionState.createPanelSessionState(
   chrome.storage?.session,
   {

@@ -138,7 +138,7 @@ delete it (keeps the history legible instead of silently vanishing).
 - **Background state lost on service-worker eviction** — 2026-12-11, on
   `release/2.0`. `detachedWindows` and `openPanelTabs` are mirrored to
   `chrome.storage.session` by `lib/panel-session-state.js`; `debugLogs` stays
-  in memory. See [ADR-0028](../decisions/0028-panel-state-in-session-storage.md).
+  in memory. See [ADR-0029](../decisions/0029-panel-state-in-session-storage.md).
 
 - **Local artifact and documentation hygiene** — 2026-12-10. Removed superseded
   builds, obsolete isolated browser/model caches and redundant captures/summaries.

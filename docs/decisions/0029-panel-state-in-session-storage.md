@@ -1,4 +1,4 @@
-# 0028. Keep panel bookkeeping in session storage
+# 0029. Keep panel bookkeeping in session storage
 
 Status: Accepted (amends 0002)
 Date: 2026-12-11

@@ -1,6 +1,6 @@
 # 0002. `chrome.storage.local` as the only cross-context shared state
 
-Status: Amended by [0028](0028-panel-state-in-session-storage.md) (panel bookkeeping now in `chrome.storage.session`); Accepted
+Status: Amended by [0029](0029-panel-state-in-session-storage.md) (panel bookkeeping now in `chrome.storage.session`); Accepted
 Date: 2026-07-09 (retroactively documented)
 
 ## Context
