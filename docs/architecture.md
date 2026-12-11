@@ -171,14 +171,18 @@ the remaining panel-local commands require it to already be open. See
 `lib/shortcuts.mjs` is the command registry: ids, labels, groups, surfaces and
 keys for every command, checked against the manifest and the service worker's
 forwarding list. The Keyboard shortcuts dialog (`lib/shortcut-dialog.mjs`, in
-the panel header and the workspace Tools menu) lists confirmed keys and live
-global bindings and runs a key test for proposed keys. See
-[ADR-0028](decisions/0028-command-registry-and-key-test.md).
+the panel header and the workspace Tools menu) lists every key and the live
+global bindings, and runs the real-hardware key test. The panel reuses the
+workspace command palette (`editor/palette.mjs`). See
+[ADR-0030](decisions/0030-command-registry-and-key-test.md).
 
-CodeMirror handles Cmd/Ctrl+B/I inside Markdown editors and Cmd/Ctrl+S inside either editing surface.
-Escape closes the date picker if open. The earlier page-level shortcut attempts
-remain historical context in the 2026-07-10 handoff entries; do not add new
-page-level shortcut handling.
+Panel and workspace keys are page-level handlers driven by the registry: the
+panel's capture-phase listener in `sidepanel.js` (formatting and Save stay
+with CodeMirror inside the note), the workspace's document listener behind
+its CodeMirror keymap, `markdownEditingKeys()` for formatting in both editors,
+plus list keys in the library and plain keys in the date picker. They are
+provisional until the 2.0 key test, because page-level keys failed on the
+owner's Mac in 2026-07 (see the 2026-07-10 handoff entries).
 
 ## Data model
 

@@ -9,6 +9,9 @@ change.
 
 ## Now
 
+Jot it! 2.0 is the first Chrome Web Store release. Milestones, owners and exit
+criteria are in [v2-plan.md](v2-plan.md) (2026-12-10).
+
 Local writing tools now use SmolLM3 3B in 1.17.3 (1.16.0 shipped Gemma): Tools → Local writing
 tools, with English/Italian Reorganize, Proofread and experimental Shorten, explicit model
 download, read-only review and guarded accept/reject. Reorganize retains passage
@@ -50,13 +53,12 @@ answers in [store-submission.md](store-submission.md). 1.18.0 makes host access
 optional behind the panel's **Page selections** checkbox (ADR-0026). Open:
 screenshots, native Gate 1 QA and a native check of the grant flow.
 
-Keyboard-driven Jot it! is in progress
-([ADR-0028](../decisions/0028-command-registry-and-key-test.md), proposed).
-Step one ships the command registry and the Keyboard shortcuts dialog with a
-key test; the owner runs the test on their Mac, and step two binds the keys
-that pass (panel keymap and palette, library arrow navigation, date picker
-keys, workspace additions, tooltips and focus fixes). Lands before UX
-Batches B and C.
+Jot it! is keyboard-driven in the 2.0 line
+([ADR-0030](../decisions/0030-command-registry-and-key-test.md)): command
+registry, panel keymap and palette, Keyboard shortcuts dialog with a key test,
+library arrow navigation, date picker keys and workspace additions. Panel and
+workspace keys are provisional until the owner's Mac key test in the 2.0
+review.
 
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)

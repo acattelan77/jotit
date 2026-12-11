@@ -1,6 +1,6 @@
-# 0028. One command registry, and in-panel keys only after a real key test
+# 0030. One command registry, in-panel keys, and a real key test
 
-Status: Proposed (partly amends 0008)
+Status: Accepted, keys provisional until the 2.0 review (partly amends 0008)
 Date: 2026-12-10
 
 ## Context
@@ -32,12 +32,16 @@ equal the manifest, and a `contextMenu` flag. Tests check it against
 `manifest.json` and the service worker's forwarding list.
 
 The four global defaults stay Chrome commands, and the existing unassigned
-Chrome commands stay as a fallback. Proposed in-panel keys are not bound
-until the owner has run the key test (Keyboard shortcuts, then Test keys, in
-the panel and the workspace) on real hardware. That test captures key presses
-in the page, marks each proposed key that arrives, and blocks it from running.
-Keys that do not arrive are replaced before any handler is written. Tooltips
-and the shortcut list show only keys with status existing.
+Chrome commands stay as a fallback. The owner approved the shortcut map on
+2026-12-10 and chose a single 2.0 build reviewed in one pass, so the panel
+and workspace keys are bound now and treated as provisional. The panel has
+its own keydown layer (capture phase, so it wins over CodeMirror defaults such
+as Mod+/), the workspace adds a document-level layer behind its CodeMirror
+keymap, and both editors take their formatting keys from the registry. The
+Keyboard shortcuts dialog lists every key, marks new ones, and has a Test keys
+mode that captures real key presses in the page and ticks each binding that
+arrives. Running it on the owner's Mac is part of the 2.0 review; any key
+that does not arrive is replaced in the registry.
 
 Key rules: no Chrome-reserved, tab, window or DevTools keys; no macOS system
 keys; no Ctrl+Alt+letter (AltGr on Windows) and no Option+letter (characters
@@ -46,10 +50,12 @@ punctuation the typed character regardless of Shift, so Italian layouts work.
 
 ## Consequences
 
-The keyboard work lands in two steps: the registry, dialog and key test
-first, then the bindings that passed. The test result is specific to one
-machine and Chrome profile, so other users may still find a key taken by
-another app; the palette and Chrome commands keep every action reachable in
-that case. When the bindings land this ADR becomes Accepted, and ADR-0008's
-statement that panel-local actions rely only on Chrome commands no longer
-holds for the keys that passed.
+Every panel and workspace action is reachable from the keyboard, through a
+direct key or the command palette. Until the review, some keys may not reach
+the panel on a given Mac; the palette and Chrome commands keep those actions
+reachable meanwhile. The test result is specific to one machine and Chrome
+profile, so other users may still find a key taken by another app.
+ADR-0008's statement that panel-local actions rely only on Chrome commands no
+longer holds. Inside the workspace, CodeMirror's Mod+Shift+L (select all
+matches) never fires because the global Open library key wins; it stays on
+the palette.

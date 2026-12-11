@@ -1,6 +1,6 @@
 # 0008. Chrome extension commands for configurable shortcuts
 
-Status: Accepted (in-panel keys being re-tested under [0028](0028-command-registry-and-key-test.md))
+Status: Accepted (in-panel keys being re-tested under [0030](0030-command-registry-and-key-test.md))
 Date: 2026-07-11
 
 ## Context

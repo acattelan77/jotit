@@ -863,7 +863,7 @@ async function initialize() {
     "workspace-toggle-bookmark": toggleLineBookmark, "workspace-find": click("find"), "workspace-go-to-line": click("goToLine"),
     "workspace-shortcut-help": () => shortcutDialog.open(),
   };
-  // Workspace keys from the command registry (ADR-0028). CodeMirror handles
+  // Workspace keys from the command registry (ADR-0030). CodeMirror handles
   // the same keys first while the editor has focus; this covers the rest.
   document.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]")) return;

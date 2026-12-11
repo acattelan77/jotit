@@ -206,7 +206,7 @@ export const createDatePicker = ({
   previousButton?.addEventListener("click", () => shiftMonth(-1));
   nextButton?.addEventListener("click", () => shiftMonth(1));
   grid?.addEventListener("keydown", handleGridKeydown);
-  // Plain keys inside the open picker (command registry, ADR-0028).
+  // Plain keys inside the open picker (command registry, ADR-0030).
   const focusSelectedDay = () => (grid?.querySelector(".is-selected") || grid?.querySelector(".date-picker__day"))?.focus?.();
   // Same day in the previous or next month (clamped), as arrows move by day.
   const moveSelectionByMonth = (delta) => {

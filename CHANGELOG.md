@@ -7,6 +7,28 @@ and `docs/handoffs/log/`.
 
 ## [Unreleased]
 
+### Fixed
+
+- The full editor and its dialogs now render at the intended 13px Roboto scale.
+  Chrome shrinks text in extension pages to 75% by default, which made dialog
+  buttons, labels and the Projects button about 10px.
+- Local writing tools has an icon in the Tools menu, and Projects, Snippets and
+  Saved macros no longer reuse other items' icons.
+- The Tools menu opens under its button instead of being pushed to the window edge.
+- Small text in the status bars, folder sidebar, Quick Open, menu shortcuts and
+  side panel counts is raised to at least 11-12px; the zoom buttons are larger.
+- Library rows keep the pin with the other row actions, so titles align with
+  the search field instead of leaving an empty gap.
+
+### Changed
+
+- The side panel note drops the line-number gutter, the visible "Note title"
+  label and the dotted focus box; Lock title is a padlock toggle.
+- The empty library is centred, with an Import action.
+- In the editor, View menu toggles show a check when on, Delete actions in
+  dialogs sit apart on the left, the header has a labelled Commands button,
+  and the default project is called "No project".
+
 ## [1.18.0] — 2026-12-10
 
 ### Changed
