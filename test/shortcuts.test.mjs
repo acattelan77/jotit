@@ -110,7 +110,7 @@ describe("key matching", () => {
     assert.equal(formatKey({ mod: true, shift: true, key: "p" }, true), "⇧⌘P");
     assert.equal(formatKey({ mod: true, shift: true, key: "p" }, false), "Ctrl+Shift+P");
     assert.equal(tooltip("format-bold", { mac: true }), "Bold (⌘B)");
-    assert.equal(tooltip("format-heading", { mac: false }), "Heading");
-    assert.equal(tooltip("format-heading", { mac: false, includeProposed: true }), "Heading (Ctrl+Alt+1)");
+    assert.equal(tooltip("format-heading", { mac: false }), "Heading (Ctrl+Alt+1)");
+    assert.equal(tooltip("detach-sidebar", { mac: false }), "Detach panel");
   });
 });

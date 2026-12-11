@@ -32,6 +32,8 @@ export const RUNTIME_PATHS = [
   "editor.html",
   "editor/editor.css",
   "editor/launch.mjs",
+  "editor/navigation.mjs",
+  "editor/palette.mjs",
   "editor/storage.mjs",
   "editor/dist/",
   "lib/",

@@ -206,6 +206,41 @@ export const createDatePicker = ({
   previousButton?.addEventListener("click", () => shiftMonth(-1));
   nextButton?.addEventListener("click", () => shiftMonth(1));
   grid?.addEventListener("keydown", handleGridKeydown);
+  // Plain keys inside the open picker (command registry, ADR-0028).
+  const focusSelectedDay = () => (grid?.querySelector(".is-selected") || grid?.querySelector(".date-picker__day"))?.focus?.();
+  // Same day in the previous or next month (clamped), as arrows move by day.
+  const moveSelectionByMonth = (delta) => {
+    const selected = getSelectedDate();
+    const target = new Date(selected);
+    const lastDay = new Date(selected.getFullYear(), selected.getMonth() + delta + 1, 0).getDate();
+    target.setFullYear(selected.getFullYear(), selected.getMonth() + delta, Math.min(selected.getDate(), lastDay));
+    setValue(target);
+    pickerMonth = new Date(target.getFullYear(), target.getMonth(), 1);
+    render();
+  };
+  picker?.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const actions = {
+      PageUp: () => moveSelectionByMonth(-1),
+      PageDown: () => moveSelectionByMonth(1),
+      t: setToday,
+      n: setNow,
+    };
+    if (key === "Enter" && grid?.contains(event.target)) {
+      // Select the day and close. Clicking by hand, because moving focus
+      // before the default activation would "click" the date button again.
+      event.preventDefault();
+      event.target.click();
+      closePicker();
+      openButton?.focus?.();
+      return;
+    }
+    if (!actions[key]) return;
+    event.preventDefault();
+    actions[key]();
+    focusSelectedDay();
+  });
   todayButton?.addEventListener("click", setToday);
   doneButton?.addEventListener("click", () => { closePicker(); openButton?.focus?.(); });
   setNowButton?.addEventListener("click", setNow);

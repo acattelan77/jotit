@@ -123,19 +123,6 @@ dialog { color: var(--ink); background: var(--surface); border: 1px solid var(--
 dialog::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); backdrop-filter: blur(2px); }
 dialog h2 { margin-top: 0; font-size: 18px; font-weight: 500; letter-spacing: -.3px; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-#navigationDialog { width: 620px; max-width: 94vw; padding: 0; overflow: hidden; }
-.navigation-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 20px 10px; }
-.navigation-heading h2 { font-size: 12px; margin: 0; color: var(--muted-soft); letter-spacing: 0; }
-#navigationQuery { display: block; width: calc(100% - 40px); margin: 0 20px; padding: 10px 0; border: 0; border-radius: 0; background: transparent; font-size: 18px; letter-spacing: -.3px; outline-offset: 0; }
-#navigationQuery:focus-visible { outline: 0; }
-#navigationDialog:focus-within { border-color: var(--accent); }
-#navigationStatus { color: var(--muted-soft); font-size: 10px; margin: 8px 20px 12px; }
-#navigationResults { max-height: 46dvh; overflow: auto; padding: 4px 8px; border-top: 1px solid var(--border); }
-#navigationResults button { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 10px 12px; background: transparent; }
-#navigationResults button[aria-selected=true] { background: var(--accent-faint); color: var(--accent); }
-#navigationResults span, #navigationResults small { display: block; overflow-wrap: anywhere; }
-#navigationResults small { color: var(--muted-soft); font-size: 11px; margin-top: 3px; }
-.navigation-help { margin: 0; padding: 12px 20px; color: var(--muted-soft); font-size: 10px; border-top: 1px solid var(--border); background: var(--bg); }
 #replacementDialog, #recoveryDialog { width: 760px; max-width: 94vw; max-height: 85dvh; }
 #replacementDiffDialog { width: 1100px; max-width: 94vw; }
 #replacementDiff { height: 60dvh; overflow: auto; }

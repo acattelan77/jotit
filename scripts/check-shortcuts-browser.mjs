@@ -29,7 +29,7 @@ try {
   await page.waitForSelector("#shortcutDialog[open] .shortcut-row");
   const rows = await page.locator(".shortcut-row dt").allTextContents();
   assert.ok(rows.includes("Bold") && rows.includes("Export note"), "lists confirmed keys");
-  assert.ok(!rows.includes("Heading"), "proposed keys stay out of the list until confirmed");
+  assert.ok(rows.includes("Heading") && await page.locator(".shortcut-row kbd.is-new").count() > 5, "new keys are listed and marked");
   if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, "panel-shortcuts.png") });
   await page.getByRole("button", { name: "Test keys" }).click();
   await page.waitForSelector(".probe-row");
@@ -46,6 +46,65 @@ try {
   assert.equal(await page.locator("#shortcutDialog").evaluate(dialog => dialog.open), false);
   assert.equal(await page.evaluate(() => document.activeElement?.id), "shortcutsBtn", "focus returns to the trigger");
 
+  // Panel bindings.
+  const focused = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.className || "");
+  const note = page.locator("#notes .cm-content");
+  await page.keyboard.press("ControlOrMeta+Shift+1");
+  assert.equal(await focused(), "meetingName", "Mod+Shift+1 goes to the title");
+  await page.keyboard.press("ControlOrMeta+Shift+2");
+  assert.match(await focused(), /cm-content/, "Mod+Shift+2 goes to the note");
+  await page.keyboard.type("item");
+  await page.keyboard.press("ControlOrMeta+Shift+8");
+  assert.match(await note.textContent(), /^- item/, "Mod+Shift+8 makes a bullet");
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("ControlOrMeta+E");
+  assert.match(await note.textContent(), /`/, "Mod+E makes inline code");
+  assert.equal(await page.locator('[data-format="ul"]').getAttribute("title"), process.platform === "darwin" ? "Bullet list (⇧⌘8)" : "Bullet list (Ctrl+Shift+8)");
+  await page.keyboard.press("ControlOrMeta+/");
+  await page.waitForSelector("#shortcutDialog[open]");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ControlOrMeta+Shift+P");
+  await page.waitForSelector("#navigationDialog[open]");
+  assert.ok(await page.locator("#navigationResults kbd").count() > 3, "palette rows show keys");
+  await page.keyboard.type("note title");
+  await page.keyboard.press("Enter");
+  assert.equal(await focused(), "meetingName", "palette runs Go to note title");
+
+  // Date picker keys.
+  await page.click("#openDatePicker");
+  const month = await page.locator("#dateMonth").textContent();
+  await page.keyboard.press("PageDown");
+  assert.notEqual(await page.locator("#dateMonth").textContent(), month, "PageDown shows the next month");
+  assert.match(await focused(), /date-picker__day/, "focus stays on a day");
+  await page.keyboard.press("t");
+  assert.equal(await page.locator("#dateMonth").textContent(), month, "T returns to today");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.getElementById("openDatePicker").getAttribute("aria-expanded") === "false");
+  assert.equal(await focused(), "openDatePicker", "Enter closes the picker and returns focus");
+
+  // Library list: one tab stop, arrows, pin, Escape.
+  await page.evaluate(async () => {
+    for (const [id, title, updatedAt] of [["a", "Alpha", 3], ["b", "Bravo", 2], ["c", "Charlie", 1]]) {
+      await NoteLibrary.putEntry({ id, title, notes: `${title} body`, meetingDate: "", createdAt: updatedAt, updatedAt, pageHistory: [] });
+    }
+  });
+  await page.click("#libraryToggleBtn");
+  await page.waitForSelector(".library-row");
+  assert.equal(await focused(), "librarySearch");
+  await page.keyboard.press("ArrowDown");
+  const rowTitle = () => page.evaluate(() => document.activeElement.closest(".library-row")?.querySelector(".library-row__title")?.textContent);
+  const first = await rowTitle();
+  assert.ok(first, "ArrowDown from search enters the list");
+  await page.keyboard.press("ArrowDown");
+  const second = await rowTitle();
+  assert.notEqual(second, first, "ArrowDown moves to the next note");
+  assert.equal(await page.locator(".library-row [tabindex='0']").count(), 1, "the list is one tab stop");
+  await page.keyboard.press("p");
+  await page.waitForFunction(title => document.querySelector(".library-row.is-pinned .library-row__title")?.textContent === title, second);
+  assert.equal(await rowTitle(), second, "focus stays on the pinned note");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.getElementById("libraryView").hidden);
+
   await page.goto(`${base}/editor.html`);
   await page.waitForSelector("#editor .cm-content");
   await page.evaluate(() => document.getElementById("openShortcuts").click());
@@ -55,6 +114,15 @@ try {
   await page.getByRole("button", { name: "Test keys" }).click();
   await page.keyboard.press("F2");
   assert.equal(await page.locator(".probe-row.is-received").count(), 1);
+  await page.keyboard.press("Escape");
+  await page.locator("#editor .cm-content").click();
+  await page.keyboard.press("ControlOrMeta+Shift+V");
+  assert.equal(await page.locator("#togglePreview").getAttribute("aria-pressed"), "true", "Mod+Shift+V toggles preview");
+  await page.keyboard.press("ControlOrMeta+Shift+V");
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("?");
+  await page.waitForSelector("#shortcutDialog[open]");
+  await page.keyboard.press("Escape");
   assert.deepEqual(errors, []);
   console.log("Shortcut dialog and key test checks passed.");
 } finally {
