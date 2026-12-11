@@ -17,8 +17,8 @@
   --surface: #ffffff;
   --surface-muted: #e9eef5;
   --surface-ghost: #e9eef5;
-  --surface-ghost-hover: #d4e4fe;
-  --surface-ghost-active: #c6d5ef;
+  --surface-ghost-hover: #e6e8ec;
+  --surface-ghost-active: #d8dade;
 
   /* Text and icons */
   --ink: #191c1f;
@@ -31,23 +31,23 @@
   --placeholder: rgba(66, 71, 77, 0.62);
 
   /* Accent */
-  --accent: #0856cf;
-  --accent-strong: #0040a1;
-  --accent-soft: #d4e4fe;
-  --accent-faint: #eaf1ff;
+  --accent: #191c1f;
+  --accent-strong: #000000;
+  --accent-soft: #ffe171;
+  --accent-faint: #fff0c4;
 
   /* Borders and focus */
   --border: #d5dae1;
   --border-soft: #e6e8ec;
   --border-hover: #c1c7ce;
-  --border-focus: #0856cf;
+  --border-focus: #191c1f;
 
   /* Inverse, content and status */
   --tooltip-bg: #2d3134;
   --tooltip-ink: #eff1f5;
-  --link: #0856cf;
-  --code-bg: #eaf1ff;
-  --code-ink: #0856cf;
+  --link: #625100;
+  --code-bg: #eceef2;
+  --code-ink: #2d3134;
   --pre-bg: #eceef2;
   --highlight-bg: #f2e580;
 
@@ -60,9 +60,10 @@
   --warning: #ab501e;
 
   /* Primary button */
-  --primary-bg: #0856cf;
-  --primary-ink: #ffffff;
-  --primary-border: #0856cf;
+  --primary-bg: #fad100;
+  --primary-ink: #221b00;
+  --primary-border: #e9c400;
+  --primary-hover: #e9c400;
   /* @end-generated-tokens */
 
   /* Elevation, shape and type are hand-written. */
@@ -81,6 +82,10 @@
   --font-sans: "Roboto", "Google Sans Text", -apple-system, BlinkMacSystemFont,
     "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+  /* Reading face for note content only (ADR-0028); interface text stays Roboto. */
+  --font-reading: "Literata", Georgia, "Times New Roman", serif;
+  /* Brand signature: a marker-tip pill, used only by New note and Save file. */
+  --shape-signature: 18px 18px 18px 6px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -92,8 +97,8 @@
     --surface: #272a2d;
     --surface-muted: #323538;
     --surface-ghost: #323538;
-    --surface-ghost-hover: #38485d;
-    --surface-ghost-active: #445369;
+    --surface-ghost-hover: #393c3f;
+    --surface-ghost-active: #44474a;
 
     /* Text and icons */
     --ink: #e1e2e6;
@@ -106,23 +111,23 @@
     --placeholder: rgba(153, 158, 165, 0.65);
 
     /* Accent */
-    --accent: #b2c5ff;
-    --accent-strong: #dae2ff;
-    --accent-soft: #38485d;
-    --accent-faint: #2d3c51;
+    --accent: #fad100;
+    --accent-strong: #ffe171;
+    --accent-soft: #554600;
+    --accent-faint: #393c3f;
 
     /* Borders and focus */
     --border: #42474d;
     --border-soft: #2d3134;
     --border-hover: #656b71;
-    --border-focus: #b2c5ff;
+    --border-focus: #fad100;
 
     /* Inverse, content and status */
     --tooltip-bg: #e1e2e6;
     --tooltip-ink: #2d3134;
-    --link: #b2c5ff;
-    --code-bg: #2d3c51;
-    --code-ink: #b2c5ff;
+    --link: #fad100;
+    --code-bg: #323538;
+    --code-ink: #e1e2e6;
     --pre-bg: #323538;
     --highlight-bg: #4f4800;
 
@@ -135,9 +140,10 @@
     --warning: #ffb693;
 
     /* Primary button */
-    --primary-bg: #b2c5ff;
-    --primary-ink: #002b72;
-    --primary-border: #b2c5ff;
+    --primary-bg: #fad100;
+    --primary-ink: #221b00;
+    --primary-border: #e9c400;
+    --primary-hover: #ffe171;
     /* @end-generated-tokens */
 
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.55),
@@ -168,4 +174,21 @@
   font-weight: 700;
   font-display: swap;
   src: url("fonts/Roboto-700.ttf") format("truetype");
+}
+
+/* Literata (SIL OFL 1.1, fonts/Literata-OFL.txt), Latin subset, variable weight. */
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/Literata-latin-wght.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/Literata-latin-wght-italic.woff2") format("woff2");
 }

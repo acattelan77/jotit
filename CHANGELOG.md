@@ -7,6 +7,13 @@ and `docs/handoffs/log/`.
 
 ## [Unreleased]
 
+### Changed
+
+- New look for 2.0 (provisional): marker-yellow main actions and selection
+  with dark ink text, the Literata reading font for note content, and a
+  marker-tip shape on New note and Save file. Markdown markup in the editors
+  follows the same colours in light and dark.
+
 ### Fixed
 
 - The full editor and its dialogs now render at the intended 13px Roboto scale.

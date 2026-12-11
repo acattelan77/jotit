@@ -19,7 +19,10 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// Seeds. The primary seed is Chrome's Material 3 blue. HCT keeps one hue per
+// Seeds. Jot it! 2.0 brand (ADR-0028): marker yellow with dark ink. The marker
+// seed drives primary actions, selection and state fills; ink text stays on the
+// neutral palette so yellow is never used as text on a light surface. The
+// primary seed is Chrome's Material 3 blue, kept for hue harmonization. HCT keeps one hue per
 // palette, but Chrome's light blues sit at a cooler hue than its #0b57d0, so
 // tonal containers come from Chrome's own container blue, and neutrals from
 // Chrome's divider grey — otherwise both pick up the primary's violet cast.
@@ -28,13 +31,14 @@ export const SEEDS = {
   neutral: "#dadce0",
   container: "#d3e3fd",
   highlight: "#fef08a",
+  marker: "#ffd60a",
   success: "#1e8e3e",
   warning: "#b06000",
 };
 
 // [light, dark] as `<palette><tone>`, optionally `@<alpha%>`.
 // Palettes: P primary, S secondary, N neutral, V neutral variant, E error,
-// H highlight, G success, W warning. The M3 role each pair corresponds to is
+// H highlight, Y marker (brand), G success, W warning. The M3 role each pair corresponds to is
 // noted where there is one.
 const ROLES = [
   ["Surfaces", [
@@ -43,8 +47,8 @@ const ROLES = [
     ["surface", "N100", "N17"], // surfaceContainerLowest / High
     ["surface-muted", "V94", "N22"],
     ["surface-ghost", "V94", "N22"],
-    ["surface-ghost-hover", "S90", "S30"], // secondaryContainer
-    ["surface-ghost-active", "S85", "S35"],
+    ["surface-ghost-hover", "N92", "N25"], // onSurface state layer
+    ["surface-ghost-active", "N87", "N30"],
   ]],
   ["Text and icons", [
     ["ink", "N10", "N90"], // onSurface
@@ -57,23 +61,23 @@ const ROLES = [
     ["placeholder", "V30@62", "V65@65"],
   ]],
   ["Accent", [
-    ["accent", "P40", "P80"], // primary
-    ["accent-strong", "P30", "P90"],
-    ["accent-soft", "S90", "S30"], // primaryContainer, at Chrome's container hue
-    ["accent-faint", "S95", "S25"], // selected rows, info banners
+    ["accent", "N10", "Y85"], // ink on light, marker on dark: never yellow text on white
+    ["accent-strong", "N0", "Y90"],
+    ["accent-soft", "Y90", "Y30"], // primaryContainer: marker tint
+    ["accent-faint", "Y95", "N25"], // selected rows, active line: neutral in dark, where low marker tones turn olive
   ]],
   ["Borders and focus", [
     ["border", "V87", "V30"],
     ["border-soft", "N92", "N20"],
     ["border-hover", "V80", "V45"], // outlineVariant
-    ["border-focus", "P40", "P80"],
+    ["border-focus", "N10", "Y85"],
   ]],
   ["Inverse, content and status", [
     ["tooltip-bg", "N20", "N90"], // inverseSurface
     ["tooltip-ink", "N95", "N20"], // inverseOnSurface
-    ["link", "P40", "P80"],
-    ["code-bg", "S95", "S25"],
-    ["code-ink", "P40", "P80"],
+    ["link", "Y35", "Y85"],
+    ["code-bg", "N94", "N22"],
+    ["code-ink", "N20", "N90"],
     ["pre-bg", "N94", "N22"],
     ["highlight-bg", "H90", "H30"],
   ]],
@@ -86,9 +90,10 @@ const ROLES = [
     ["warning", "W45", "W80"],
   ]],
   ["Primary button", [
-    ["primary-bg", "P40", "P80"],
-    ["primary-ink", "P100", "P20"], // onPrimary
-    ["primary-border", "P40", "P80"],
+    ["primary-bg", "Y85", "Y85"], // marker fill in both themes
+    ["primary-ink", "Y10", "Y10"], // dark ink on marker
+    ["primary-border", "Y80", "Y80"],
+    ["primary-hover", "Y80", "Y90"],
   ]],
 ];
 
@@ -115,6 +120,7 @@ export async function createPalettes() {
     V: TonalPalette.fromHueAndChroma(neutral.hue, neutral.chroma * 1.5),
     E: TonalPalette.fromHueAndChroma(25, 84), // M3's standard error palette
     H: TonalPalette.fromInt(argbFromHex(SEEDS.highlight)), // content colour: not harmonized
+    Y: TonalPalette.fromInt(argbFromHex(SEEDS.marker)), // brand colour: not harmonized
     G: harmonized(SEEDS.success),
     W: harmonized(SEEDS.warning),
   };
