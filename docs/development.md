@@ -6,6 +6,7 @@ Use the locked dependencies and existing build:
 
 ```sh
 npm ci
+npm run lint
 npm run build
 npm test
 npm run test:browser
@@ -20,6 +21,15 @@ Build boundaries and module ownership live in [architecture](architecture.md).
 `.playwright-cli/`, OS metadata and local agent settings are ignored, not source.
 Do not delete shared tooling caches or browser profiles outside this repository
 as part of ordinary repository cleanup.
+
+## Source hygiene
+
+`.editorconfig` defines two-space indentation, LF and final newlines.
+`npm run lint` checks maintained source whitespace, JavaScript syntax and JSON
+without new dependencies. It includes new unignored files and excludes generated
+bundles, upstream notices and historical docs/mockups (ADR-0037). This is a
+syntax/hygiene check, not semantic linting. Keep formatting PRs separate from
+behaviour changes.
 
 ## Verification
 

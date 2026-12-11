@@ -8,21 +8,35 @@ const extensionOrigin = chrome.runtime.getURL("");
 let worker = null, sequence = 0;
 const pending = new Map(); // worker request id -> { port, id }
 
-const send = (port, message) => { try { port.postMessage(message); } catch {} };
+const send = (port, message) => {
+  try {
+    port.postMessage(message);
+  } catch {}
+};
+
 function stopWorker() {
-  worker?.terminate(); worker = null;
-  for (const { port, id } of pending.values()) send(port, { id, error: STOPPED });
+  worker?.terminate();
+  worker = null;
+  for (const { port, id } of pending.values()) {
+    send(port, { id, error: STOPPED });
+  }
   pending.clear();
 }
+
 function ensureWorker() {
   if (worker) return worker;
   worker = new Worker("./editor/dist/writing-worker.js", { type: "module" });
   worker.addEventListener("message", ({ data }) => {
     const request = pending.get(data?.id);
     if (!request) return;
-    if (data.progress) { send(request.port, { id: request.id, progress: data.progress }); return; }
+    if (data.progress) {
+      send(request.port, { id: request.id, progress: data.progress });
+      return;
+    }
     pending.delete(data.id);
-    send(request.port, data.error ? { id: request.id, error: data.error } : { id: request.id, result: data.result });
+    send(request.port, data.error
+      ? { id: request.id, error: data.error }
+      : { id: request.id, result: data.result });
   });
   worker.addEventListener("error", stopWorker);
   worker.addEventListener("messageerror", stopWorker);
@@ -32,10 +46,17 @@ function ensureWorker() {
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== PORT_NAME) return;
   // Only the extension's own pages, never content scripts on web pages.
-  if (port.sender?.id !== chrome.runtime.id || !String(port.sender?.url || "").startsWith(extensionOrigin)) { port.disconnect(); return; }
+  if (port.sender?.id !== chrome.runtime.id ||
+      !String(port.sender?.url || "").startsWith(extensionOrigin)) {
+    port.disconnect();
+    return;
+  }
   port.onMessage.addListener(message => {
     if (!message || typeof message !== "object" || !Number.isInteger(message.id)) return;
-    if (message.command === "stop") { stopWorker(); return; }
+    if (message.command === "stop") {
+      stopWorker();
+      return;
+    }
     const id = ++sequence;
     pending.set(id, { port, id: message.id });
     ensureWorker().postMessage({ id, command: message.command, payload: message.payload || {} });
@@ -43,6 +64,8 @@ chrome.runtime.onConnect.addListener(port => {
   port.onDisconnect.addListener(() => {
     // The page went away: its answers have nowhere to go. Work already
     // running finishes in the worker, which stays loaded for other pages.
-    for (const [id, request] of pending) if (request.port === port) pending.delete(id);
+    for (const [id, request] of pending) {
+      if (request.port === port) pending.delete(id);
+    }
   });
 });
