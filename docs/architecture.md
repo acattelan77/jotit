@@ -16,6 +16,7 @@ CodeMirror and ship as separate local bundles under
 | Service worker (background) | `background.js` | Event-driven; Chrome can kill and respawn it at any time. Only `debugEnabled` survives respawn (reloaded from storage); `detachedWindows`, `openPanelTabs`, `debugLogs` are in-memory and lost. See [Known fragility](#known-fragility). |
 | Side panel document | `sidepanel.html`, `sidepanel.js`, `panel/*.mjs`, `lib/note-utils.js`, `note-library.js` | Loaded either docked (`chrome.sidePanel`) or as a standalone popup window (`chrome.windows.create`) pointed at the same `sidepanel.html?standalone=1&...`. `NoteUtils` and `NoteLibrary` are classic-script globals loaded before the module entry point; `sidepanel.js` and `panel/*.mjs` are native ES modules. The two presentation modes branch via `isStandalone` (URL search param). The document imports `editor/dist/note-editor.js` for its writing surface. |
 | Content script | `content-selection.js` | Registered by background with `chrome.scripting.registerContentScripts` only for the http(s) origins the user granted through **Page selections** ([ADR-0026](decisions/0026-optional-page-access.md)), `allFrames`, `document_idle`. Also injected on demand via `chrome.scripting.executeScript` into granted tabs when a `PING_SELECTION` probe gets no response (pages loaded before the grant, install or update). |
+| Offscreen document | `offscreen.html`, `offscreen.js` | Created on demand by background (`chrome.offscreen`, reason `WORKERS`) when a page first uses the writing tools ([ADR-0031](decisions/0031-offscreen-writing-model-and-context-menu.md)). Hosts the single `editor/dist/writing-worker.js` and relays the worker protocol to pages over `jotit-writing` ports. Holds no notes or settings. |
 | Standalone window | (no separate file) | Not a traditional `default_popup` — the manifest declares none. The "standalone window" is a `chrome.windows.create({type:"popup"})` loading `sidepanel.html`, functionally a second presentation of the side panel document. |
 
 ## Message passing
@@ -26,6 +27,8 @@ types (all handled centrally in background.js):
 
 | Type | Sender → Receiver | Purpose |
 |---|---|---|
+| `WRITING_HOST_ENSURE` | panel/editor → background | Create the offscreen writing host if it does not exist ([ADR-0031](decisions/0031-offscreen-writing-model-and-context-menu.md)). Extension pages only. |
+| `RUN_WRITING_COMMAND {action, pageUrl}` | background → panel/editor (broadcast) | Right-click writing command on an extension page. The document whose path matches `pageUrl` and that has focus runs it on its selection or note. |
 | `DETACH_AND_OPEN {tabId}` | panel → background | Full detach: disable docked panel, open standalone window. |
 | `REGISTER_DETACH_WINDOW {tabId, windowId}` | panel → background | Record tab↔window mapping for auto-reattach on window close. |
 | `PANEL_OPEN {tabId}` / `PANEL_OPEN_ACTIVE` / `PANEL_CLOSE {tabId, windowId?}` | panel → background | Track which tabs have a visible panel (`openPanelTabs` Set). `PANEL_OPEN*` also flushes a command queued while the panel was opening. `PANEL_CLOSE` with a matching detached `windowId` removes its auto-reattach mapping when switching to the workspace. |
@@ -93,9 +96,13 @@ block with the clickable source link as its own paragraph directly below the
 block, at the last known caret position.
 
 ### Sending a selection via the browser context menu
-Right-clicking selected page text offers **Send selection to Jot it!**
-(`chrome.contextMenus`, registered on install/update with
-`contexts: ["selection"]`). The click lands in background's
+Right-clicking selected page text offers a **Jot it!** submenu with **Send
+selection to Jot it!** and the writing tools (`chrome.contextMenus`, items
+generated from `lib/writing-commands.js` on install/update; web pages use
+`contexts: ["selection"]`, ADR-0031). A writing tool sends the same payload
+with an `action` field; the panel then opens its writing review on the plain
+selection text (Copy, Add to note) instead of inserting it. Nothing is written
+back to the page. The click lands in background's
 `contextMenus.onClicked`, which trims/truncates the text (4000 chars, same
 cap as the content-script path) and probes for a live panel document with a
 `CONTEXT_MENU_SELECTION` message. Probing is deliberate: the in-memory
@@ -353,7 +360,7 @@ module that owns it; coordination across features stays in `sidepanel.js`.
 
 ## Permissions (manifest.json)
 
-`sidePanel`, `storage`, `downloads`, `tabs`, `scripting`, `contextMenus`, plus
+`sidePanel`, `storage`, `downloads`, `tabs`, `scripting`, `contextMenus`, `offscreen`, plus
 `optional_host_permissions: ["http://*/*", "https://*/*"]`, requested only from
 the panel's **Page selections** checkbox
 ([ADR-0026](decisions/0026-optional-page-access.md)). Each maps to a specific
@@ -361,8 +368,10 @@ runtime need — see the permission table in
 [ADR-0001](decisions/0001-static-unbundled-extension.md) if you're
 considering adding or removing one; permission changes need a Chrome Web
 Store review justification, don't add one speculatively. `contextMenus`
-backs the "Send selection to Jot it!" right-click item (see
+backs the Jot it! right-click submenu (see
 [Sending a selection via the browser context menu](#sending-a-selection-via-the-browser-context-menu)).
+`offscreen` hosts the optional writing model in one document shared by the
+panel, the editor and the menu ([ADR-0031](decisions/0031-offscreen-writing-model-and-context-menu.md)).
 
 ## Design system reference
 
@@ -403,7 +412,9 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `editor/documents.mjs` | Document model, new-file type/name validation, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
 | `editor/storage.mjs` | IndexedDB session/inbox, productivity-library and atomic project transactions; ordered snapshot writer |
 | `editor/writing-tools.mjs`, `editor/writing-proposals.mjs` | Local-writing dialog, source capture, read-only proposal comparison, guarded acceptance, prompts and passage grouping |
-| `editor/writing-client.mjs`, `editor/writing-worker.mjs`, `editor/writing-model-config.mjs` | Cancelable worker RPC, pinned SmolLM3 configuration, gated model-data downloads and local WebGPU inference |
+| `editor/writing-client.mjs`, `editor/writing-worker.mjs`, `editor/writing-model-config.mjs` | Cancelable RPC to the offscreen host over a runtime port, pinned SmolLM3 configuration, gated model-data downloads and local WebGPU inference |
+| `offscreen.html`, `offscreen.js` | Offscreen host: one writing worker shared by all pages, request relay by port and id (ADR-0031) |
+| `lib/writing-commands.js`, `lib/word-diff.mjs`, `panel/writing-review.mjs` | Writing command list, menu items and featured/experimental status; word diff; the side panel's compact writing review |
 | `editor/writing-preservation.mjs` | Existing Markdown parser → link/code inventories; structural proposal checks used before review acceptance and again when applying |
 | `editor/markdown-preview.mjs` | Existing Markdown parser → bounded safe DOM model; validated links/images |
 | `editor/snippets.mjs` | Local snippet/template validation and library UI; existing CodeMirror placeholders |
@@ -601,12 +612,21 @@ system end delimiter, empty-thinking assistant history prefix and
 thinking protocol block is removed from reviewed output; substantive commentary
 is retained. CSP adds only `wasm-unsafe-eval`; scripts remain self-only.
 
-The workspace creates no worker/model on startup. Opening the dialog performs a
-cache lookup; loading/downloading occurs only on the explicit model button.
+Since [ADR-0031](decisions/0031-offscreen-writing-model-and-context-menu.md) the
+worker runs in the offscreen document, not in the editor page. Pages use
+`createWritingClient()`, which asks background for the host and connects a
+`jotit-writing` port; the host maps each page's request ids to its own worker
+ids and drops replies for pages that disconnected. The side panel reaches the
+same client and review helpers through `editor/dist/note-editor.js`, and
+`panel/writing-review.mjs` owns its compact review.
+
+No page creates the host or the model on startup. Opening the dialog or a
+review performs a cache lookup; loading/downloading occurs only on an explicit
+model button, or on a writing command when the model is already downloaded.
 Client/worker messages are `{id, command, payload}`; commands are `status`,
 `load {download}`, `generate {action, language, text}`, and `remove`. Replies are
-`{id, result}` or `{id, error}`; load emits `{id, progress}`. Cancellation terminates
-the worker and rejects all pending requests. Timers and request IDs discard late results.
+`{id, result}` or `{id, error}`; load emits `{id, progress}`. Cancellation (`stop`) terminates
+the shared worker and rejects all pending requests, from every page. Timers and request IDs discard late results.
 
 WebLLM uses Cache Storage scopes `webllm/model`, `webllm/config`, `webllm/wasm`.
 These are separate from notes/recovery IndexedDB. In the worker, both fetch and
@@ -615,5 +635,5 @@ under the pinned model revision are allowed. Remote data fetches are enabled onl
 inside explicit downloading; credentials/referrers are omitted. CDN redirects
 serve the weight bytes. Generation operates on loaded memory with network disabled.
 Proposals stay in memory until accepted through the normal editor transaction.
-No background message, note storage schema or cloud inference path is added.
+No note storage schema or cloud inference path is added.
 Behavior and bounds live in [local-writing-tools.md](specs/local-writing-tools.md).

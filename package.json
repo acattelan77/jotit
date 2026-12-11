@@ -9,7 +9,8 @@
     "package": "node scripts/package-release.mjs",
     "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs && node scripts/check-roadmap-browser.mjs && node scripts/check-writing-browser.mjs && node scripts/check-writing-menu-browser.mjs",
     "test:writing-model": "node scripts/evaluate-writing.mjs",
-    "preview:writing": "node scripts/preview-writing-tools.mjs"
+    "preview:writing": "node scripts/preview-writing-tools.mjs",
+    "eval:writing": "node scripts/writing-eval/run.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
