@@ -200,6 +200,10 @@ dialog h2 { margin-top: 0; font-size: 18px; font-weight: 500; letter-spacing: -.
 .project-folder-bar { display: flex; align-items: center; gap: 16px; padding: 4px 16px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted-soft); }
 .project-folder-bar select { max-width: 240px; padding: 2px 6px; }
 #projectDialog { width: min(760px, calc(100vw - 24px)); }
+@media (min-width: 601px) {
+  .project-manager-grid > .manager-fields { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .project-list-field .ds-list { flex: 1; height: 0; max-height: none; }
+}
 @media (max-width: 700px) { .project-button { width: 32px; padding: 7px; flex-shrink: 0; } #activeProjectName { display: none; } .project-folder-bar > span { display: none; } }
 
 @media (max-width: 800px) {
