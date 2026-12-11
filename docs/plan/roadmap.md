@@ -9,44 +9,29 @@ change.
 
 ## Now
 
-Version 2.1.1 preparation in PR #34: single-pane
-full-tab prose uses browser page scrolling with sticky controls and preserved
-recovery; Snippets and templates has a 12px gap below Saved items and a matching
-New item button width. See [ADR-0042](../decisions/0042-page-scrolling-for-notes.md)
-and the [handoff](../handoffs/log/2026-12-11-0053-page-scroll-and-snippet-spacing.md).
-The owner authorized merging #34, aligning local/GitHub main and generating the
-new installer. CI passed on the UI implementation; versioned release checks and
-publication are now in progress.
+Version [2.1.1](https://github.com/acattelan77/jotit/releases/tag/v2.1.1) is
+published on GitHub and verified against the local installer. PR #34 is merged;
+local main is aligned with origin. Chrome Web Store submission remains separate.
 
+This release delivers browser page scrolling for single-pane full-tab prose,
+with sticky controls and preserved recovery, plus the Saved items/New item gap
+in Snippets and templates. [ADR-0042](../decisions/0042-page-scrolling-for-notes.md)
+and the interface spec own the behavior. Projects, macros and folder replacement
+remain secondary workspace capabilities; AI removal from 2.1.0 remains in force.
 
-Version [2.1.0](https://github.com/acattelan77/jotit/releases/tag/v2.1.0) is
-published on GitHub and verified against the local installer. The owner accepted removing
-experimental AI writing and explicitly retained the full-tab editor and all
-other features. Projects, macros and folder replacement remain secondary
-workspace capabilities. [ADR-0041](../decisions/0041-remove-experimental-ai-writing.md)
-records the removed dependency/runtime/permissions and superseded decisions.
-Local/GitHub alignment is complete: PR #33 is merged, tag `v2.1.0` and its
-installer are published, and local main matches origin. Chrome Web Store
-submission remains separate.
+Release checks passed: reproducible build, lint (97 files), 216 unit tests and
+all eight browser drivers against the extracted 49-file installer. PR CI, current
+main CI and the release workflow passed. Downloaded runtime files match the tag,
+local source and tested installer; the local ZIP also matches the published asset.
+A test-only follow-up replaced a forced row-export click with normal hover/click
+interaction after post-merge CI exposed a visibility/render race.
+See the [publication handoff](../handoffs/log/2026-12-11-0054-github-2-1-1-installer.md).
 
-The preceding active-note deletion and export collision fixes are included;
-see Resolved below. Notes, library, recovery, preferences, file/folder workflows,
-preview/writing width, shortcuts and backup retain their storage and behavior.
-The 2.0.2 review and positioning evidence remains in
-[feature inventory](../review/feature-inventory.md),
-[user review](../review/user-review.md) and
-[positioning/MVP](../positioning-and-mvp.md), with 2.1.0 follow-up notes.
-
-Completed release checks: clean locked install, rebuilt committed assets, source
-hygiene (97 files), 216 unit tests and all eight browser drivers against the
-freshly extracted 49-file runtime ZIP. GitHub CI and the release workflow passed;
-the downloaded installer matches every local/tag runtime file. See the
-[publication handoff](../handoffs/log/2026-12-11-0052-align-github-2-1-0.md). Native browser
-menus, permission/file dialogs, physical keys, public screenshots, Store URL and
-project/remaining asset-license decisions remain separate launch checks.
-[GO_LIVE_PLAN.md](../../GO_LIVE_PLAN.md) and
-[release checklist](../../RELEASE_CHECKLIST.md) own those gates. Earlier 2.0
-release/evaluation history remains in ADRs, handoffs and the changelog.
+Native browser menus, permission/file dialogs, physical keys, public screenshots,
+Store URL and project/remaining asset-license decisions remain separate launch
+checks. [GO_LIVE_PLAN.md](../../GO_LIVE_PLAN.md) and the
+[release checklist](../../RELEASE_CHECKLIST.md) own those gates. Earlier review,
+release and evaluation evidence remains in the linked handoffs and changelog.
 
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)
