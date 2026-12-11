@@ -5,18 +5,41 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
-## [Unreleased]
+## [2.0.0] — unreleased, review build
 
-### Changed
+The date is set when `v2.0.0` is tagged. Items marked provisional are
+confirmed or changed in the 2.0 build review
+([docs/plan/v2-review-guide.md](docs/plan/v2-review-guide.md)).
 
+### Added
+
+- Keyboard first: every panel and editor action has a key or is in the
+  command palette, from one shared command list. The Keyboard shortcuts
+  dialog (Cmd/Ctrl+/ or ? in the panel) lists every key and has a Test keys
+  mode that shows which keys actually reach Jot it! on your computer. The
+  new panel and editor keys are provisional.
+- A Jot it! right-click menu. On a web page selection: Send selection to
+  Jot it!, Proofread, Reorganize and Shorten. In the side panel note and the
+  editor: Proofread, Reorganize and Shorten on the selected text. On web pages
+  the suggestion opens in the side panel to copy or add to your note; the
+  page itself is not changed.
+- Proofread, Reorganize and Shorten are also commands in the panel and editor
+  palettes. The panel shows Proofread changes word by word.
 - Choose the writing font for notes: Serif (default), Sans serif or
   Monospace, from the panel's Text size and font menu, the editor's status
   bar or the command palette. The choice is shared by the panel and the
   editor; code files always stay monospace.
+
+### Changed
+
 - New look for 2.0 (provisional): marker-yellow main actions and selection
   with dark ink text, the Literata reading font for note content, and a
   marker-tip shape on New note and Save file. Markdown markup in the editors
   follows the same colours in light and dark.
+- The panel, the editor and the right-click menu share one copy of the local
+  writing model, loaded once in a background extension page (new `offscreen`
+  permission). All three writing tools are labelled experimental until the
+  real-text evaluation runs.
 - The side panel footer is one row: word count, Text size (zoom now opens from
   this button), Save as and Save file. The "Markdown" label is gone.
 - The formatting bar no longer wraps on narrow panels or editor windows:
@@ -27,9 +50,18 @@ and `docs/handoffs/log/`.
   instead of yellow, so it is not mistaken for a highlight.
 - Select in the library is an icon button next to Import and Export all, and
   only shows when there are notes.
+- The side panel note drops the line-number gutter, the visible "Note title"
+  label and the dotted focus box; Lock title is a padlock toggle.
+- The empty library is centred, with an Import action.
+- In the editor, View menu toggles show a check when on, Delete actions in
+  dialogs sit apart on the left, the header has a labelled Commands button,
+  and the default project is called "No project".
 
 ### Fixed
 
+- Closing a detached window reattaches the docked panel, and page selections
+  still reach an open panel, after Chrome has put the extension's background
+  worker to sleep.
 - Text selections remain visible on the active line in both the sidebar and
   full editor, in light/dark mode and when the editor loses focus.
 - The full editor and its dialogs now render at the intended 13px Roboto scale.
@@ -43,14 +75,10 @@ and `docs/handoffs/log/`.
 - Library rows keep the pin with the other row actions, so titles align with
   the search field instead of leaving an empty gap.
 
-### Changed
+### Known limitations
 
-- The side panel note drops the line-number gutter, the visible "Note title"
-  label and the dotted focus box; Lock title is a padlock toggle.
-- The empty library is centred, with an Import action.
-- In the editor, View menu toggles show a check when on, Delete actions in
-  dialogs sit apart on the left, the header has a labelled Commands button,
-  and the default project is called "No project".
+- The writing tools have not been evaluated on real text yet and can change
+  meaning; review every suggestion before accepting or copying it.
 
 ## [1.18.0] — 2026-12-10
 

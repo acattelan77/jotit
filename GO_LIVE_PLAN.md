@@ -31,7 +31,10 @@ privacy disclosures, verified permissions, and a clean release package.
   - `downloads` for Markdown export.
   - `tabs` for active page title and URL context.
   - `scripting` for the selected-text helper in tabs opened before install.
-  - `contextMenus` for "Send selection to Jot it!".
+  - `contextMenus` for the Jot it! right-click menu (Send selection and the
+    writing tools).
+  - `offscreen` for the one hidden page that hosts the optional on-device
+    writing model (ADR-0031).
   - optional `http://*/*` and `https://*/*`, requested from **Page
     selections**, for selected-text capture on web pages and for downloading
     pasted web images at export (ADR-0026).

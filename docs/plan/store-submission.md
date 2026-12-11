@@ -7,7 +7,10 @@ against the manifest and `PRIVACY.md` before every submission.
 
 Audited against version 1.17.3 (commit `fa73b39`) on 2026-12-10 and updated
 for 1.18.0, which makes host access optional
-([ADR-0026](../decisions/0026-optional-page-access.md)).
+([ADR-0026](../decisions/0026-optional-page-access.md)). Rechecked for 2.0.0
+on 2026-12-11: new `offscreen` permission and right-click writing tools
+(ADR-0031), `tabs` kept (ADR-0032), panel state in session storage
+(ADR-0029), keyboard commands and writing font in the listing.
 
 ## Store risks found in the audit
 
@@ -34,8 +37,9 @@ for 1.18.0, which makes host access optional
 - `sidePanel`: the docked notes UI (`manifest.json` `side_panel`,
   `chrome.sidePanel.open/close/setOptions` in `sidepanel.js` and
   `editor/workspace.mjs`).
-- `storage`: draft, preferences, text zoom, pending context-menu selections
-  (`chrome.storage.local` and `chrome.storage.session`).
+- `storage`: draft, preferences, text zoom and writing font, pending
+  context-menu selections, and the tabs and detached windows that show
+  Jot it! (`chrome.storage.local` and `chrome.storage.session`).
 - `downloads`: Markdown and attachment export through Chrome Downloads
   (`panel/export-service.mjs`).
 - `tabs`: reading the active tab's title and URL for note context and
@@ -83,6 +87,7 @@ Write and save
   timestamp button.
 * Every note with real content is saved to a local library automatically.
   Search, pin, sort and filter notes by the current site.
+* Pick the writing font: serif, sans serif or monospace.
 * Export a note as a Markdown file with YAML frontmatter (date, time and the
   pages you visited), plus image attachments, ready for Obsidian and similar
   tools.
@@ -96,6 +101,10 @@ Capture from the page
 Keep writing in a full editor
 * Open the same note in a full-tab Markdown and text editor with preview,
   folders, search and replace, snippets and text tools.
+
+Use it from the keyboard
+* Every action has a shortcut or is one search away in the command palette.
+  Press ? in the panel to see them all.
 
 Optional local writing help (experimental)
 * Reorganize, proofread or shorten a passage with a small language model that
