@@ -66,6 +66,11 @@ const ROLES = [
     ["accent-soft", "Y90", "Y30"], // primaryContainer: marker tint
     ["accent-faint", "Y95", "N25"], // selected rows, active line: neutral in dark, where low marker tones turn olive
   ]],
+  ["Editor selection", [
+    ["editor-active-line", "N10@4", "N90@4"], // neutral 4% ink tint (ADR-0033); translucent so selections drawn beneath text stay visible
+    ["editor-selection", "Y80", "Y35"],
+    ["editor-selection-inactive", "Y85", "N30"],
+  ]],
   ["Borders and focus", [
     ["border", "V87", "V30"],
     ["border-soft", "N92", "N20"],

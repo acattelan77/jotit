@@ -26,6 +26,8 @@ and `docs/handoffs/log/`.
 
 ### Fixed
 
+- Text selections remain visible on the active line in both the sidebar and
+  full editor, in light/dark mode and when the editor loses focus.
 - The full editor and its dialogs now render at the intended 13px Roboto scale.
   Chrome shrinks text in extension pages to 75% by default, which made dialog
   buttons, labels and the Projects button about 10px.
