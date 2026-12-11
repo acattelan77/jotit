@@ -33,11 +33,14 @@ fix handoff and this PR handoff. No new structural decision or dependency.
 
 ## Left for next time
 
-Open as a draft PR against release/2.0; the other agent can mark it ready and
-merge when appropriate. Keep the regenerated theme copies and both bundles.
+Draft [PR #15](https://github.com/acattelan77/jotit/pull/15) targets `release/2.0`
+and is mergeable. The other agent can mark it ready and merge when appropriate.
+Keep the regenerated theme copies and both bundles.
 If the integration branch advances in shared theme/editor files, rebase or merge
 it and regenerate outputs instead of manually resolving minified bundles.
 
-The shared checkout is checked against the exact saved baseline before removing
-our old uncommitted patch; any concurrent modifications must be left intact.
+The shared checkout was checked against the exact saved hashes and base HEAD,
+then only our unchanged patch was removed. It is clean on its original `main`
+branch at `fa73b39`; no checkout/pull was performed there. Worktree location:
+`/Users/alessandrocattelan/.codex/worktrees/selection-visibility/jotit`.
 No installed browser extension, notes or published release is changed here.
