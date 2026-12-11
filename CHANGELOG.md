@@ -13,6 +13,16 @@ and `docs/handoffs/log/`.
   with dark ink text, the Literata reading font for note content, and a
   marker-tip shape on New note and Save file. Markdown markup in the editors
   follows the same colours in light and dark.
+- The side panel footer is one row: word count, Text size (zoom now opens from
+  this button), Save as and Save file. The "Markdown" label is gone.
+- The formatting bar no longer wraps on narrow panels or editor windows:
+  Inline code, Code block, Highlight and Insert timestamp move into a More
+  formatting menu, with their shortcuts shown.
+- Library and other pressed toggles use a neutral grey fill, so an open Library
+  no longer looks like the New note button. The current line is a faint grey
+  instead of yellow, so it is not mistaken for a highlight.
+- Select in the library is an icon button next to Import and Export all, and
+  only shows when there are notes.
 
 ### Fixed
 

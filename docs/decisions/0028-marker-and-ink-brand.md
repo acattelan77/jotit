@@ -1,6 +1,7 @@
 # 0028. Marker and ink brand on the Material 3 token system
 
-Status: Accepted, provisional until the 2.0 build review (amends 0016)
+Status: Accepted, provisional until the 2.0 build review (amends 0016; pressed
+states and the active line amended by [0033](0033-side-panel-layout-batch-b.md))
 Date: 2026-12-11
 
 ## Context

@@ -149,7 +149,8 @@ Blobs" deviation note for why that turned out to be unnecessary complexity.
 
 ### Multi-select and bulk delete
 
-- A "Select" toggle (`#libraryMultiSelectBtn`) switches every row from its
+- A "Select notes" icon toggle (`#libraryMultiSelectBtn`, after Import and
+  Export all, shown only when the library has notes) switches every row from its
   normal pin/Save/Delete controls to a checkbox, and shows a bulk-action bar
   with a live selected-count and Delete/Cancel. Deleting is one
   `window.confirm` for the whole batch (same "this only removes it from

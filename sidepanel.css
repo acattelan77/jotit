@@ -318,23 +318,39 @@ h1 {
 .note-image { display: inline-block; vertical-align: middle; }
 .note-image img { display: block; max-width: 180px; max-height: 96px; }
 
-.editor-stats {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-height: 30px;
-  padding: 6px 9px;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--muted-soft);
-  font-size: 12px;
-}
-
-.file-format { margin-right: auto; color: var(--muted-soft); font-size: 12px; }
-.note-counts { display: inline-flex; gap: 6px; white-space: nowrap; margin-right: auto; }
+/* ADR-0033: one footer row holds the counts, Text size and the save actions. */
+.note-counts { display: inline-flex; gap: 6px; min-width: 0; margin-right: auto; overflow: hidden; color: var(--muted-soft); font-size: 12px; white-space: nowrap; }
 .editor-stats__separator { color: var(--icon-muted); }
+.text-size { position: relative; flex-shrink: 0; }
+#textSizeBtn { width: 32px; height: 32px; }
+#textSizeBtn .icon { width: 18px; height: 18px; }
+#textSizeBtn[aria-expanded="true"] { background: var(--surface-ghost-active); color: var(--ink); }
+.text-size__menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: -48px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.text-size__menu[hidden] { display: none; }
+.text-size__label { color: var(--muted-soft); font-size: 12px; font-weight: 500; }
+.text-size__menu .editor-zoom button { min-width: 36px; height: 36px; font-size: 15px; }
+@media (max-width: 419px) {
+  .note-counts .editor-stats__separator, #characterCount { display: none; }
+}
+@media (max-width: 339px) {
+  #panelFileActions { gap: 2px; padding-inline: 8px; }
+  #saveAsBtn { padding-inline: 9px; }
+  #saveAsBtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #saveBtn { padding-inline: 12px; }
+}
 
 .library-view {
   display: flex;
@@ -1169,9 +1185,16 @@ body:not(.standalone) #attachWindow {
 }
 
 /* The note owns the writing surface; navigation and file actions stay separate. */
-.writing-action[aria-pressed="true"] { background: var(--accent-faint); color: var(--accent); }
+/* ADR-0033: Library is a view toggle, so pressed is a neutral selected state;
+   the marker tint stays with New note, the action. */
+.writing-action[aria-pressed="true"] { background: var(--surface-ghost-active); color: var(--ink); }
+.writing-action[aria-pressed="true"]:hover { background: var(--surface-ghost-active); color: var(--ink); }
+.icon-button[aria-pressed="true"], .icon-button.ghost[aria-pressed="true"] { background: var(--surface-ghost-active); color: var(--ink); }
+@media (max-width: 339px) {
+  #libraryToggleBtn { padding-inline: 9px; }
+  #libraryToggleBtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .library-view { padding: 10px 12px 12px; }
-.editor-stats { background: var(--surface); border-color: var(--border-soft); padding: 5px 12px; }
 .selection-capture { margin: 6px 12px; display: flex; flex-wrap: wrap; }
 .selection-capture__preview { flex: 1 1 100%; }
 .selection-capture__dismiss { margin-left: auto; }

@@ -139,20 +139,25 @@
           <div class="editor-stack">
             <div id="noteFormatting" class="formatting-toolbar" inert role="group" aria-label="Markdown formatting"></div>
             <div id="notes" class="editor" inert></div>
-            <div class="editor-stats">
-              <span class="note-counts">
-                <span id="wordCount">0 words</span>
-                <span class="editor-stats__separator" aria-hidden="true">·</span>
-                <span id="characterCount">0 characters</span>
-              </span>
-              <div id="editorZoom" class="editor-zoom" role="group" aria-label="Editor text zoom"></div>
-            </div>
           </div>
         </div>
       </section>
 
-      <footer id="panelFileActions" class="writing-file-actions" aria-label="File actions">
-        <span class="file-format">Markdown</span>
+      <footer id="panelFileActions" class="writing-file-actions" aria-label="Note status and file actions">
+        <span class="note-counts">
+          <span id="wordCount">0 words</span>
+          <span class="editor-stats__separator" aria-hidden="true">·</span>
+          <span id="characterCount">0 characters</span>
+        </span>
+        <div class="text-size">
+          <button id="textSizeBtn" class="ghost icon-button" type="button" aria-label="Text size" title="Text size" aria-haspopup="true" aria-expanded="false" aria-controls="textSizeMenu">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19 8.5 5h1L15 19M5 14h7.5M15 19l3.5-9h1l3.5 9M16.2 16h5.6"/></svg>
+          </button>
+          <div id="textSizeMenu" class="text-size__menu" role="group" aria-label="Text size" hidden>
+            <span class="text-size__label">Text size</span>
+            <div id="editorZoom" class="editor-zoom" role="group" aria-label="Editor text zoom"></div>
+          </div>
+        </div>
         <button id="saveAsBtn" class="writing-action" type="button" aria-label="Save as" title="Save as">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 21H3V3h15l3 3v4M7 3v6h10V3m-3 18 7-7-3-3-7 7-1 4z"/></svg>
           <span>Save as</span></button>
@@ -211,6 +216,23 @@
               <line x1="7" y1="3" x2="17" y2="3" />
             </svg>
           </button>
+          <button
+            id="libraryMultiSelectBtn"
+            class="ghost icon-button"
+            type="button"
+            aria-label="Select notes"
+            aria-pressed="false"
+            title="Select notes to delete several at once"
+            data-label="Select notes"
+            hidden
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="3" y="4" width="6" height="6" rx="1.5" />
+              <path d="m4.5 7 1.2 1.2L7.8 6" />
+              <rect x="3" y="14" width="6" height="6" rx="1.5" />
+              <path d="M13 7h8M13 17h8" />
+            </svg>
+          </button>
         </div>
         <div class="library-view__filters">
           <select id="librarySortSelect" class="library-view__sort" aria-label="Sort saved notes">
@@ -226,15 +248,6 @@
             title="Show only notes with a visited page from the current site"
           >
             This site
-          </button>
-          <button
-            id="libraryMultiSelectBtn"
-            class="library-filter-chip"
-            type="button"
-            aria-pressed="false"
-            title="Select multiple notes to delete at once"
-          >
-            Select
           </button>
         </div>
         <div id="libraryBulkBar" class="library-bulk-bar" hidden>

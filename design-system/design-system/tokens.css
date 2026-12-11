@@ -36,7 +36,7 @@
   --accent-faint: #fff0c4;
 
   /* Editor selection */
-  --editor-active-line: rgba(112, 93, 0, 0.08);
+  --editor-active-line: rgba(25, 28, 31, 0.04);
   --editor-selection: #e9c400;
   --editor-selection-inactive: #fad100;
 
@@ -113,7 +113,7 @@
     --accent-faint: #393c3f;
 
     /* Editor selection */
-    --editor-active-line: rgba(225, 226, 230, 0.1);
+    --editor-active-line: rgba(225, 226, 230, 0.04);
     --editor-selection: #625100;
     --editor-selection-inactive: #44474a;
 
