@@ -83,8 +83,8 @@ try {
   assert.equal(await text(), "Hello Alessandro, welcome!");
   await waitSaved(); await page.reload(); await page.waitForSelector("#editor .cm-content");
   await clickControl(page, "#openSnippets"); await page.waitForSelector("#snippetDialog[open]");
-  assert.equal(await page.locator("#snippetList option").filter({ hasText: "Greeting" }).count(), 1);
-  await page.selectOption("#snippetList", "meeting"); await clickControl(page, "#snippetInsert");
+  assert.equal(await page.locator("#snippetList [role=option]").filter({ hasText: "Greeting" }).count(), 1);
+  await page.locator('#snippetList [role=option][data-value="meeting"]').click(); await clickControl(page, "#snippetInsert");
   await page.waitForFunction(() => document.querySelectorAll("[role=tab]").length === 2);
   await waitEditorFocus();
   await page.keyboard.insertText("Planning");
@@ -165,14 +165,14 @@ try {
   await page.waitForFunction(() => document.getElementById("activeProjectName")?.textContent === "Writing" && !document.getElementById("projectButton").disabled);
   assert.equal(await text(), ""); assert.equal(await page.locator("#folderSidebar").isVisible(), false);
   await replaceText(content, "Writing only"); await waitSaved();
-  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.selectOption("#projectList", { label: "Research" }); await clickControl(page, "#projectOpen");
+  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.locator("#projectList [role=option]").filter({ hasText: /^Research( · open)?$/ }).click(); await clickControl(page, "#projectOpen");
   await page.waitForFunction(() => document.getElementById("activeProjectName")?.textContent === "Research" && !document.getElementById("projectButton").disabled);
   assert.equal(await text(), "# Research edits");
   assert.equal(await page.textContent("#folderName"), "Sources");
   assert.equal(await page.locator("#markdownPreview").isVisible(), true);
   assert.equal(await page.getAttribute("#previewDivider", "aria-valuenow"), "56", "Each project restores its divider preference");
   // A failed switch transaction leaves the editor and target snapshots untouched.
-  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.selectOption("#projectList", { label: "Writing" });
+  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.locator("#projectList [role=option]").filter({ hasText: /^Writing( · open)?$/ }).click();
   await page.evaluate(() => {
     const original = IDBObjectStore.prototype.put;
     window.restoreProjectPut = () => { IDBObjectStore.prototype.put = original; };
@@ -183,7 +183,7 @@ try {
   assert.equal(await text(), "# Research edits"); assert.equal(await page.textContent("#activeProjectName"), "Research");
   await page.evaluate(() => window.restoreProjectPut());
   await clickControl(page, "#projectClose");
-  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.selectOption("#projectList", ""); await clickControl(page, "#projectOpen");
+  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.locator('#projectList [role=option][data-value=""]').click(); await clickControl(page, "#projectOpen");
   await page.waitForFunction(() => document.getElementById("activeProjectName")?.textContent === "Projects" && !document.getElementById("projectButton").disabled);
   assert.equal(await text(), "Loose workspace preserved");
   // Shutdown/relaunch retains every local library and both named workspaces.
@@ -193,13 +193,25 @@ try {
   await page.goto(`${origin}/editor.html`); await page.waitForSelector("#editor .cm-content"); content = page.locator("#editor .cm-content");
   assert.equal(await text(), "Loose workspace preserved");
   await clickControl(page, "#openMacros"); await page.waitForSelector("#macroDialog[open]"); assert.match(await page.locator("#macroList").textContent(), /Append marker/); await clickControl(page, "#macroClose");
-  await clickControl(page, "#openSnippets"); await page.waitForSelector("#snippetDialog[open]"); assert.match(await page.locator("#snippetList").textContent(), /Greeting/); await clickControl(page, "#snippetClose");
-  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.selectOption("#projectList", { label: "Writing" }); await clickControl(page, "#projectOpen");
+  await clickControl(page, "#openSnippets"); await page.waitForSelector("#snippetDialog[open]"); assert.match(await page.locator("#snippetList").textContent(), /Greeting/);
+  // ADR-0035: design-system list rows, one tab stop, arrow keys and Home/End move the selection and fire change.
+  assert.equal(await page.locator("#snippetList").getAttribute("role"), "listbox");
+  assert.equal(await page.locator("#snippetList select, #macroList select, #projectList select").count(), 0);
+  await page.locator("#snippetList").focus();
+  await page.keyboard.press("End");
+  const lastSnippet = await page.locator("#snippetList [role=option]").last();
+  assert.equal(await lastSnippet.getAttribute("aria-selected"), "true");
+  assert.equal(await page.locator("#snippetList").getAttribute("aria-activedescendant"), await lastSnippet.getAttribute("id"));
+  assert.match(await lastSnippet.textContent(), new RegExp(await page.inputValue("#snippetName")));
+  await page.keyboard.press("Home");
+  assert.equal(await page.locator("#snippetList [role=option]").first().getAttribute("aria-selected"), "true");
+  await clickControl(page, "#snippetClose");
+  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.locator("#projectList [role=option]").filter({ hasText: /^Writing( · open)?$/ }).click(); await clickControl(page, "#projectOpen");
   await page.waitForFunction(() => document.getElementById("activeProjectName")?.textContent === "Writing" && !document.getElementById("projectButton").disabled);
   assert.equal(await text(), "Writing only");
   // Reopening a project does not request revoked native folder permissions.
   await page.addInitScript(() => { window.projectPrompts = 0; FileSystemDirectoryHandle.prototype.queryPermission = async () => "prompt"; FileSystemDirectoryHandle.prototype.requestPermission = async () => { window.projectPrompts++; return "denied"; }; });
-  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.selectOption("#projectList", { label: "Research" }); await clickControl(page, "#projectOpen");
+  await clickControl(page, "#projectButton"); await page.waitForSelector("#projectDialog[open]"); await page.locator("#projectList [role=option]").filter({ hasText: /^Research( · open)?$/ }).click(); await clickControl(page, "#projectOpen");
   await page.waitForSelector("#reconnectFolder:not([hidden])");
   assert.equal(await text(), "# Research edits"); assert.equal(await page.evaluate(() => projectPrompts), 0);
   await clickControl(page, "#reconnectFolder");

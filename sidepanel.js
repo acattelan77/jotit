@@ -2286,7 +2286,7 @@ function openPanelPalette() {
   paletteReturnFocus = document.activeElement;
   const items = COMMANDS.filter(paletteAvailable).map((command) => {
     const binding = primaryKey(command.id);
-    return { label: command.label, keywords: `${command.group} ${command.id.replace(/-/g, " ")}`,
+    return { label: command.label, group: command.group, keywords: `${command.group} ${command.id.replace(/-/g, " ")}`,
       shortcut: binding ? formatKey(binding) : "", run: () => runRegistryCommand(command.id) };
   });
   panelPalette.open({ title: "Commands", placeholder: "Find a Jot it! action…", initial: items });

@@ -36,9 +36,12 @@ Library hides current-note metadata, source and file actions while open.
 
 ### Full editor
 
-The app bar has one brand, Quick Open, Projects, Commands and Notes. A separate
-navigation row contains native File/Edit/View/Tools menus and the explorer
-toggle. New file, Open file and Open library appear once, inside File.
+The app bar has one brand, the native File/Edit/View/Tools menus, Quick Open,
+Projects, Commands and Notes. From 1100px they share one row; below that the
+menus take a second header row
+([ADR-0035](../decisions/0035-editor-header-menus-and-list-rows.md)). The
+explorer toggle starts the tab strip. New file, Open file and Open library
+appear once, inside File.
 Open library opens the existing searchable linked-note palette; identity and
 synchronization are unchanged.
 File → New file opens a name/type dialog; see [editor-workspace.md](editor-workspace.md).
@@ -120,5 +123,10 @@ Its focusable divider supports pointer dragging and keyboard resizing; see
 button (icon only on narrow screens), a File entry and palette entry. A compact
 folder selector appears for grouped project folders and states the search scope.
 Snippet, macro and project managers use labeled native dialogs, error regions,
-keyboard-accessible controls and responsive stacked fields. See
+keyboard-accessible controls and responsive stacked fields. Their saved-item,
+project and folder lists are design-system list rows (`lib/list-box.mjs`): one
+tab stop, Up/Down, Home/End and type-ahead, selected row in `--accent-faint`.
+The command palette (panel and editor) groups commands under registry group
+headings with their shortcuts when the query is empty, and shows the group as
+detail text while filtering. See
 [editor-productivity.md](editor-productivity.md) for their behavior.

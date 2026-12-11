@@ -39,6 +39,7 @@ import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, pro
 import { applyMarkdownFormat } from "./markdown-format.mjs";
 import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "../lib/editor-zoom.mjs";
+import { mountListBox } from "../lib/list-box.mjs";
 import { EDITOR_FONTS, mountEditorFont, setEditorFont } from "../lib/editor-font.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, reconcileNoteText } from "../lib/note-link.mjs";
 import { returnToSidebar } from "./notes-navigation.mjs";
@@ -637,35 +638,41 @@ function writingCommandItems() {
   const shared = globalThis.JotItWritingCommands;
   if (!shared) return [];
   return shared.WRITING_COMMANDS.filter(item => item.action).map(item => ({
-    label: shared.writingLabel(item), keywords: "writing local model selection",
+    label: shared.writingLabel(item), group: "Tools", keywords: "writing local model selection",
     run: () => { if (!busy && !mutating && !closing) writingTools.open({ action: item.action, run: true }); },
   }));
 }
 function showCommands() {
   if (busy || mutating || !palette) return;
   const registryIds = { quickOpen: "workspace-quick-open", saveFile: "workspace-save", saveAs: "workspace-save-as", openFile: "workspace-open-file",
-    find: "workspace-find", goToLine: "workspace-go-to-line", toggleSplit: "workspace-split", togglePreview: "workspace-preview", toggleBookmark: "workspace-toggle-bookmark" };
+    find: "workspace-find", goToLine: "workspace-go-to-line", toggleSplit: "workspace-split", togglePreview: "workspace-preview", toggleBookmark: "workspace-toggle-bookmark", openShortcuts: "workspace-shortcut-help" };
   const shortcut = id => { const binding = primaryKey(id); return binding ? formatKey(binding) : ""; };
-  const command = (label, id, keywords = "") => ({ label, keywords, shortcut: registryIds[id] ? shortcut(registryIds[id]) : "", run: () => $(id).click() });
+  // Palette groups follow the menus (ADR-0035).
+  const groups = { newDocument: "File", openFile: "File", openFolder: "File", recentFolders: "File", saveFile: "File", saveAs: "File", openRecovery: "File", projectButton: "File",
+    find: "Edit", goToLine: "Edit", toggleBookmark: "Edit", showBookmarks: "Edit",
+    quickOpen: "Navigate", openNotes: "Navigate", openLibrary: "Navigate",
+    toggleSplit: "View", compareDocuments: "View", wrap: "View", togglePreview: "View", checkDiskChanges: "View", showSearch: "View", refreshFolder: "View", reconnectFolder: "File", compareDisk: "View", reloadDisk: "File",
+    openWritingTools: "Tools", openSnippets: "Tools", recordMacro: "Tools", openMacros: "Tools", openShortcuts: "Help" };
+  const command = (label, id, keywords = "") => ({ label, keywords, group: groups[id] || "Tools", shortcut: registryIds[id] ? shortcut(registryIds[id]) : "", run: () => $(id).click() });
   const items = [command("New file…", "newDocument", "create txt md json"), command("Open file…", "openFile"), command("Open folder…", "openFolder"),
     command("Quick Open…", "quickOpen", "file find navigation"), command("Recent folders…", "recentFolders"),
     command("Save file", "saveFile"), command("Save file as…", "saveAs"), command("Find and replace", "find", "regex search"),
     command("Go to line", "goToLine"), command("Toggle split view", "toggleSplit"), command("Compare open documents", "compareDocuments"),
     command("Toggle word wrap", "wrap"), command("Toggle line bookmark", "toggleBookmark"), command("List bookmarks…", "showBookmarks"),
-    { label: "Next bookmark", shortcut: shortcut("workspace-next-bookmark"), run: () => jumpBookmark(1) }, { label: "Previous bookmark", shortcut: shortcut("workspace-previous-bookmark"), run: () => jumpBookmark(-1) },
+    { label: "Next bookmark", group: "Navigate", shortcut: shortcut("workspace-next-bookmark"), run: () => jumpBookmark(1) }, { label: "Previous bookmark", group: "Navigate", shortcut: shortcut("workspace-previous-bookmark"), run: () => jumpBookmark(-1) },
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
     command("Open notes", "openNotes"), command("Open library", "openLibrary", "notes browse"),
     command("Local writing tools", "openWritingTools", "SmolLM3 AI reorganize proofread shorten"),
     ...writingCommandItems(),
     command("Snippets and templates", "openSnippets", "insert reusable text"), command("Keyboard shortcuts", "openShortcuts", "keys help test"), command("Markdown preview", "togglePreview"),
-    ...EDITOR_FONTS.map(font => ({ label: `Writing font: ${font.label}`, keywords: "typeface serif sans mono text view", run: () => setEditorFont(font.value) })),
+    ...EDITOR_FONTS.map(font => ({ label: `Writing font: ${font.label}`, group: "View", keywords: "typeface serif sans mono text view", run: () => setEditorFont(font.value) })),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
-    { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
+    { label: "Forget recent folders", group: "File", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
   ];
   if (folders.getRoot()) items.push(command("Search folder", "showSearch"), command("Refresh folder files", "refreshFolder"), command("Reconnect folder", "reconnectFolder"));
   if (diskMonitor.get(activeId)?.status === "changed") items.push(command("Compare current file with disk", "compareDisk"), command("Reload current file from disk (keep unsaved edits)", "reloadDisk"));
   for (const [action, label] of [["sort", "Sort lines"], ["deduplicate", "Remove duplicate lines"], ["upper", "Convert to uppercase"], ["lower", "Convert to lowercase"], ["trim", "Trim trailing whitespace"], ["json", "Format and validate JSON"]]) {
-    items.push({ label, keywords: "text tools", run: () => { $("textTool").value = action; return run(async () => applyTool()); } });
+    items.push({ label, group: "Tools", keywords: "text tools", run: () => { $("textTool").value = action; return run(async () => applyTool()); } });
   }
   palette.open({ title: "Commands", placeholder: "Find an editor action…", initial: items });
 }
@@ -1016,6 +1023,7 @@ async function initialize() {
   folders = createFolderWorkspace({ store, openFile: (handle, match) => run(() => openHandle(handle, match), true), assertEditable, refreshDocument, withMutation, message });
   palette = createPalette({ onError: error => { if (error.name !== "AbortError") message(error.message, true); }, restoreFocus: () => view?.focus() });
   writingTools = createWritingTools({ getContext: () => ({ id: activeId, view, language: current().language, editable: !busy && !mutating && !closing }) });
+  for (const id of ["snippetList", "macroList", "projectList", "projectFolders"]) mountListBox($(id));
   snippets = createSnippetManager({ store, onError: error => message(error.message, true), onInsert: async item => {
     if (busy || mutating) throw new Error("Finish the current operation first.");
     const language = item.language === "any" ? current().language : item.language;

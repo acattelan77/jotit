@@ -1,4 +1,10 @@
 import { rankItems } from "./navigation.mjs";
+import { GROUPS } from "../lib/shortcuts.mjs";
+
+// Items may carry a registry group (ADR-0035). With an empty query they are
+// listed under group headings in GROUPS order; while filtering, the group is
+// shown as the detail text instead.
+const groupRank = group => { const index = GROUPS.indexOf(group); return index < 0 ? GROUPS.length : index; };
 
 export function createPalette({ onError, restoreFocus }) {
   const dialog = document.getElementById("navigationDialog"), input = document.getElementById("navigationQuery");
@@ -11,15 +17,24 @@ export function createPalette({ onError, restoreFocus }) {
   function render() {
     filtered = rankItems(items, input.value);
     selected = Math.min(selected, Math.max(0, filtered.length - 1));
-    list.replaceChildren(...filtered.map((item, index) => {
+    const grouped = !input.value.trim() && filtered.some(item => item.group);
+    const nodes = [];
+    let lastGroup = null;
+    filtered.forEach((item, index) => {
+      if (grouped && item.group && item.group !== lastGroup) {
+        const heading = document.createElement("div");
+        heading.className = "navigation-group"; heading.setAttribute("role", "presentation"); heading.setAttribute("aria-hidden", "true");
+        heading.textContent = item.group; nodes.push(heading); lastGroup = item.group;
+      }
       const option = document.createElement("button"), label = document.createElement("span"), detail = document.createElement("small");
       option.type = "button"; option.role = "option"; option.id = `navigation-option-${index}`; option.tabIndex = -1;
       option.setAttribute("aria-selected", String(index === selected));
-      label.textContent = item.label; detail.textContent = item.detail || "";
+      label.textContent = item.label; detail.textContent = item.detail || (!grouped && item.group) || "";
       if (item.shortcut) { const key = document.createElement("kbd"); key.textContent = item.shortcut; option.append(key); }
       option.append(label, detail); option.onclick = () => execute(index);
-      return option;
-    }));
+      nodes.push(option);
+    });
+    list.replaceChildren(...nodes);
     input.setAttribute("aria-activedescendant", filtered.length ? `navigation-option-${selected}` : "");
     status.textContent = `${filtered.length ? `${filtered.length} result${filtered.length === 1 ? "" : "s"}${filtered.length === 80 ? " · Type more to narrow" : ""}` : "No matching results"}${hint ? ` · ${hint}` : ""}`;
   }
@@ -53,7 +68,7 @@ export function createPalette({ onError, restoreFocus }) {
       if (dialog.open || active) { dialog.close(); finish(); }
       const request = ++token;
       active = true;
-      cancel = onCancel; items = initial; selected = 0; input.value = ""; input.placeholder = placeholder;
+      cancel = onCancel; items = initial.some(item => item.group) ? initial.map((item, index) => [item, index]).sort((a, b) => groupRank(a[0].group) - groupRank(b[0].group) || a[1] - b[1]).map(([item]) => item) : initial; selected = 0; input.value = ""; input.placeholder = placeholder;
       document.getElementById("navigationTitle").textContent = title;
       hint = load ? "Loading…" : emptyHint;
       dialog.showModal(); render(); input.focus();

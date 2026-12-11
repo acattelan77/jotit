@@ -3,6 +3,7 @@
 Status: Accepted
 Date: 2026-12-10
 Amends: [0014](0014-compact-editor-interface.md), [0016](0016-shared-generated-material-theme.md), [0019](0019-direct-note-commands-and-editor-library.md)
+Menu placement amended by [0035](0035-editor-header-menus-and-list-rows.md): File, Edit, View and Tools sit in the header; Files toggle starts the tab strip.
 
 ## Context
 
