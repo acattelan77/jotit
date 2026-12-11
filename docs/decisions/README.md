@@ -71,3 +71,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0034](0034-writing-font-choice.md) | A writing font choice for note text, serif by default | Accepted, provisional (extends 0028) |
 | [0035](0035-editor-header-menus-and-list-rows.md) | Editor menus in the header, design-system list rows, grouped palette | Accepted, provisional (amends 0014 and 0022) |
 | [0036](0036-acknowledged-context-menu-queue.md) | One acknowledged context-menu queue in the service worker | Accepted (amends 0031) |
+| [0037](0037-source-hygiene-without-dependencies.md) | Check source hygiene without adding a formatter dependency | Accepted |

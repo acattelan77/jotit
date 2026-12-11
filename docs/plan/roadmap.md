@@ -168,6 +168,11 @@ The missing Roboto OFL notice is supplied by the assessment PR.
   Removed an unreferenced screenshot/icon, tightened artifact/secret ignores,
   and aligned current README, glossary and specs with the candidate.
 
+- **2.0 source hygiene** — 2026-12-11, proposed in a separate formatting PR.
+  Editor defaults and dependency-free `npm run lint`/CI checks cover maintained
+  source syntax and whitespace; writing transport statements are expanded
+  without changing behaviour. See ADR-0037.
+
 - **Active-line text selection visibility** — 2026-12-11, unreleased on
   `release/2.0`. Distinct focused/inactive selection colours and a translucent
   active-line fill keep selected text visible. The marker-and-ink palette is
