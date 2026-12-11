@@ -1,0 +1,185 @@
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const { STORAGE_KEY, createPanelSessionState } = require("../lib/panel-session-state.js");
+
+const createSessionArea = (initial = {}) => {
+  const data = { ...initial };
+  return {
+    data,
+    async get(key) {
+      return key in data ? { [key]: structuredClone(data[key]) } : {};
+    },
+    async set(items) {
+      Object.assign(data, structuredClone(items));
+    },
+  };
+};
+
+describe("panel session state", () => {
+  it("persists open panels and detached windows to session storage", async () => {
+    const area = createSessionArea();
+    const state = createPanelSessionState(area);
+    await state.addPanelTab(7);
+    await state.setDetachedWindow(30, 9);
+    assert.deepEqual(area.data[STORAGE_KEY], {
+      openPanelTabs: [7],
+      detachedWindows: [[30, 9]],
+    });
+  });
+
+  it("restores state in a new instance, as after a service-worker restart", async () => {
+    const area = createSessionArea();
+    const first = createPanelSessionState(area);
+    await first.addPanelTab(7);
+    await first.setDetachedWindow(30, 9);
+
+    const restarted = createPanelSessionState(area);
+    assert.equal(await restarted.isPanelVisibleForTab(7), true);
+    assert.equal(await restarted.isPanelVisibleForTab(9), true);
+    assert.equal(await restarted.hasDetachedWindowForTab(9), true);
+    assert.equal(await restarted.takeDetachedWindow(30), 9);
+    assert.equal(await restarted.takeDetachedWindow(30), null);
+    assert.deepEqual(area.data[STORAGE_KEY].detachedWindows, []);
+  });
+
+  it("applies a change made right after restart on top of the stored state", async () => {
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const area = createSessionArea({
+      [STORAGE_KEY]: { openPanelTabs: [1, 2], detachedWindows: [] },
+    });
+    const slowArea = { ...area, get: async (key) => { await gate; return area.get(key); }, set: area.set };
+    const state = createPanelSessionState(slowArea);
+    const removal = state.removePanelTab(1);
+    release();
+    await removal;
+    assert.deepEqual(await state.trackedTabIds(), [2]);
+    assert.deepEqual(area.data[STORAGE_KEY].openPanelTabs, [2]);
+  });
+
+  it("ends a detached mapping only when its own panel closes", async () => {
+    const state = createPanelSessionState(createSessionArea());
+    await state.setDetachedWindow(30, 9);
+    await state.closePanel(9, 31);
+    assert.equal(await state.hasDetachedWindowForTab(9), true);
+    await state.closePanel(9, 30);
+    assert.equal(await state.hasDetachedWindowForTab(9), false);
+  });
+
+  it("ignores malformed stored values and works without storage", async () => {
+    const area = createSessionArea({
+      [STORAGE_KEY]: { openPanelTabs: ["x", 4], detachedWindows: [[1], ["a", 2], [5, 6]] },
+    });
+    const state = createPanelSessionState(area);
+    assert.deepEqual(await state.snapshot(), { openPanelTabs: [4], detachedWindows: [[5, 6]] });
+
+    const memoryOnly = createPanelSessionState(undefined);
+    await memoryOnly.addPanelTab(3);
+    assert.equal(await memoryOnly.isPanelVisibleForTab(3), true);
+  });
+
+  it("reports storage failures without throwing", async () => {
+    const errors = [];
+    const area = { get: async () => { throw new Error("boom"); }, set: async () => { throw new Error("full"); } };
+    const state = createPanelSessionState(area, { onError: (stage) => errors.push(stage) });
+    await state.addPanelTab(1);
+    assert.equal(await state.isPanelVisibleForTab(1), true);
+    assert.deepEqual(errors, ["load", "persist"]);
+  });
+});
+
+// Loads the real service worker twice against one session store and checks
+// that the second instance still reattaches a detached panel.
+const createEvent = () => {
+  const listeners = [];
+  return { listeners, addListener: (fn) => listeners.push(fn) };
+};
+
+const loadServiceWorker = (sessionArea, calls) => {
+  const events = new Proxy({}, { get: (target, name) => (target[name] ||= createEvent()) });
+  const chrome = {
+    runtime: {
+      id: "jotit",
+      lastError: undefined,
+      getURL: (p = "") => `chrome-extension://jotit/${p}`,
+      onInstalled: events.onInstalled,
+      onStartup: events.onStartup,
+      onMessage: events.onMessage,
+      sendMessage: (message, callback) => callback?.(),
+    },
+    permissions: { onAdded: events.permAdded, onRemoved: events.permRemoved, getAll: async () => ({ origins: [] }), contains: async () => false },
+    sidePanel: {
+      setPanelBehavior: async () => {},
+      setOptions: async (options) => calls.push(["setOptions", options]),
+      open: async (options) => calls.push(["open", options]),
+    },
+    storage: {
+      session: sessionArea,
+      local: { get: (key, cb) => cb({}) },
+      onChanged: events.storageChanged,
+    },
+    action: { onClicked: events.actionClicked },
+    contextMenus: { onClicked: events.menuClicked, removeAll: (cb) => cb(), create: () => {} },
+    commands: { onCommand: events.command },
+    tabs: { onRemoved: events.tabRemoved, get: (id, cb) => cb({ id, url: "chrome://newtab" }), query: (q, cb) => cb([]) },
+    windows: { onRemoved: events.windowRemoved, create: async () => ({ id: 30 }) },
+    scripting: {},
+  };
+  const context = { chrome, console, URL, structuredClone };
+  context.self = context;
+  context.importScripts = (...files) => {
+    for (const file of files) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context);
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "background.js"), "utf8"), context);
+  return events;
+};
+
+// Responses come from another realm, so they are compared as plain JSON.
+const sendMessage = (events, message, sender) =>
+  new Promise((done) => {
+    const resolve = (value) => done(value === undefined ? value : JSON.parse(JSON.stringify(value)));
+    const keepOpen = events.onMessage.listeners[0](message, sender, resolve);
+    if (!keepOpen) setTimeout(() => resolve(undefined), 0);
+  });
+
+describe("service worker restart", () => {
+  const panelSender = { id: "jotit", url: "chrome-extension://jotit/sidepanel.html" };
+
+  it("reattaches a detached panel after the worker restarts", async () => {
+    const session = createSessionArea();
+    const firstCalls = [];
+    const first = loadServiceWorker(session, firstCalls);
+    assert.deepEqual(
+      await sendMessage(first, { type: "REGISTER_DETACH_WINDOW", tabId: 9, windowId: 30 }, panelSender),
+      { ok: true }
+    );
+
+    const calls = [];
+    const restarted = loadServiceWorker(session, calls);
+    restarted.windowRemoved.listeners[0](30);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.deepEqual(calls.map(([name, options]) => [name, options.tabId]), [
+      ["setOptions", 9],
+      ["open", 9],
+    ]);
+  });
+
+  it("still forwards page selections for a panel opened before the restart", async () => {
+    const session = createSessionArea();
+    const first = loadServiceWorker(session, []);
+    await sendMessage(first, { type: "PANEL_OPEN", tabId: 4 }, panelSender);
+
+    const restarted = loadServiceWorker(session, []);
+    const response = await sendMessage(
+      restarted,
+      { type: "PAGE_SELECTION_CANDIDATE", text: "hello", url: "https://example.com/" },
+      { tab: { id: 4, url: "https://example.com/" } }
+    );
+    assert.deepEqual(response, { ok: true });
+  });
+});

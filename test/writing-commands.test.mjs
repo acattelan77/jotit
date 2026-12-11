@@ -128,3 +128,13 @@ test("stop asks the host to stop the shared model and rejects pending work; a lo
   const lost = assert.rejects(next, /stopped/);
   runtime.connected[1].drop(); await lost;
 });
+
+test("the command registry lists the writing commands with their menu flag", async () => {
+  const { byId } = await import("../lib/shortcuts.mjs");
+  for (const command of shared.WRITING_COMMANDS) {
+    const entry = byId.get(command.id);
+    assert.ok(entry, `${command.id} in lib/shortcuts.mjs`);
+    assert.equal(entry.contextMenu, true);
+    assert.equal(entry.label, shared.writingLabel(command));
+  }
+});

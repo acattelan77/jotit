@@ -16,8 +16,9 @@ Agent/session: Claude Code
 - New compact review in the side panel (`panel/writing-review.mjs`) with a
   word diff (`lib/word-diff.mjs`), language detection, download-on-first-use,
   accept as one undo step.
-- Three unassigned Chrome commands (`writing-*`) forwarded to the panel; the
-  editor palette lists the tools.
+- Three unassigned Chrome commands (`writing-*`) forwarded to the panel.
+  `lib/shortcuts.mjs` spreads the writing commands into the registry (new
+  surface `page`), so both palettes list them and the registry tests cover them.
 - Real-text evaluation: set definition, builder, runner (`npm run
   eval:writing`), scorer and thresholds in `docs/evaluations/writing-real-text/`.
 - ADR-0031, architecture, local-writing-tools spec, PRIVACY, store
@@ -38,8 +39,5 @@ worker inside the real offscreen host with `scripts/fixtures/fake-writing-worker
   in the 2.0 build review that the items appear on web pages, in the side
   panel note and over the editor's CodeMirror, and that web-page commands
   open the side panel.
-- Once ADR-0030's `lib/shortcuts.mjs` is in `release/2.0`, spread
-  `WRITING_COMMANDS` into its `COMMANDS` so the registry test covers the
-  manifest commands added here.
 - Add the provisional choices to `docs/plan/v2-review-choices.md` once that
   file is in `release/2.0`.

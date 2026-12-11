@@ -28,9 +28,9 @@ another window — and bring it back later without losing draft state.
 - **Reattach (implicit, window closed without clicking reattach):**
   `chrome.windows.onRemoved` in background best-effort re-enables and
   reopens the docked panel for the tab that was mapped to that window
-  (`detachedWindows`). This is a fallback, not the primary path — don't
-  assume it always fires in time if the service worker was evicted (see
-  [known fragility](../architecture.md#known-fragility)).
+  (`detachedWindows`). The mapping is kept in `chrome.storage.session`, so it
+  survives service-worker eviction (ADR-0029). It is still a fallback, not
+  the primary path.
 - The draft (autosaved state) is shared regardless of presentation — it's
   the same `chrome.storage.local["noteDraft"]` whether docked or standalone,
   so detaching/reattaching does not lose in-progress text.
@@ -49,11 +49,9 @@ another window — and bring it back later without losing draft state.
   auto-fill or selection capture from the wrong page. Always route through
   `sourceTabId`.
 
-## Known fragility
+## Session-storage bookkeeping
 
-`detachedWindows` (the tabId↔windowId map enabling implicit reattach) is
-in-memory only in the service worker and does not survive worker eviction —
-see [ADR-0002](../decisions/0002-storage-local-shared-state.md). If this
-causes real user-visible bugs (implicit reattach failing after the panel
-sat idle), the fix is promoting this map to `chrome.storage.session`; that
-would need a new ADR, not a silent patch.
+`detachedWindows` (the tabId↔windowId map enabling implicit reattach) and
+`openPanelTabs` live in `lib/panel-session-state.js`, mirrored to
+`chrome.storage.session`, so they survive service-worker eviction but not a
+browser restart. See [ADR-0029](../decisions/0029-panel-state-in-session-storage.md).

@@ -30,7 +30,10 @@ review-and-copy only, with in-place replacement in page fields deferred to 2.x.
   permission.
 * **Menu.** One "Jot it!" submenu per surface, generated from
   `lib/writing-commands.js`, which holds the entries in the ADR-0030 registry
-  shape. Web pages (http, https, file) get Send selection to Jot it!,
+  shape; `lib/shortcuts.mjs` spreads them into `COMMANDS` (new surface
+  `page` for Send selection), so the panel palette, the registry tests and
+  the menu read the same list. It is a classic script so the service worker
+  can load it with `importScripts`. Web pages (http, https, file) get Send selection to Jot it!,
   Proofread, Reorganize and Shorten, only for a text selection. The
   extension's own pages get the three tools for a selection or in an editable
   field. Experimental tools carry "(experimental)" in the label.
@@ -46,8 +49,8 @@ review-and-copy only, with in-place replacement in page fields deferred to 2.x.
   a word diff, or the editor's existing dialog. Accept stays one undo step,
   refused for a changed note or lost Markdown links and code.
 * **Keyboard.** `writing-proofread`, `writing-reorganize` and
-  `writing-shorten` are unassigned Chrome commands forwarded to the panel,
-  and the editor palette lists the three tools.
+  `writing-shorten` are unassigned Chrome commands forwarded to the panel;
+  both palettes list the three tools.
 * **Status label.** `WRITING_TOOL_STATUS` in `lib/writing-commands.js` is the
   one switch between featured and experimental for menus, the panel and the
   editor. It follows the real-text evaluation in

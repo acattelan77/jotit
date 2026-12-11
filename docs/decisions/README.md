@@ -62,4 +62,7 @@ one of those don't need an ADR — put that context in the relevant
 | [0025](0025-smollm-writing-preservation.md) | Use SmolLM3 with structural Markdown checks before acceptance | Accepted (supersedes model choice in 0024) |
 | [0026](0026-optional-page-access.md) | Ask for page access only when the user turns on Page selections | Accepted |
 | [0027](0027-ux-ownership-polish.md) | Quieter note chrome and consistent editor commands | Accepted (amends 0022) |
+| [0029](0029-panel-state-in-session-storage.md) | Keep panel bookkeeping in session storage | Accepted (amends 0002) |
+| [0030](0030-command-registry-and-key-test.md) | One command registry, in-panel keys, and a real key test | Accepted, keys provisional until the 2.0 review (partly amends 0008) |
 | [0031](0031-offscreen-writing-model-and-context-menu.md) | One offscreen writing model, and writing commands in the right-click menu | Proposed (amends 0024 and 0025) |
+| [0032](0032-keep-tabs-permission.md) | Keep the tabs permission for 2.0 | Accepted (provisional) |

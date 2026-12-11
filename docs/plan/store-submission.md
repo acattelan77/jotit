@@ -127,9 +127,11 @@ editor and the optional local writing tools edit those same notes.
   device so notes survive closing the panel.
 - **downloads:** Saves notes as Markdown files, with their image attachments,
   when the user exports.
-- **tabs:** Reads the active tab's title and URL to prefill the note title and
-  record the pages visited in the exported note, and to reopen the
-  extension's own editor tab instead of duplicating it.
+- **tabs:** Reads the active tab's title and URL to prefill the note title,
+  record the pages visited in the exported note and filter the library by
+  the current site. Titles and URLs are stored only on the device, in the
+  user's notes. The permission is needed because the panel stays open while
+  the user switches tabs, which `activeTab` does not cover (ADR-0032).
 - **scripting:** Registers the selection helper on the sites the user allowed
   through the optional Page selections setting, and adds it to tabs that were
   already open, so selected text can be added without reloading the page.

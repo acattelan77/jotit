@@ -13,7 +13,7 @@ CodeMirror and ship as separate local bundles under
 
 | Context | File(s) | Lifecycle |
 |---|---|---|
-| Service worker (background) | `background.js` | Event-driven; Chrome can kill and respawn it at any time. Only `debugEnabled` survives respawn (reloaded from storage); `detachedWindows`, `openPanelTabs`, `debugLogs` are in-memory and lost. See [Known fragility](#known-fragility). |
+| Service worker (background) | `background.js` | Event-driven; Chrome can kill and respawn it at any time. `debugEnabled` is reloaded from storage; `detachedWindows` and `openPanelTabs` are restored from `chrome.storage.session` by `lib/panel-session-state.js` (ADR-0029); `debugLogs` is in-memory and lost. |
 | Side panel document | `sidepanel.html`, `sidepanel.js`, `panel/*.mjs`, `lib/note-utils.js`, `note-library.js` | Loaded either docked (`chrome.sidePanel`) or as a standalone popup window (`chrome.windows.create`) pointed at the same `sidepanel.html?standalone=1&...`. `NoteUtils` and `NoteLibrary` are classic-script globals loaded before the module entry point; `sidepanel.js` and `panel/*.mjs` are native ES modules. The two presentation modes branch via `isStandalone` (URL search param). The document imports `editor/dist/note-editor.js` for its writing surface. |
 | Content script | `content-selection.js` | Registered by background with `chrome.scripting.registerContentScripts` only for the http(s) origins the user granted through **Page selections** ([ADR-0026](decisions/0026-optional-page-access.md)), `allFrames`, `document_idle`. Also injected on demand via `chrome.scripting.executeScript` into granted tabs when a `PING_SELECTION` probe gets no response (pages loaded before the grant, install or update). |
 | Offscreen document | `offscreen.html`, `offscreen.js` | Created on demand by background (`chrome.offscreen`, reason `WORKERS`) when a page first uses the writing tools ([ADR-0031](decisions/0031-offscreen-writing-model-and-context-menu.md)). Hosts the single `editor/dist/writing-worker.js` and relays the worker protocol to pages over `jotit-writing` ports. Holds no notes or settings. |
@@ -105,11 +105,9 @@ selection text (Copy, Add to note) instead of inserting it. Nothing is written
 back to the page. The click lands in background's
 `contextMenus.onClicked`, which trims/truncates the text (4000 chars, same
 cap as the content-script path) and probes for a live panel document with a
-`CONTEXT_MENU_SELECTION` message. Probing is deliberate: the in-memory
-`openPanelTabs`/`detachedWindows` bookkeeping is lost on every
-service-worker restart (see [Known fragility](#known-fragility)), so it
-cannot decide whether a panel is actually listening — a message round-trip
-can.
+`CONTEXT_MENU_SELECTION` message. Probing is deliberate: the stored
+`openPanelTabs`/`detachedWindows` bookkeeping (ADR-0029) says which panels
+were opened, but only a message round-trip proves one is listening now.
 
 Unlike the passive capture above, the menu click is itself the user's
 confirmation, so the panel inserts immediately — same
@@ -175,10 +173,21 @@ the remaining panel-local commands require it to already be open. See
 [keyboard-shortcuts.md](specs/keyboard-shortcuts.md) and
 [ADR-0008](decisions/0008-chrome-extension-commands.md).
 
-CodeMirror handles Cmd/Ctrl+B/I inside Markdown editors and Cmd/Ctrl+S inside either editing surface.
-Escape closes the date picker if open. The earlier page-level shortcut attempts
-remain historical context in the 2026-07-10 handoff entries; do not add new
-page-level shortcut handling.
+`lib/shortcuts.mjs` is the command registry: ids, labels, groups, surfaces and
+keys for every command, checked against the manifest and the service worker's
+forwarding list. The Keyboard shortcuts dialog (`lib/shortcut-dialog.mjs`, in
+the panel header and the workspace Tools menu) lists every key and the live
+global bindings, and runs the real-hardware key test. The panel reuses the
+workspace command palette (`editor/palette.mjs`). See
+[ADR-0030](decisions/0030-command-registry-and-key-test.md).
+
+Panel and workspace keys are page-level handlers driven by the registry: the
+panel's capture-phase listener in `sidepanel.js` (formatting and Save stay
+with CodeMirror inside the note), the workspace's document listener behind
+its CodeMirror keymap, `markdownEditingKeys()` for formatting in both editors,
+plus list keys in the library and plain keys in the date picker. They are
+provisional until the 2.0 key test, because page-level keys failed on the
+owner's Mac in 2026-07 (see the 2026-07-10 handoff entries).
 
 ## Data model
 
@@ -386,7 +395,7 @@ excluded from release packaging (see `RELEASE_CHECKLIST.md`).
 ## Known fragility
 
 See [`docs/plan/roadmap.md`](plan/roadmap.md) for the full, prioritized list
-(in-memory-only background state lost on service-worker eviction, hand-rolled
+(hand-rolled
 Markdown conversion/frontmatter, and manual version synchronization). That
 list is the working backlog —
 don't re-derive it from scratch, extend it.
@@ -407,6 +416,7 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `editor/note-editor.mjs` | Panel editor lifecycle, image thumbnails, Markdown link clicks and note insertion |
 | `lib/formatting-toolbar.mjs`, `lib/editor-surface.css` | Shared formatting controls and editor surface styles |
 | `lib/editor-menus.mjs` | Shared keyboard and pointer interaction for disclosure menus |
+| `lib/shortcuts.mjs`, `lib/shortcut-dialog.mjs` | Command registry, key matching and labels; Keyboard shortcuts dialog and key test |
 | `lib/note-link.mjs` | Shared note identity, locked writes, body conflict checks, matching-draft updates and change notifications |
 | `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility, active-tab scrolling and preview divider interaction/bounds |
 | `editor/documents.mjs` | Document model, new-file type/name validation, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
