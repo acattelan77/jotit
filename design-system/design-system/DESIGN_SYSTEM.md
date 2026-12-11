@@ -1,4 +1,31 @@
-# Jot it! — Design System v3.2 ("Chrome native" / Material 3)
+# Jot it! — Design System v4 ("Marker and ink" on Material 3)
+
+## v4 brand layer (2.0, provisional until the build review)
+
+v4 keeps every v3.2 structure below and changes the brand layer
+([ADR-0028](../../docs/decisions/0028-marker-and-ink-brand.md)):
+
+- **Marker and ink.** One brand colour, marker yellow (seed `#ffd60a`, palette
+  Y). It appears as fills only: the filled button (`--primary-bg`, dark ink
+  `--primary-ink`), selection and pressed tints (`--accent-soft`,
+  `--accent-faint`). Text, icons and focus rings are dark ink in light mode
+  (`--accent` = N10) and marker yellow in dark mode. Never set yellow text on a
+  light surface. Hover state layers are neutral grey.
+- **Reading font.** `--font-reading` (Literata, OFL) for note content: the panel
+  title and note, Markdown and plain-text documents, and the preview.
+  Interface text stays Roboto, code stays `--font-mono`.
+- **Signature shape.** `--shape-signature` (pill with one 6px marker-tip
+  corner) on `.writing-action--signature`: New note and Save file only. Icon
+  buttons stay circular; no other control uses the signature.
+- **Prose syntax.** Markdown editors colour markup from tokens (ink headings,
+  `--muted-soft` markers, `--link` links) rather than a code theme.
+- Contrast: `test/design-tokens.test.mjs` checks text pairs at 4.5:1 and focus
+  at 3:1 in both themes.
+
+Where v3.2 text below names blue, Chrome's primary or `--accent` as a link or
+icon colour, read it through this layer.
+
+# Design System v3.2 ("Chrome native" / Material 3), base layer
 
 Reference for anyone (human or AI agent) changing `sidepanel.html` / `sidepanel.css`.
 Goal: stop looking like a separate app bolted onto Chrome's side panel, and start

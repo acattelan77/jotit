@@ -50,7 +50,7 @@ one of those don't need an ADR — put that context in the relevant
 | [0013](0013-daily-navigation-and-external-file-checks.md) | Daily navigation metadata and explicit external-file reloads | Accepted |
 | [0014](0014-compact-editor-interface.md) | Compact editor menus, local icons and presentation controller | Accepted |
 | [0015](0015-additional-editor-languages.md) | Additional editor languages from CodeMirror packages and legacy modes | Accepted |
-| [0016](0016-shared-generated-material-theme.md) | One shared, generated Material 3 theme for the panel and the editor | Accepted |
+| [0016](0016-shared-generated-material-theme.md) | One shared, generated Material 3 theme for the panel and the editor | Accepted (brand amended by 0028) |
 | [0017](0017-shared-codemirror-notes.md) | Share the CodeMirror editor between notes and the workspace | Accepted |
 | [0018](0018-edit-the-same-note-in-the-workspace.md) | Continue the sidebar note in the workspace | Accepted (amends 0011 and 0017) |
 | [0019](0019-direct-note-commands-and-editor-library.md) | Direct note commands and Library access in the editor | Accepted (placement superseded by 0022) |
@@ -62,6 +62,7 @@ one of those don't need an ADR — put that context in the relevant
 | [0025](0025-smollm-writing-preservation.md) | Use SmolLM3 with structural Markdown checks before acceptance | Accepted (supersedes model choice in 0024) |
 | [0026](0026-optional-page-access.md) | Ask for page access only when the user turns on Page selections | Accepted |
 | [0027](0027-ux-ownership-polish.md) | Quieter note chrome and consistent editor commands | Accepted (amends 0022) |
+| [0028](0028-marker-and-ink-brand.md) | Marker and ink brand on the Material 3 token system | Accepted, provisional (amends 0016) |
 | [0029](0029-panel-state-in-session-storage.md) | Keep panel bookkeeping in session storage | Accepted (amends 0002) |
 | [0030](0030-command-registry-and-key-test.md) | One command registry, in-panel keys, and a real key test | Accepted, keys provisional until the 2.0 review (partly amends 0008) |
 | [0032](0032-keep-tabs-permission.md) | Keep the tabs permission for 2.0 | Accepted (provisional) |

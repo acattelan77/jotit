@@ -777,7 +777,7 @@ h1 {
 
 .meta { gap: 6px; padding: 16px 18px; }
 .field--context { gap: 3px; }
-.field--context #meetingName { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; font-size: 24px; font-weight: 500; line-height: 1.5; }
+.field--context #meetingName { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; font-family: var(--font-reading); font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -0.2px; }
 .field--context #meetingName:focus { outline: 2px solid var(--accent); outline-offset: 3px; box-shadow: none; }
 .note-metadata { display: flex; position: relative; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .note-metadata .date-display { margin-right: auto; }
@@ -896,7 +896,7 @@ h1 {
 }
 
 .date-picker__day.is-selected:hover {
-  background: var(--accent-strong);
+  background: var(--primary-hover);
   color: var(--primary-ink);
 }
 
@@ -1049,7 +1049,7 @@ button:focus-visible {
 }
 
 .primary:hover {
-  background: var(--accent-strong);
+  background: var(--primary-hover);
 }
 
 .ghost {

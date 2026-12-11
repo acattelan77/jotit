@@ -3,7 +3,7 @@
 /* CodeMirror draws a dotted focus box by default; the caret and active line show focus. */
 .cm-editor.cm-focused { outline: none; }
 .cm-editor .cm-scroller { overflow: auto; font-family: var(--font-mono); font-size: var(--editor-zoom, 100%); line-height: 1.65; }
-.cm-editor.cm-prose .cm-content { font-family: var(--font-sans); }
+.cm-editor.cm-prose .cm-content { font-family: var(--font-reading); }
 .cm-content { padding-block: 20px; }
 .cm-line { padding-left: 12px !important; }
 .cm-gutters { border: 0 !important; font-size: 12px; }
@@ -75,7 +75,9 @@
 .writing-action:hover { color: var(--accent-strong); background: var(--surface-ghost-hover); }
 .writing-action--tonal { color: var(--accent); background: var(--accent-faint); }
 .writing-action--primary { padding-inline: 15px; color: var(--primary-ink); background: var(--primary-bg); }
-.writing-action--primary:hover { color: var(--primary-ink); background: var(--accent-strong); }
+.writing-action--primary:hover { color: var(--primary-ink); background: var(--primary-hover); }
+/* Brand signature (ADR-0028): only the main actions, New note and Save file, use it. */
+.writing-action--signature { border-radius: var(--shape-signature); }
 .writing-action:disabled { opacity: .4; cursor: default; }
 .writing-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .writing-file-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border-soft); background: var(--surface); }

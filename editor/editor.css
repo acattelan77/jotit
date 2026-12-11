@@ -14,7 +14,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 .icon-button:hover { color: var(--accent-strong); }
 button[aria-pressed=true] { color: var(--accent); background: var(--accent-faint); }
 .primary { background: var(--primary-bg); color: var(--primary-ink); border-color: var(--primary-border); font-weight: 500; box-shadow: var(--primary-shadow); }
-.primary:hover { background: var(--accent-strong); }
+.primary:hover { background: var(--primary-hover); }
 a { color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .spacer { flex: 1; }
@@ -146,7 +146,7 @@ dialog h2 { margin-top: 0; font-size: 18px; font-weight: 500; letter-spacing: -.
 @media (prefers-reduced-motion: reduce) { button { transition: none; } dialog::backdrop { backdrop-filter: none; } }
 
 .markdown-preview { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 160px; border-left: 1px solid var(--border); background: var(--surface); }
-#previewContent { flex: 1; overflow: auto; padding: 18px 24px; font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+#previewContent { flex: 1; overflow: auto; padding: 18px 24px; font-family: var(--font-reading); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
 #previewContent h1, #previewContent h2, #previewContent h3 { line-height: 1.3; margin-block: 1em .5em; }
 #previewContent pre { overflow: auto; white-space: pre; padding: 12px; background: var(--bg); border: 1px solid var(--border-soft); border-radius: 6px; }
 #previewContent code { font-family: var(--font-mono, monospace); background: var(--bg); }
