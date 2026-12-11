@@ -12,6 +12,15 @@ change.
 Jot it! 2.0 is the first Chrome Web Store release. Milestones, owners and exit
 criteria are in [v2-plan.md](v2-plan.md) (2026-12-10).
 
+M5 writing tools (2026-12-11, ADR-0031): the model runs in one offscreen
+document shared by the panel, the editor and a new Jot it! right-click menu
+(Send selection, Proofread, Reorganize, Shorten). Web pages get
+review-and-copy in the side panel; the panel and editor get the usual review
+with accept and undo. Open: the [real-text evaluation](../evaluations/writing-tools-real-text.md)
+has not run (needs WebGPU plus access to Wikipedia and Hugging Face), so all
+three tools are labelled experimental; the native right-click check is part of
+the 2.0 build review.
+
 Local writing tools now use SmolLM3 3B in 1.17.3 (1.16.0 shipped Gemma): Tools → Local writing
 tools, with English/Italian Reorganize, Proofread and experimental Shorten, explicit model
 download, read-only review and guarded accept/reject. Reorganize retains passage

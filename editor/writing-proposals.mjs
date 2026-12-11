@@ -111,3 +111,18 @@ export function writingReviewWarnings(source, proposed, language) {
   return phrases.some(phrase => before.includes(phrase) && !after.includes(phrase))
     ? ["Obligation or prohibition wording changed. Check that the revision preserves your meaning."] : [];
 }
+
+// English or Italian for a passage, from common function words. Ties fall
+// back to the browser language, so the review opens in the likely language
+// and the person can switch it before or after generating.
+const ITALIAN_WORDS = new Set("il lo la i gli le un una di del della dei delle che non per con su nel nella sono è e anche come più questo questa ma se al alla da dal perché quando dove ci si ha hanno essere".split(" "));
+const ENGLISH_WORDS = new Set("the a an of and to in is are was were that this it for on with as by be not or from at but have has if when which you we they there".split(" "));
+export function detectWritingLanguage(text, fallback = globalThis.navigator?.language || "en") {
+  let it = 0, en = 0;
+  for (const word of String(text).toLowerCase().match(/[\p{L}']+/gu) || []) {
+    if (ITALIAN_WORDS.has(word)) it++;
+    if (ENGLISH_WORDS.has(word)) en++;
+  }
+  if (it !== en) return it > en ? "it" : "en";
+  return /^it\b/i.test(fallback) ? "it" : "en";
+}

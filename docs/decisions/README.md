@@ -65,5 +65,6 @@ one of those don't need an ADR — put that context in the relevant
 | [0028](0028-marker-and-ink-brand.md) | Marker and ink brand on the Material 3 token system | Accepted, provisional (amends 0016; pressed states and active line amended by 0033) |
 | [0029](0029-panel-state-in-session-storage.md) | Keep panel bookkeeping in session storage | Accepted (amends 0002) |
 | [0030](0030-command-registry-and-key-test.md) | One command registry, in-panel keys, and a real key test | Accepted, keys provisional until the 2.0 review (partly amends 0008) |
-| [0033](0033-side-panel-layout-batch-b.md) | One footer row, a formatting bar that never wraps, and neutral pressed states | Accepted, provisional (amends 0022 and 0028) |
+| [0031](0031-offscreen-writing-model-and-context-menu.md) | One offscreen writing model, and writing commands in the right-click menu | Proposed (amends 0024 and 0025) |
 | [0032](0032-keep-tabs-permission.md) | Keep the tabs permission for 2.0 | Accepted (provisional) |
+| [0033](0033-side-panel-layout-batch-b.md) | One footer row, a formatting bar that never wraps, and neutral pressed states | Accepted, provisional (amends 0022 and 0028) |

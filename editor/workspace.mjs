@@ -630,6 +630,16 @@ function showQuickOpen() {
     },
   });
 }
+// Writing commands from the shared list (lib/writing-commands.js), so the
+// palette, the right-click menu and the panel use the same labels.
+function writingCommandItems() {
+  const shared = globalThis.JotItWritingCommands;
+  if (!shared) return [];
+  return shared.WRITING_COMMANDS.filter(item => item.action).map(item => ({
+    label: shared.writingLabel(item), keywords: "writing local model selection",
+    run: () => { if (!busy && !mutating && !closing) writingTools.open({ action: item.action, run: true }); },
+  }));
+}
 function showCommands() {
   if (busy || mutating || !palette) return;
   const registryIds = { quickOpen: "workspace-quick-open", saveFile: "workspace-save", saveAs: "workspace-save-as", openFile: "workspace-open-file",
@@ -645,6 +655,7 @@ function showCommands() {
     command("Check files for external changes", "checkDiskChanges"), command("Recover replacements…", "openRecovery"),
     command("Open notes", "openNotes"), command("Open library", "openLibrary", "notes browse"),
     command("Local writing tools", "openWritingTools", "SmolLM3 AI reorganize proofread shorten"),
+    ...writingCommandItems(),
     command("Snippets and templates", "openSnippets", "insert reusable text"), command("Keyboard shortcuts", "openShortcuts", "keys help test"), command("Markdown preview", "togglePreview"),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
     { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
@@ -988,6 +999,13 @@ async function initialize() {
   });
   chrome.runtime.onMessage.addListener((request, sender) => {
     if (sender.id === chrome.runtime.id && sender.url?.startsWith(chrome.runtime.getURL("")) && request.type === "EDITOR_INBOX_READY") drainInbox();
+    // Right-click writing command (ADR-0031): broadcast by the service worker,
+    // run by the focused editor tab that was right-clicked.
+    if (request?.type === "RUN_WRITING_COMMAND" && sender.id === chrome.runtime.id && sender.url === chrome.runtime.getURL("background.js")) {
+      let path = "";
+      try { path = new URL(request.pageUrl).pathname; } catch {}
+      if (path === location.pathname && document.hasFocus() && !busy && !mutating && !closing) writingTools.open({ action: request.action, run: true });
+    }
   });
   navigator.storage.persist().catch(() => {});
   folders = createFolderWorkspace({ store, openFile: (handle, match) => run(() => openHandle(handle, match), true), assertEditable, refreshDocument, withMutation, message });
