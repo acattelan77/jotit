@@ -65,11 +65,12 @@ let primaryView, secondaryView, primaryId, secondaryId = null, mergeView, mutati
 let folders, palette, diskComparison, snippets, macros, projects;
 let projectId = null;
 let previewOpen = false, previewTimer, previewSplit = .5, previewResizer;
-let writingLayout;
+let writingLayout, pageScrollView, pageScrollId;
 const boundedWriting = doc => (doc?.language === "markdown" || doc?.language === "text") && writingLayout?.value !== "full";
 const wrappingExtension = doc => doc.wrap || boundedWriting(doc) ? EditorView.lineWrapping : [];
 const sessionSnapshot = (overrides = {}) => ({ version: 1, documents, activeId, primaryId, secondaryId, previewOpen, previewSplit, projectId, ...overrides });
 const paneDocuments = new WeakMap();
+const restoringScroll = new WeakSet();
 
 const current = () => documents.find(doc => doc.id === activeId);
 const diskMonitor = createDiskMonitor({
@@ -88,26 +89,54 @@ function captureView(candidate) {
   states.set(doc.id, candidate.state);
   doc.text = candidate.state.doc.toString();
   doc.selection = candidate.state.selection.toJSON();
-  doc.scrollTop = candidate.scrollDOM.scrollTop;
-  doc.scrollLeft = candidate.scrollDOM.scrollLeft;
+  if (!restoringScroll.has(candidate) && !$("editorRow").hidden) {
+    doc.scrollTop = readScrollTop(candidate);
+    doc.scrollLeft = candidate.scrollDOM.scrollLeft;
+  }
   doc.bookmarks = candidate.state.field(bookmarkField);
 }
 function capture() { if (primaryView) captureView(primaryView); if (secondaryView) captureView(secondaryView); }
 function restoreScroll(doc, candidate = view) {
   const { scrollTop = 0, scrollLeft = 0 } = doc;
+  restoringScroll.add(candidate);
   // Restore after CodeMirror measures the now-visible editor and its virtual
   // document height. Assigning scrollTop while the workspace is hidden loses it.
   candidate.requestMeasure({
     key: "document-scroll",
-    read: () => null,
-    write: () => {
+    read: () => candidate === pageScrollView ? candidate.scrollDOM.getBoundingClientRect().top + window.scrollY : 0,
+    write: pageTop => {
       if (paneDocuments.get(candidate) === doc.id) {
-        candidate.scrollDOM.scrollTop = scrollTop;
+        if (candidate === pageScrollView) window.scrollTo(0, scrollTop > 0 ? pageTop + scrollTop : 0);
+        else candidate.scrollDOM.scrollTop = scrollTop;
         candidate.scrollDOM.scrollLeft = scrollLeft;
       }
+      restoringScroll.delete(candidate);
     },
   });
 }
+// Recovery stores offsets relative to the source, independent of its scroll owner.
+function readScrollTop(candidate) {
+  return candidate === pageScrollView
+    ? Math.max(0, -candidate.scrollDOM.getBoundingClientRect().top)
+    : candidate.scrollDOM.scrollTop;
+}
+function updateScrollMode() {
+  const doc = documents.find(item => item.id === primaryId);
+  const next = primaryView && !secondaryView && !$("editorRow").hidden && !previewOpen &&
+    ["markdown", "text"].includes(doc?.language) ? primaryView : null;
+  const nextId = next ? doc.id : null;
+  if (next === pageScrollView && nextId === pageScrollId) return;
+  const previous = pageScrollView, previousId = pageScrollId;
+  const previousDoc = documents.find(item => item.id === previousId);
+  if (previous && paneDocuments.get(previous) === previousId && previousDoc && !restoringScroll.has(previous) && !$("editorRow").hidden) previousDoc.scrollTop = readScrollTop(previous);
+  pageScrollView = next; pageScrollId = nextId;
+  document.documentElement.dataset.scrollMode = next ? "page" : "pane";
+  window.scrollTo(0, 0);
+  if (previous && paneDocuments.get(previous) === previousId && previousDoc) restoreScroll(previousDoc, previous);
+  if (next) restoreScroll(doc, next);
+}
+window.addEventListener("scroll", () => { if (pageScrollView) scheduleRecovery(); }, { passive: true });
+
 async function persist() {
   if (closing) return false;
   clearTimeout(saveTimer);
@@ -164,6 +193,10 @@ const canFormat = () => supportsFormatting(current()) && $("comparison").hidden 
 function makeState(doc) {
   const extensions = [
     sourceEditorExtensions("Text editor"),
+    EditorView.scrollMargins.of(candidate => candidate === pageScrollView ? {
+      top: $("primaryPane").querySelector(".writing-ruler").getBoundingClientRect().bottom + 8,
+      bottom: document.querySelector(".workspace-footer").getBoundingClientRect().height + 8,
+    } : {}),
     rectangularSelection(), foldGutter(), indentOnInput(),
     bookmarkField.init(state => normalizeBookmarks(doc.bookmarks, state.doc)), bookmarkGutter,
     bracketMatching(), closeBrackets(), autocompletion(), highlightSelectionMatches(),
@@ -202,6 +235,7 @@ function updateFormattingToolbar() {
 function updateStatus() {
   const doc = current();
   if (!doc) return;
+  updateScrollMode();
   updateFormattingToolbar();
   document.title = `${isDirty(doc) ? "● " : ""}${doc.name} — Jot it!`;
   $("encoding").textContent = `UTF-8${doc.bom ? " BOM" : ""} · ${doc.eol}`;
@@ -322,6 +356,7 @@ function closeComparison() {
   diskComparison = null;
   $("compareLeft").disabled = $("compareRight").disabled = false;
   $("comparison").hidden = true; $("editorRow").hidden = false;
+  updateScrollMode();
   updateFormattingToolbar();
 }
 function activate(id) {
@@ -596,6 +631,7 @@ function renderComparison() {
   if (!left || !right) return;
   mergeView?.destroy();
   $("comparison").hidden = false; $("editorRow").hidden = true;
+  updateScrollMode();
   updateFormattingToolbar();
   const config = doc => ({ doc: doc.text, extensions: [EditorView.cspNonce.of("jotit-codemirror"),
     EditorState.readOnly.of(true), EditorView.editable.of(false), lineNumbers(),
@@ -926,7 +962,7 @@ async function initialize() {
   $("find").onclick = () => { openSearchPanel(view); };
   $("goToLine").onclick = () => { gotoLine(view); };
   $("toggleSplit").onclick = toggleSplit;
-  $("togglePreview").onclick = () => { previewOpen = !previewOpen; updatePreview(); scheduleRecovery(); };
+  $("togglePreview").onclick = () => { capture(); previewOpen = !previewOpen; updateScrollMode(); updatePreview(); scheduleRecovery(); };
   $("previewContent").onclick = event => {
     const anchor = event.target.closest("a[href]");
     if (!anchor) return;

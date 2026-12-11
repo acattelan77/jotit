@@ -580,6 +580,14 @@ note/document context, source-local editing tools and bottom file actions. The
 workspace File menu placement is amended by [ADR-0023](decisions/0023-preview-width-and-new-file-controls.md). The
 sidebar suppresses its internal brand only when docked; title locking still uses
 `titleLockEnabled`, and the custom date picker still writes `meetingDate`.
+Single-pane prose uses page scrolling under
+[ADR-0042](decisions/0042-page-scrolling-for-notes.md). Workspace orchestration
+selects the scroll owner, captures page scroll events and restores source-relative
+`scrollTop` offsets through the existing recovery fields. It guards pending
+restores/hidden comparison sources from stale captures. Code and multi-pane views
+retain editor scrolling. The writing-layout controller measures sticky control
+heights through nonce-backed CSSOM properties; CodeMirror scroll margins keep
+its caret outside those controls.
 See [editor-interface.md](specs/editor-interface.md) for interaction behavior.
 
 

@@ -73,6 +73,19 @@ try {
   // Snippet placeholders, local CRUD, template isolation and reload.
   await replaceText(content, "");
   await clickControl(page, "#openSnippets"); await page.waitForSelector("#snippetDialog[open]"); await page.waitForSelector("#snippetDialog[open]");
+  const initialViewport = page.viewportSize();
+  for (const width of [1000, 375]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const spacing = await page.evaluate(() => {
+      const list = document.getElementById("snippetList").getBoundingClientRect();
+      const button = document.getElementById("snippetNew").getBoundingClientRect();
+      return { gap: button.top - list.bottom, left: button.left - list.left, width: button.width - list.width };
+    });
+    assert.ok(Math.abs(spacing.gap - 12) < 1, "New item has a 12px gap below Saved items");
+    assert.ok(Math.abs(spacing.left) < 1 && Math.abs(spacing.width) < 1, "List and creation button align");
+    await page.screenshot({ animations: "disabled", path: path.join(root, `artifacts/snippet-spacing-${width}.png`) });
+  }
+  await page.setViewportSize(initialViewport);
   await clickControl(page, "#snippetNew");
   await page.fill("#snippetName", "Greeting");
   await page.fill("#snippetBody", "Hello ${1:name}, ${2:message}!${0}");

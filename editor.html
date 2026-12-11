@@ -79,6 +79,7 @@
         </aside>
         <div class="document-area">
           <div id="diskBanner" class="disk-banner" role="status" aria-live="polite" hidden><span id="diskNotice"></span><button id="compareDisk">Compare with disk</button><button id="reloadDisk">Reload from disk</button><button id="allowFileAccess" hidden>Allow file access</button><button id="keepLocalEdits">Keep editing</button></div>
+          <div class="document-controls">
           <div class="tab-strip editor-controls">
             <button id="toggleExplorer" class="icon-button" data-icon="folder" aria-label="Show or hide files" aria-pressed="false" title="Files — open folder or toggle sidebar"></button>
             <div id="tabs" class="tabs" role="tablist" aria-label="Open documents"></div>
@@ -94,6 +95,7 @@
           <button id="togglePreview" class="icon-button" data-icon="preview" aria-pressed="false" aria-label="Markdown preview" title="Markdown preview"></button>
         </div>
           </nav>
+          </div>
           <div id="editorRow" class="editor-row">
             <div id="sourcePanes" class="source-panes">
               <section id="primaryPane" class="editor-pane"><div id="primaryLabel" class="pane-label"></div><div class="writing-ruler editor-controls" aria-label="Writing width ruler"></div><div id="editor" class="source-editor" role="tabpanel" aria-label="Document editor"></div></section>
@@ -141,7 +143,7 @@
     </dialog>
     <dialog id="snippetDialog" aria-labelledby="snippetTitle">
       <h2 id="snippetTitle">Snippets and templates</h2>
-      <div class="manager-grid"><div><div class="ds-list-field"><span id="snippetListLabel" class="ds-list-label">Saved items</span><div id="snippetList" aria-labelledby="snippetListLabel"></div></div><button id="snippetNew">New item</button></div>
+      <div class="manager-grid"><div class="manager-list-column"><div class="ds-list-field"><span id="snippetListLabel" class="ds-list-label">Saved items</span><div id="snippetList" aria-labelledby="snippetListLabel"></div></div><button id="snippetNew">New item</button></div>
       <div class="manager-fields"><label>Name<input id="snippetName" maxlength="80"></label><div class="manager-row"><label>Use as<select id="snippetKind"><option value="snippet">Insert at caret</option><option value="template">New document</option></select></label><label>Language<select id="snippetLanguage"></select></label></div>
       <label>Text<textarea id="snippetBody" rows="10" spellcheck="false"></textarea></label><p class="menu-help">Use ${1:placeholder} and ${2:next field}; Tab moves between fields. ${0} is the final caret.</p></div></div>
       <p id="snippetMessage" role="alert"></p><div class="dialog-actions"><button id="snippetDelete">Delete</button><button id="snippetClose">Close</button><button id="snippetSave">Save</button><button id="snippetInsert" class="primary">Save and insert</button></div>

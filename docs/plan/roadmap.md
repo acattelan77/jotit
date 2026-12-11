@@ -9,6 +9,14 @@ change.
 
 ## Now
 
+Prepared follow-up on `codex/page-scroll-and-snippet-spacing`: single-pane
+full-tab prose uses browser page scrolling with sticky controls and preserved
+recovery; Snippets and templates has a 12px gap below Saved items and a matching
+New item button width. See [ADR-0042](../decisions/0042-page-scrolling-for-notes.md)
+and the [handoff](../handoffs/log/2026-12-11-0053-page-scroll-and-snippet-spacing.md).
+These changes are Unreleased; the published 2.1.0 package remains unchanged.
+
+
 Version [2.1.0](https://github.com/acattelan77/jotit/releases/tag/v2.1.0) is
 published on GitHub and verified against the local installer. The owner accepted removing
 experimental AI writing and explicitly retained the full-tab editor and all

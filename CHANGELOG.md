@@ -5,6 +5,16 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [Unreleased]
+
+### Fixed
+
+- Single-pane full-tab Markdown/text notes use the browser page scrollbar rather
+  than a scrollbar inside the writing page. Navigation/tools and file actions stay
+  visible; source-relative scroll recovery and independent multi-pane views remain.
+- Added space between Saved items and New item in Snippets and templates, with
+  matching list/button widths on desktop and narrow layouts.
+
 ## [2.1.0] — 2026-12-11
 
 GitHub release only.
