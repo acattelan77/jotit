@@ -13,8 +13,9 @@ Adjustable workspace writing width merged in PR #29 for GitHub 2.0.1: centered
 816px prose pages, ruler drag/keys, presets/custom width and remembered preference,
 with automatic fitting in narrow/split/preview layouts. See
 [ADR-0039](../decisions/0039-adjustable-writing-width.md) and
-[interface spec](../specs/editor-interface.md#writing-width). Release verification and
-packaging are in progress. Published 2.0.0 is unchanged.
+[interface spec](../specs/editor-interface.md#writing-width). Release candidate verification passed all 231 unit tests and ten browser
+drivers against its 56-file runtime ZIP. GitHub publication uses the version-tag
+workflow. Published 2.0.0 is unchanged.
 
 Projects manager spacing polish: the list and creation buttons now share a
 12px-spaced column with aligned widths on desktop and narrow screens. Desktop

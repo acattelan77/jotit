@@ -9,7 +9,7 @@ and `docs/handoffs/log/`.
 
 GitHub release only. The bundled writing-model WASM is unchanged from 2.0.0;
 its redistribution/build-provenance evidence gap remains unresolved. See the
-[security assessment](docs/security/v2-assessment.md#github-201-follow-up--2026-12-11).
+[security assessment](https://github.com/acattelan77/jotit/blob/v2.0.1/docs/security/v2-assessment.md#github-201-follow-up--2026-12-11).
 
 ### Added
 
