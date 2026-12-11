@@ -194,3 +194,21 @@ No additional high/critical finding was confirmed. This mitigates migration
 risk without changing current extension identities; an arbitrary new manifest
 key must not be added as a supposed automatic recovery for an old identity.
 The original S1/S3/S4/S5/S6 recommendations/evidence gates remain open.
+
+## GitHub publication recheck — 2026-12-11
+
+After PR #24 merged at `b70ffd7b2e230ef183a308a490e192291b0ddee3`, the owner
+authorized main integration and GitHub publication (no Store submission).
+The exact pinned binary repository root was rechecked through GitHub's tree
+API: no LICENSE/NOTICE or build-input manifest is present there. Upstream
+[issue #166](https://github.com/mlc-ai/binary-mlc-llm-libs/issues/166) requests
+licensing/build-input clarification for this binary family, including a
+comment about the same pinned repository commit; no supplier response was
+present at this recheck. This is additional evidence that S3 remains unresolved,
+not evidence of infringement. Main already contains the same WASM bytes.
+
+The full build, lint, 228 unit tests and nine browser drivers pass on the merged
+review candidate. They do not establish redistribution rights. Publication is
+awaiting a choice of reproducible licensed-source rebuild, removal of optional
+writing tools from the distributed build, or authoritative supplier evidence.
+No release date or tag is set while this distribution gate remains open.

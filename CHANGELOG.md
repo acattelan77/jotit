@@ -72,6 +72,9 @@ confirmed or changed in the 2.0 build review
 
 ### Fixed
 
+- The Projects dialog uses consistent spacing and aligns its boxes and action
+  buttons across columns, while keeping a stacked layout on narrow screens.
+
 - Closing Keyboard shortcuts no longer steals focus from a later keyboard action.
 
 - Queued right-click selections survive a background-worker restart and stay
