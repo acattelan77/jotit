@@ -1,0 +1,28 @@
+{
+  "about": "Inputs for scripts/writing-eval/build-set.mjs. The builder freezes the passages, with source, revision and licence, into set.json. See README.md in this folder.",
+  "targets": { "proofread": { "en": 6, "it": 6 }, "reorganize": { "en": 4, "it": 4 }, "shorten": { "en": 4, "it": 4 } },
+  "proofreadPages": {
+    "en": ["Coffee", "Bicycle", "Volcano", "Western honey bee", "Olive oil", "Lighthouse", "Printing press", "Glacier", "Tea", "Chess", "Bread", "Rainbow", "Telescope", "Penguin", "Pasta", "Wind power", "Paper", "Silk Road", "Opera", "Pizza", "Cheese", "Bridge", "Library", "Railway", "Windmill", "Clock", "Lake", "Desert", "Forest", "Harbor"],
+    "it": ["Caffè", "Bicicletta", "Vulcano", "Apis mellifera", "Olio di oliva", "Faro (architettura)", "Stampa a caratteri mobili", "Ghiacciaio", "Tè", "Scacchi", "Pane", "Arcobaleno", "Telescopio", "Spheniscidae", "Pasta", "Energia eolica", "Carta", "Via della seta", "Opera (musica)", "Pizza", "Formaggio", "Ponte", "Biblioteca", "Ferrovia", "Mulino a vento", "Orologio", "Lago", "Deserto", "Foresta", "Porto"]
+  },
+  "sections": [
+    { "action": "reorganize", "language": "en", "project": "wikivoyage", "title": "Rome", "heading": "Get around" },
+    { "action": "reorganize", "language": "it", "project": "wikivoyage", "title": "Roma", "heading": "Come spostarsi" },
+    { "action": "reorganize", "language": "it", "project": "wikivoyage", "title": "Venezia", "heading": "Come spostarsi" },
+    { "action": "reorganize", "language": "it", "project": "wikivoyage", "title": "Firenze", "heading": "Come arrivare" },
+    { "action": "reorganize", "language": "it", "project": "wikipedia", "title": "Caffè", "heading": "Storia" },
+    { "action": "shorten", "language": "en", "project": "wikivoyage", "title": "Venice", "heading": "Get in" },
+    { "action": "shorten", "language": "it", "project": "wikivoyage", "title": "Milano", "heading": "Come arrivare" },
+    { "action": "shorten", "language": "it", "project": "wikivoyage", "title": "Napoli", "heading": "Come spostarsi" },
+    { "action": "shorten", "language": "it", "project": "wikipedia", "title": "Bicicletta", "heading": "Storia" },
+    { "action": "shorten", "language": "it", "project": "wikipedia", "title": "Pizza", "heading": "Storia" }
+  ],
+  "readmes": [
+    { "action": "reorganize", "package": "loglevel", "heading": "Features" },
+    { "action": "reorganize", "package": "fake-indexeddb", "heading": "Wiping/resetting the indexedDB for a fresh state" },
+    { "action": "reorganize", "package": "fake-indexeddb", "heading": "Potential applications:" },
+    { "action": "shorten", "package": "@mlc-ai/web-llm", "heading": "Cache Backend Policy" },
+    { "action": "shorten", "package": "@mlc-ai/web-llm", "heading": "Using Workers" },
+    { "action": "shorten", "package": "loglevel", "heading": "`log.setLevel(level, [persist])`" }
+  ]
+}

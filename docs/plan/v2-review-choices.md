@@ -23,3 +23,28 @@ to change it.
 * **What to look at:** whether yellow buttons read as primary without feeling
   loud, whether Literata is comfortable at your usual zoom, and whether the
   tip corner reads as intentional.
+
+## M5 Writing tools and right-click menu (ADR-0031)
+
+* **All three tools labelled experimental.** The real-text evaluation has not
+  run yet (it needs a WebGPU machine and access to Wikipedia and Hugging Face;
+  see `docs/evaluations/writing-tools-real-text.md`). Alternative: feature
+  Proofread on the earlier synthetic evidence (8 of 8 planted errors fixed),
+  which the plan's rule does not allow. To change: run `npm run eval:writing`,
+  then `WRITING_TOOL_STATUS` in `lib/writing-commands.js`.
+* **Panel review display.** Word diff for Proofread; clean suggestion with a
+  Show changes switch for Reorganize and Shorten. Alternative: always the
+  diff. To change: the `checked` default in `panel/writing-review.mjs`.
+* **Language.** Detected from the passage (English or Italian), browser
+  language as tie-break, changeable in the review. Alternative: always the
+  browser language. To change: `detectWritingLanguage` callers.
+* **Add to note.** Inserts the suggestion at the cursor as plain Markdown
+  followed by the page link. Alternative: a quote or code block like Send
+  selection. To change: `addToNote` in `sidepanel.js`.
+* **file: pages.** Web-page commands also appear on local files opened in
+  Chrome. To change: the `page` patterns in `lib/writing-commands.js`.
+* **What to look at:** right-click a selection on a web page, in the panel
+  note and in the editor, and check that the Jot it! submenu appears in each
+  (headless tests cannot open Chrome's native menu); that a web-page command
+  opens the side panel; and whether the suggestions are useful on your own
+  English and Italian text.
