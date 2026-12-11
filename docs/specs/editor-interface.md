@@ -74,6 +74,30 @@ its Text size and font menu, the workspace in a status bar select. It applies
 to note text, Markdown and plain-text documents and the preview; code files
 stay monospace ([ADR-0034](../decisions/0034-writing-font-choice.md)).
 
+### Writing width
+
+Markdown and plain text open in a centered 816px page with reading margins and
+soft wrapping, on a subtle canvas. View → Writing width, the command palette,
+or the ruler's width label opens presets (Narrow 640px, Standard 816px, Wide
+1040px, Full width) and a custom 480–1200px slider in 8px steps. Changes apply
+immediately and are remembered across editor restarts and project switches.
+Reset to standard returns to 816px. Storage errors are visible; note text is kept.
+
+Drag either ruler edge to resize symmetrically around the center. Arrow keys
+adjust by 8px (Shift: 80px), Home/End use the bounds, and Enter/double-click
+resets. A cancelled gesture restores the previous width. Ruler handles hide
+when a pane is too narrow to resize, or Full width is selected; the width
+dialog remains reachable. Narrow panes fit automatically without changing
+the saved preference. Each split pane and Markdown preview fits independently.
+
+Bounded prose pages always wrap visually; Word wrap indicates this and is
+disabled. Full width restores the document's own wrapping preference and manual
+toggle. Code documents retain full-pane layout, with no prose ruler. Changing
+language updates both layout and effective wrapping. Resizing does not replace
+editor states, alter source/selection/undo, or write note/file content. This
+is a continuous writing page, not pagination or exported document margins.
+Storage and ownership are recorded in [ADR-0039](../decisions/0039-adjustable-writing-width.md).
+
 ## Interaction and accessibility
 
 Native disclosure menus use ordinary buttons/selects. Enter/Space and Tab work
@@ -109,6 +133,11 @@ visibility and widths from 320 to 2048px. It
 captures light, dark, narrow and menu views and asserts no runtime/CSP errors or
 network requests. Existing file/folder/recovery suites access the real menus
 before interacting with relocated controls.
+
+`scripts/check-writing-layout-browser.mjs` checks page geometry/gutter alignment,
+native presets/slider, actual ruler dragging and keys, text/caret/undo preservation,
+auto-fit, mixed code/prose split view and preview, full-profile restart, failed
+preference writes and stale initial reads. It also checks no network or CSP errors.
 
 The core editor browser suite checks selection geometry and composited colour
 contrast on the active line in the sidebar and workspace, focused/unfocused and

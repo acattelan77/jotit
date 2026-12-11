@@ -5,6 +5,18 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [2.0.1] — 2026-12-11
+
+GitHub release only. The bundled writing-model WASM is unchanged from 2.0.0;
+its redistribution/build-provenance evidence gap remains unresolved. See the
+[security assessment](https://github.com/acattelan77/jotit/blob/v2.0.1/docs/security/v2-assessment.md#github-201-follow-up--2026-12-11).
+
+### Added
+
+- A centered, adjustable writing page for Markdown and plain text in the editor.
+  Drag the ruler edges or use View → Writing width for presets and a custom width.
+  The default is 816px; your choice is remembered and fits smaller panes automatically.
+
 ## [2.0.0] — 2026-12-11
 
 GitHub release only. Items marked provisional remain subject to the 2.0 build review

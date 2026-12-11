@@ -235,6 +235,15 @@ authoritative supplier evidence remains follow-up work. This acceptance is
 limited to GitHub 2.0.0; it does not clear S3/S6 or the other Chrome Web Store
 submission gates and does not authorize a Store submission.
 
+## GitHub 2.0.1 follow-up — 2026-12-11
+
+After accepting the current WASM uncertainty for 2.0.0, the owner requested
+merging PR #29, rerunning tests, creating a fresh ZIP and publishing on GitHub.
+The 2.0.1 writing-width update uses the same binary and notices; its SHA-256
+remains the value recorded above. This follow-up publication does not resolve
+S3 or establish additional licensing evidence. The release notes retain the
+disclosure. Chrome Web Store submission remains outside the authorized scope.
+
 ## Source-built WASM follow-up — 2026-12-11
 
 S3 is addressed for the replacement standalone model library in the separate

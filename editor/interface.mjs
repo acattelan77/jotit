@@ -22,6 +22,7 @@ const paths = {
   split: ["M3 4h18v16H3z", "M12 4v16"],
   compare: ["M3 3h7v18H3zM14 3h7v18h-7z", "M6 8h1m-1 4h1m-1 4h1m10-8h1m-1 8h1"],
   wrap: ["M3 6h18M3 11h14a4 4 0 0 1 0 8h-4", "m16 16-3 3 3 3M3 16h5"],
+  width: ["M3 5v14M21 5v14M3 12h18", "m7 8-4 4 4 4m10-8 4 4-4 4"],
   refresh: ["M20 7a9 9 0 0 0-15-2L2 8m0-5v5h5", "M4 17a9 9 0 0 0 15 2l3-3m0 5v-5h-5"],
   chevron: ["m8 10 4 4 4-4"],
   close: ["m6 6 12 12M6 18 18 6"],

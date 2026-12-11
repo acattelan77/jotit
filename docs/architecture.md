@@ -229,6 +229,7 @@ panel reload.
 | `titleLockEnabled` | boolean | panel | panel |
 | `debugLogsEnabled` | boolean | any context (debug console) | all three contexts, via `chrome.storage.onChanged` |
 | `editorTextZoom` | percentage from 75 to 200, default 100 | panel and workspace | panel and workspace via `chrome.storage.onChanged` |
+| `editorWritingWidth` | 480–1200px in 8px steps or `"full"`, default 816 | workspace width controller | workspace width controller via `chrome.storage.onChanged`; workspace-only presentation, not note/recovery data (ADR-0039) |
 | `noteLibraryChange` | `{id, token}` identifying a changed library note | shared note-link helper | panel and workspace via `chrome.storage.onChanged` |
 
 The remembered save folder is not in `chrome.storage` (a
@@ -433,6 +434,7 @@ The side-panel modules are not bundled. Generated styles use the manifest's
 | `lib/shortcuts.mjs`, `lib/shortcut-dialog.mjs` | Command registry, key matching and labels; Keyboard shortcuts dialog and key test |
 | `lib/note-link.mjs` | Shared note identity, locked writes, body conflict checks, matching-draft updates and change notifications |
 | `editor/interface.mjs` | Local SVG icons, disclosure-menu interaction, action-state mirrors, temporary explorer visibility, active-tab scrolling and preview divider interaction/bounds |
+| `editor/writing-layout.mjs` | Workspace prose-page width normalization, ruler gestures, width dialog, ordered local preference writes and stale-read protection (ADR-0039) |
 | `editor/documents.mjs` | Document model, new-file type/name validation, UTF-8 and line-ending fidelity, file-size checks, byte comparisons, permission and write adapters |
 | `editor/storage.mjs` | IndexedDB session/inbox, productivity-library and atomic project transactions; ordered snapshot writer |
 | `editor/writing-tools.mjs`, `editor/writing-proposals.mjs` | Local-writing dialog, source capture, read-only proposal comparison, guarded acceptance, prompts and passage grouping |
