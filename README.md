@@ -6,7 +6,7 @@ window, and exports clean Markdown files when you are done. It also includes a
 full-tab text and code editor with syntax colouring for 20 languages, folder
 search and replace, and local recovery copies, all working offline.
 
-Version [2.0.0 is published on GitHub](https://github.com/acattelan77/jotit/releases/tag/v2.0.0).
+Version [2.0.1 is published on GitHub](https://github.com/acattelan77/jotit/releases/tag/v2.0.1).
 Chrome Web Store submission remains separate. Build-review steps are in the
 [2.0 review guide](docs/plan/v2-review-guide.md).
 
@@ -56,7 +56,7 @@ Ctrl/⌘+S saves. Document tabs
 keep separate undo histories. The editor has line numbers, code folding,
 multiple cursors, bracket matching, autocomplete, regex find/replace and go to
 line. Language, indentation and wrapping are set per document in the status bar.
-The next release adds a centered writing page for Markdown and plain text:
+Markdown and plain text use a centered writing page:
 drag either ruler edge or use **View → Writing width** to adjust it. The default
 is 816px; your choice is remembered and fits smaller panes automatically.
 Bounded pages wrap prose; **Full width** restores the document's own wrap setting.
@@ -218,11 +218,11 @@ Requires Chrome 116 or newer.
 ### From the source code
 
 1. Open the [GitHub repository](https://github.com/acattelan77/jotit) and
-   select **release/2.0** in the branch selector to review 2.0.0.
+   select **main** in the branch selector for the current version.
 2. Click the green **Code** button.
 3. Click **Download ZIP**.
 4. Unzip the downloaded file. This creates a folder such as
-   `jotit-release-2.0`.
+   `jotit-main`.
 5. Open Chrome and go to `chrome://extensions`.
 6. Enable **Developer mode** in the top-right corner.
 7. Click **Load unpacked**.
