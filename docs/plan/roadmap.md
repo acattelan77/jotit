@@ -9,7 +9,7 @@ change.
 
 ## Now
 
-Version 2.1.0 is the next local installer candidate. The owner accepted removing
+Version 2.1.0 is packaged and verified as a local installer. The owner accepted removing
 experimental AI writing and explicitly retained the full-tab editor and all
 other features. Projects, macros and folder replacement remain secondary
 workspace capabilities. [ADR-0041](../decisions/0041-remove-experimental-ai-writing.md)
@@ -24,8 +24,9 @@ The 2.0.2 review and positioning evidence remains in
 [user review](../review/user-review.md) and
 [positioning/MVP](../positioning-and-mvp.md), with 2.1.0 follow-up notes.
 
-Current release work: clean locked install, rebuild committed assets, lint/unit
-and browser checks, then test the freshly extracted runtime ZIP. Native browser
+Completed release checks: clean locked install, rebuilt committed assets, source
+hygiene (97 files), 216 unit tests and all eight browser drivers against the
+freshly extracted 49-file runtime ZIP. See the [handoff](../handoffs/log/2026-12-11-0051-remove-ai-2-1-0-installer.md). Native browser
 menus, permission/file dialogs, physical keys, public screenshots, Store URL and
 project/remaining asset-license decisions remain separate launch checks.
 [GO_LIVE_PLAN.md](../../GO_LIVE_PLAN.md) and

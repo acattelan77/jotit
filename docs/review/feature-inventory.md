@@ -28,8 +28,9 @@ The six remaining required permissions are documented in the
 [README](../../README.md#privacy-and-data). Right-click capture remains functional;
 [shared selection menu data](../../lib/context-menu.js) replaces the AI-era registry.
 The full-tab editor and other non-AI features remain available. Projects, macros
-and folder replacement are secondary tools, not removed features. The 2.1.0 build
-has no inference/model runtime to validate. Earlier model caches may remain in
+and folder replacement are secondary tools, not removed features. Verification for 2.1.0 passed: rebuilt bundles, source hygiene (97 files),
+216 unit tests and all eight browser drivers against the extracted installer.
+The 2.1.0 build has no inference/model runtime to validate. Earlier model caches may remain in
 existing profiles; see [privacy](../../PRIVACY.md#earlier-model-caches).
 
 ## Method and verification
