@@ -9,6 +9,10 @@ change.
 
 ## Now
 
+Projects manager spacing polish: the list and creation buttons now share a
+12px-spaced column with aligned widths on desktop and narrow screens. Desktop
+box bottoms and both creation/folder-action button rows align across columns.
+
 Review PRs [#19](https://github.com/acattelan77/jotit/pull/19)–[#23](https://github.com/acattelan77/jotit/pull/23)
 are integrated into `release/2.0`; combined verification and conflict resolutions
 are recorded in the [merge handoff](../handoffs/log/2026-12-11-0035-v2-review-integration.md).
