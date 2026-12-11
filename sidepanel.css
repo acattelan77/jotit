@@ -1293,3 +1293,10 @@ input[type="checkbox"]:focus-visible {
 .writing-review__actions [hidden] { display: none; }
 .writing-review__toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .writing-review__toggle[hidden] { display: none; }
+
+/* Portable note backups stay available even when the library is empty. */
+.library-backups { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.library-backups button { padding: 6px 10px; font-size: 12px; }
+#noteRestoreDialog p, #noteRestoreDraftOption { font-size: 13px; overflow-wrap: anywhere; }
+#noteRestoreDraftOption { display: flex; align-items: flex-start; gap: 8px; }
+#noteRestoreDraftOption[hidden] { display: none; }

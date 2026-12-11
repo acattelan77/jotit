@@ -151,6 +151,12 @@ delete it (keeps the history legible instead of silently vanishing).
 
 ## Resolved
 
+- **Portable note backup/restore for upgrade safety** — 2026-12-11, explicitly
+  approved during the 2.0 review and proposed in its own PR. Library JSON backups
+  preserve exact note data and the live draft; validated additive restore keeps
+  conflicts and protects the current note. See the [backup spec](../specs/note-backup.md)
+  and ADR-0038. Identity is unchanged; native Store migration remains release QA.
+
 - **Active-line text selection visibility** — 2026-12-11, unreleased on
   `release/2.0`. Distinct focused/inactive selection colours and a translucent
   active-line fill keep selected text visible. The marker-and-ink palette is

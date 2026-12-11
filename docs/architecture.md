@@ -352,6 +352,16 @@ Filenames: `"YYYY-MM-DD - hHH:MM - <safe title>.md"`
 (`NoteUtils.buildFilename`). Notes with images export as a folder:
 `<slugified-title>/<filename>.md` + `<slugified-title>/attachments/<note>-image-N.<ext>`.
 
+## Portable note backups
+
+Library backup/restore is separate from Markdown export. `panel/note-backup.mjs`
+validates/serializes the versioned portable note/draft format and prepares
+conflict descriptors. `note-library.js.mergeBackupEntries` owns the atomic,
+additive IndexedDB merge; `sidepanel.js` owns file download, review and optional
+draft activation. There is no new database version, storage key, permission or
+network call. Schema, bounds, matching and failure semantics live in the
+[backup spec](specs/note-backup.md) and [ADR-0038](decisions/0038-portable-note-backups.md).
+
 ## Module map
 
 The side-panel module graph is intentionally shallow and one-directional:

@@ -13,6 +13,10 @@ confirmed or changed in the 2.0 build review
 
 ### Added
 
+- Back up notes and Restore backup in Library and the panel command palette.
+  One portable file preserves note text, inline images, metadata and the active
+  draft. Restore keeps existing notes and saves differing versions separately.
+
 - Keyboard first: every panel and editor action has a key or is in the
   command palette, from one shared command list. The Keyboard shortcuts
   dialog (Cmd/Ctrl+/ or ? in the panel) lists every key and has a Test keys

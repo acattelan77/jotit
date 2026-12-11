@@ -130,6 +130,52 @@
       ? crypto.randomUUID()
       : `note-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
+  // Merge a fully validated backup in one transaction. Every collision is
+  // read again inside that transaction; existing notes are never overwritten.
+  const mergeBackupEntries = async (descriptors, sameContent) => {
+    const db = await openDb();
+    requestPersistence();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      const result = { added: 0, reused: 0, conflicts: 0, idMap: new Map() };
+      let index = 0, failure;
+      const next = () => {
+        if (index >= descriptors.length) return;
+        const { entry, conflictId } = descriptors[index++];
+        const find = (candidate, suffix = 0) => {
+          const request = store.get(candidate);
+          request.onsuccess = () => {
+            try {
+              if (!request.result) {
+                const write = store.put({ ...entry, id: candidate });
+                write.onsuccess = () => {
+                  result.added++;
+                  if (candidate !== entry.id) result.conflicts++;
+                  result.idMap.set(entry.id, candidate);
+                  next();
+                };
+              } else if (sameContent(request.result, entry)) {
+                result.reused++;
+                result.idMap.set(entry.id, candidate);
+                next();
+              } else {
+                find(suffix ? `${conflictId}-${suffix}` : conflictId, suffix + 1);
+              }
+            } catch (error) {
+              failure = error;
+              tx.abort();
+            }
+          };
+        };
+        find(entry.id);
+      };
+      tx.oncomplete = () => resolve(result);
+      tx.onerror = tx.onabort = () => reject(failure || tx.error || new Error("Couldn't restore notes. No notes were changed."));
+      next();
+    });
+  };
+
   const api = {
     openDb,
     putEntry,
@@ -137,6 +183,7 @@
     deleteEntry,
     listEntries,
     generateId,
+    mergeBackupEntries,
   };
 
   if (typeof window !== "undefined") {
