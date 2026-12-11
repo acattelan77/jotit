@@ -182,11 +182,20 @@ const createFakeDirectory = (name = "root") => {
 
 describe("panel export service: remembered save folder writes", () => {
   const createService = async () => {
+    let pending = Promise.resolve();
+    // Chrome provides Web Locks; CI Node versions do not all expose them.
+    const locks = { request(name, write) {
+      assert.equal(name, "jotit-note-export");
+      const operation = pending.then(write);
+      pending = operation.catch(() => {});
+      return operation;
+    } };
     const { createExportService } = await importPanelModule(
       "export-service.mjs"
     );
     return createExportService({
       noteUtils: NoteUtils,
+      locks,
       normalizePageHistory: (entries) => entries || [],
       chromeApi: { downloads: {}, runtime: {} },
       fetchImpl: async () => {
