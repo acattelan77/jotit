@@ -70,7 +70,7 @@ try {
   await setPreset(1040);
   for (const width of [375, 700, 1600]) {
     await page.setViewportSize({ width, height: 1000 });
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
     assert.equal(await preferred(), "1040px", "Auto-fit does not rewrite the preferred width");
     assert.ok((await page.locator("#editor .cm-editor").boundingBox()).width <= Math.min(1040, width));
   }
@@ -122,6 +122,59 @@ try {
   await page.evaluate(() => chrome.storage.local.remove("editorWritingWidth"));
   await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--writing-page-width").trim() === "816px");
   assert.equal(await text(), prose);
+  // Long single-pane notes grow the page instead of adding a scrollbar inside the paper.
+  const longNote = Array.from({ length: 400 }, (_, i) => `Line ${i + 1}: notes stay on the page.`).join("\n");
+  const longContent = page.locator("#editor .cm-content");
+  await page.selectOption("#language", "text");
+  await longContent.fill(longNote);
+  await page.selectOption("#language", "markdown");
+  await page.waitForFunction(() => document.documentElement.dataset.scrollMode === "page" && document.scrollingElement.scrollHeight > innerHeight * 3);
+  const noteScroll = await page.evaluate(() => {
+    const inner = document.querySelector("#editor .cm-scroller");
+    return { innerHeight: inner.clientHeight, innerContent: inner.scrollHeight };
+  });
+  assert.ok(noteScroll.innerContent <= noteScroll.innerHeight + 1, "No vertical scroll range inside the note");
+  await longContent.press("ControlOrMeta+End"); await page.keyboard.insertText(" END");
+  await page.waitForFunction(() => scrollY > 1000 && document.documentElement.dataset.recoveryState === "saved");
+  assert.match(await page.textContent("#position"), /Ln 400/);
+  await page.screenshot({ animations: "disabled", path: path.join(root, "artifacts/writing-width/page-scroll.png") });
+  await page.reload(); await page.waitForSelector("#editor .cm-content");
+  await page.waitForFunction(() => scrollY > 1000);
+  assert.equal(await page.evaluate(() => document.querySelector("#editor .cm-scroller").scrollTop), 0);
+  assert.match(await page.textContent("#position"), /Ln 400/);
+  // Preview and split retain independent viewports, then restore the page position.
+  for (const control of ["#togglePreview", "#toggleSplit"]) {
+    await clickControl(page, control);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.scrollMode), "pane");
+    await clickControl(page, control);
+    await page.waitForFunction(() => document.documentElement.dataset.scrollMode === "page" && scrollY > 1000);
+  }
+  const noteTab = await page.locator("[role=tab][aria-selected=true]").textContent();
+  await page.getByRole("tab", { name: "layout.js", exact: true }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.scrollMode), "pane");
+  await page.getByRole("tab", { name: noteTab, exact: true }).click();
+  await page.waitForFunction(() => scrollY > 1000);
+  await clickControl(page, "#compareDocuments");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.scrollMode), "pane");
+  await page.getByRole("tab", { name: noteTab, exact: true }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.scrollMode === "page" && scrollY > 1000);
+  await clickControl(page, "#find"); await page.waitForSelector(".cm-search");
+  const searchBounds = await page.evaluate(() => {
+    const search = document.querySelector(".cm-search").getBoundingClientRect();
+    return { top: search.top, bottom: search.bottom, tools: document.querySelector(".writing-ruler").getBoundingClientRect().bottom,
+      footer: document.querySelector(".workspace-footer").getBoundingClientRect().top };
+  });
+  assert.ok(searchBounds.top >= searchBounds.tools && searchBounds.bottom <= searchBounds.footer, "Find stays visible between sticky tools and footer");
+  await page.locator(".cm-search input[name=search]").press("Escape");
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
+  const recovered = await page.evaluate(async () => {
+    const { createEditorStore } = await import("./editor/storage.mjs");
+    const session = await createEditorStore().load();
+    return session.documents.find(doc => doc.id === session.activeId).text;
+  });
+  assert.equal(recovered, longNote + " END");
   assert.deepEqual(errors, [], "No console, runtime or CSP errors"); assert.deepEqual(requests, [], "No network calls");
-  console.log("Writing layout passed: centered default page, wrapping/gutters, presets, real ruler drag/keys, unchanged text/caret/undo, auto-fit, mixed split/preview, profile restart and stale preference protection, offline/CSP.");
+  console.log("Writing layout passed: centered default page, wrapping/gutters, presets, real ruler drag/keys, unchanged text/caret/undo, auto-fit, mixed split/preview, profile restart and stale preference protection, page scroll/caret/recovery and pane transitions, offline/CSP.");
 } finally { await context.close(); await rm(profile, { recursive: true, force: true }); }

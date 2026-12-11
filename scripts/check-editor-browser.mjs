@@ -423,7 +423,7 @@ try {
   assert.equal(recoveredLargeFile, "large file line\n".repeat(50_000) + "end of file");
   await page.reload();
   await page.waitForSelector(".cm-content");
-  await page.waitForFunction(() => document.querySelector(".cm-scroller").scrollTop > 100_000);
+  await page.waitForFunction(() => document.scrollingElement.scrollTop > 100_000);
   await expectText(page.locator("#position"), "Ln 50001");
   // Selection replacement applies at both cursors, including non-Latin text.
   await createNewFile(page);

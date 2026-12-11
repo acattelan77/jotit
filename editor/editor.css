@@ -209,6 +209,8 @@ dialog h2 { margin-top: 0; font-size: 18px; font-weight: 500; letter-spacing: -.
 .manager-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; }
 .manager-grid label, .manager-fields { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .manager-fields { gap: 12px; }
+.manager-list-column { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.manager-list-column > button { width: 100%; }
 .manager-row { display: flex; gap: 12px; }
 .manager-row > * { flex: 1; min-width: 0; }
 .manager-grid select, .manager-grid input, .manager-grid textarea { width: 100%; }
@@ -265,3 +267,23 @@ dialog h2 { margin-top: 0; font-size: 18px; font-weight: 500; letter-spacing: -.
   .source-panes { flex-direction: column; }
   .preview-divider { display: none !important; }
 }
+
+/* Single prose documents use the browser page; multi-pane/file tools keep their viewport. */
+:root[data-scroll-mode="page"] body { height: auto; min-height: 100dvh; }
+:root[data-scroll-mode="page"] #workspace { min-height: 100dvh; }
+:root[data-scroll-mode="page"] .document-area { overflow: visible; }
+:root[data-scroll-mode="page"] #editor { display: flex; flex-direction: column; overflow: visible; }
+:root[data-scroll-mode="page"] #editor > .cm-editor { height: auto; min-height: 0; flex: 1; }
+:root[data-scroll-mode="page"] #editor .cm-scroller { height: auto; flex: 1; }
+
+:root[data-scroll-mode="page"] .workspace-header { position: sticky; top: 0; z-index: 20; background: var(--surface); }
+:root[data-scroll-mode="page"] .document-controls { position: sticky; top: var(--workspace-header-height); z-index: 10; background: var(--surface); }
+:root[data-scroll-mode="page"] .writing-ruler { position: sticky; top: calc(var(--workspace-header-height) + var(--document-controls-height)); z-index: 5; }
+:root[data-scroll-mode="page"] .workspace-footer { position: sticky; bottom: 0; z-index: 10; background: var(--surface); }
+
+@media (min-width: 801px) {
+  :root[data-scroll-mode="page"] #folderSidebar { position: sticky; top: var(--workspace-header-height); align-self: flex-start; max-height: calc(100dvh - var(--workspace-header-height) - var(--workspace-footer-height)); }
+}
+
+:root[data-scroll-mode="page"] #editor .cm-panels-top { top: calc(var(--workspace-header-height) + var(--document-controls-height) + 30px); }
+:root[data-scroll-mode="page"] #editor .cm-panels-bottom { bottom: var(--workspace-footer-height); }

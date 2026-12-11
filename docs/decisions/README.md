@@ -76,3 +76,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0039](0039-adjustable-writing-width.md) | Center prose in an adjustable writing page | Accepted (amends 0011/0023 presentation) |
 | [0040](0040-source-built-writing-wasm.md) | Build the writing WASM from recorded licensed sources | Superseded by 0041 (historical provenance) |
 | [0041](0041-remove-experimental-ai-writing.md) | Remove experimental AI writing and retain the full editor | Accepted; supersedes AI decisions in 0024/0025/0031/0040 |
+| [0042](0042-page-scrolling-for-notes.md) | Browser page scrolling for single-pane prose | Accepted; amends 0022/0039 presentation |

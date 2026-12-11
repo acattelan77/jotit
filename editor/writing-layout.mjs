@@ -21,6 +21,14 @@ export function mountWritingLayout({ onChange = () => {}, onError = () => {} } =
   const style = document.createElement("style"); style.nonce = "jotit-codemirror";
   style.textContent = ":root{--writing-page-width:816px}"; document.head.append(style);
   const rule = style.sheet.cssRules[0].style;
+  // CSSOM keeps measured sticky chrome offsets responsive without inline styles.
+  const chromeElements = [[".workspace-header", "--workspace-header-height"], [".document-controls", "--document-controls-height"], [".workspace-footer", "--workspace-footer-height"]];
+  const measureChrome = () => {
+    for (const [selector, name] of chromeElements) rule.setProperty(name, `${document.querySelector(selector).getBoundingClientRect().height}px`);
+  };
+  const chromeObserver = new ResizeObserver(measureChrome);
+  chromeElements.forEach(([selector]) => chromeObserver.observe(document.querySelector(selector)));
+  measureChrome();
   let value = DEFAULT_WRITING_WIDTH, touched = false, writes = Promise.resolve(), pending = 0, drag = null;
   const availableWidth = ruler => {
     const css = getComputedStyle(ruler);

@@ -101,6 +101,20 @@ The line-number column sizes to the document's digit count, with compact side
 padding; fold and bookmark controls retain their separate columns.
 Storage and ownership are recorded in [ADR-0039](../decisions/0039-adjustable-writing-width.md).
 
+### Vertical scrolling
+
+A single full-tab Markdown or plain-text document grows with its content and
+uses the browser page scrollbar, outside the writing page. There is no vertical
+scroll range inside that note. Navigation, tabs/tools, the ruler and file/settings
+footer remain visible while scrolling. Caret scrolling leaves space for these
+controls. Full-width unwrapped text can still scroll horizontally.
+
+Code documents, split panes, preview and comparison retain independent editor
+viewports. Switching back restores the note's source-relative scroll offset,
+as do document switches and recovery after reload. The side panel is unchanged.
+Ownership and the decision are recorded in
+[ADR-0042](../decisions/0042-page-scrolling-for-notes.md).
+
 ## Interaction and accessibility
 
 Native disclosure menus use ordinary buttons/selects. Enter/Space and Tab work
@@ -140,7 +154,9 @@ before interacting with relocated controls.
 `scripts/check-writing-layout-browser.mjs` checks page geometry/gutter alignment,
 native presets/slider, actual ruler dragging and keys, text/caret/undo preservation,
 auto-fit, mixed code/prose split view and preview, full-profile restart, failed
-preference writes and stale initial reads. It also checks no network or CSP errors.
+preference writes and stale initial reads. Long-note checks cover page scroll,
+caret visibility, reload recovery and transitions through code, split, preview
+and comparison views. It also checks no network or CSP errors.
 
 The core editor browser suite checks selection geometry and composited colour
 contrast on the active line in the sidebar and workspace, focused/unfocused and
@@ -158,6 +174,8 @@ Snippet, macro and project managers use labeled native dialogs, error regions,
 keyboard-accessible controls and responsive stacked fields. Their saved-item,
 project and folder lists are design-system list rows (`lib/list-box.mjs`): one
 tab stop, Up/Down, Home/End and type-ahead, selected row in `--accent-faint`.
+In Snippets and templates, Saved items and New item share a column, with a
+12px gap below the list and matching widths at desktop and narrow sizes.
 The Projects list and its creation buttons share one column with 12px vertical
 gaps and matching widths, including when the manager stacks on narrow screens.
 On desktop, the Projects box spans the name and folder fields, ending level

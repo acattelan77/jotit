@@ -122,7 +122,8 @@ internal pages and other restricted surfaces are not general capture targets.
 
 ## Install
 
-Version 2.1.0 removes the experimental AI writing tools and keeps the full editor.
+Version 2.1.1 moves full-tab notes to browser page scrolling and fixes spacing
+in Snippets and templates.
 See [CHANGELOG.md](CHANGELOG.md) for the changes.
 
 Chrome 116 or later is required by the manifest.
@@ -134,7 +135,7 @@ Use the manual instructions below until a verified listing link is provided here
 
 ### Install from GitHub
 
-1. Download the [2.1.0 ZIP](https://github.com/acattelan77/jotit/releases/download/v2.1.0/jot-it-2.1.0.zip)
+1. Download the [2.1.1 ZIP](https://github.com/acattelan77/jotit/releases/download/v2.1.1/jot-it-2.1.1.zip)
    and extract it to a folder you will keep. See [all releases](https://github.com/acattelan77/jotit/releases) for earlier versions.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.

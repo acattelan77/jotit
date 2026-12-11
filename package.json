@@ -1,7 +1,7 @@
 {
   "name": "jot-it-extension",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.1.1",
   "scripts": {
     "test": "node scripts/test-unit.mjs",
     "lint": "node scripts/lint-source.mjs",

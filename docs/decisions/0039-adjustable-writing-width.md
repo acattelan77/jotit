@@ -1,6 +1,6 @@
 # 0039. Center prose in an adjustable writing page
 
-Status: Accepted (amends 0011 and 0023 presentation)
+Status: Accepted (amends 0011 and 0023 presentation; vertical scrolling amended by [0042](0042-page-scrolling-for-notes.md))
 Date: 2026-12-11
 
 ## Context
