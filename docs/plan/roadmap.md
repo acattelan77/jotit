@@ -16,10 +16,12 @@ box bottoms and both creation/folder-action button rows align across columns.
 Review PRs [#19](https://github.com/acattelan77/jotit/pull/19)–[#24](https://github.com/acattelan77/jotit/pull/24)
 are integrated into `release/2.0`; combined verification and conflict resolutions
 are recorded in the [merge handoff](../handoffs/log/2026-12-11-0035-v2-review-integration.md).
-After #24, all 228 unit tests and nine browser suites passed again. GitHub
-publication still needs the S3 binary redistribution evidence in the
-[security assessment](../security/v2-assessment.md); main integration and a
-fresh local review package are authorized independently of Store submission.
+After #24, all 228 unit tests and nine browser suites passed again; PR #25
+integrated the verified release into main. On 2026-12-11 the owner explicitly
+accepted the unresolved S3 WASM licensing/provenance uncertainty for GitHub
+2.0.0 publication with the current binary. The decision and remaining evidence
+gap are recorded in the [security assessment](../security/v2-assessment.md).
+Chrome Web Store submission is not authorized; its gates remain open.
 
 Jot it! 2.0 is the first Chrome Web Store release. Milestones, owners and exit
 criteria are in [v2-plan.md](v2-plan.md) (2026-12-10).

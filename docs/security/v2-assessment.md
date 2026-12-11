@@ -208,7 +208,29 @@ present at this recheck. This is additional evidence that S3 remains unresolved,
 not evidence of infringement. Main already contains the same WASM bytes.
 
 The full build, lint, 228 unit tests and nine browser drivers pass on the merged
-review candidate. They do not establish redistribution rights. Publication is
-awaiting a choice of reproducible licensed-source rebuild, removal of optional
+review candidate. They do not establish redistribution rights. At this recheck,
+publication awaited a choice of reproducible licensed-source rebuild, removal of optional
 writing tools from the distributed build, or authoritative supplier evidence.
-No release date or tag is set while this distribution gate remains open.
+No release date or tag had been set. The subsequent owner decision is recorded below.
+
+## GitHub publication risk acceptance — 2026-12-11
+
+The project owner explicitly instructed: "I accept the licensing uncertainty.
+Document it and publish 2.0.0 on GitHub with the current WASM."
+They also prohibited Chrome Web Store submission. This decision authorizes
+GitHub publication despite the unresolved S3 evidence gap and supersedes the
+earlier requirement to resolve that gap before this GitHub release.
+
+The shipped `editor/dist/smollm3-3b.wasm` remains unchanged, with SHA-256
+`30edb32fe3793a6c8bb19441b0f14c93d6b65d08fd92b532afd34f80e946c2c9`,
+from binary repository commit `5b7251f3bdce957be2a7bf73a6f6c560d9874df4`.
+No supplier licence clarification, build manifest or additional attribution
+evidence was obtained. S3 remains unresolved: owner acceptance is a publication
+decision, not proof of licence compliance or a claim that the binary is unlawful.
+Existing runtime notices are retained; their Apache-2.0 assertion is not promoted
+to independently verified evidence.
+
+The release notes disclose this uncertainty. A licensed-source rebuild or
+authoritative supplier evidence remains follow-up work. This acceptance is
+limited to GitHub 2.0.0; it does not clear S3/S6 or the other Chrome Web Store
+submission gates and does not authorize a Store submission.
