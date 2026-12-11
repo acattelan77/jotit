@@ -13,6 +13,7 @@ import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
 import { createWritingReview } from "./panel/writing-review.mjs";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
 import { mountEditorZoom, mountTextSizeMenu } from "./lib/editor-zoom.mjs";
+import { mountEditorFont, setEditorFont } from "./lib/editor-font.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, NoteConflictError, reconcileNoteText } from "./lib/note-link.mjs";
 import { createShortcutDialog } from "./lib/shortcut-dialog.mjs";
 import { COMMANDS, findCommand, formatKey, isMacPlatform, isTextTarget, labelControl, primaryKey } from "./lib/shortcuts.mjs";
@@ -2206,6 +2207,7 @@ const writingReview = createWritingReview({
 });
 mountFormattingToolbar(toolbar, command => noteEditor.format(command));
 mountEditorZoom(document.getElementById("editorZoom"), noteEditor.requestMeasure);
+mountEditorFont(document.getElementById("editorFont"), noteEditor.requestMeasure);
 mountTextSizeMenu(document.getElementById("textSizeBtn"), document.getElementById("textSizeMenu"));
 
 window.addEventListener("beforeunload", () => {
@@ -2266,6 +2268,9 @@ const panelActions = {
   "open-editor": () => document.getElementById("openEditorBtn").click(),
   "import-notes": () => { setLibraryViewOpen(true); libraryImportInput?.click(); },
   "toggle-page-access": () => pageAccessToggle?.click(),
+  "font-serif": () => setEditorFont("serif"),
+  "font-sans": () => setEditorFont("sans"),
+  "font-mono": () => setEditorFont("mono"),
 };
 const runRegistryCommand = (id) => (panelActions[id] ? panelActions[id]() : runPanelCommand(id));
 const paletteAvailable = (command) => {

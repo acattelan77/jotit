@@ -342,6 +342,8 @@ h1 {
 .text-size__menu[hidden] { display: none; }
 .text-size__label { color: var(--muted-soft); font-size: 12px; font-weight: 500; }
 .text-size__menu .editor-zoom button { min-width: 36px; height: 36px; font-size: 15px; }
+.text-size__font { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 13px/1.4 var(--font-sans); }
+.text-size__font:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 419px) {
   .note-counts .editor-stats__separator, #characterCount { display: none; }
 }
@@ -793,7 +795,7 @@ h1 {
 
 .meta { gap: 6px; padding: 16px 18px; }
 .field--context { gap: 3px; }
-.field--context #meetingName { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; font-family: var(--font-reading); font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -0.2px; }
+.field--context #meetingName { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; font-family: var(--font-note); font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -0.2px; }
 .field--context #meetingName:focus { outline: 2px solid var(--accent); outline-offset: 3px; box-shadow: none; }
 .note-metadata { display: flex; position: relative; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .note-metadata .date-display { margin-right: auto; }

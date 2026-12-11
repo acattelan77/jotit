@@ -242,6 +242,10 @@ shipped map; the Mac check recorded with no unresolved collision.
   Macros, with keyboard navigation; the command palette groups commands
   and shows their keys, read from the M3 registry. The menus move after the
   registry exists, so menu labels and shortcuts come from it too. **Claude.**
+* **Writing font choice** (added 2026-12-11 by Alessandro, ADR-0034). Serif
+  stays the default; Sans serif and Monospace can be chosen from the panel's
+  Text size and font menu, the workspace status bar or either command
+  palette. Code files stay monospace. Ships in the 2.0 build. **Claude.**
 * Open point carried from the UX doc: Batch C changes menu positions for
   existing users. The release notes say so. **Alessandro** reviews the ADR.
 

@@ -3,7 +3,7 @@
 /* CodeMirror draws a dotted focus box by default; the caret and active line show focus. */
 .cm-editor.cm-focused { outline: none; }
 .cm-editor .cm-scroller { overflow: auto; font-family: var(--font-mono); font-size: var(--editor-zoom, 100%); line-height: 1.65; }
-.cm-editor.cm-prose .cm-content { font-family: var(--font-reading); }
+.cm-editor.cm-prose .cm-content { font-family: var(--font-note); }
 .cm-content { padding-block: 20px; }
 .cm-line { padding-left: 12px !important; }
 .cm-gutters { border: 0 !important; font-size: 12px; }

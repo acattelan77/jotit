@@ -14,6 +14,8 @@ v4 keeps every v3.2 structure below and changes the brand layer
   light surface. Hover state layers are neutral grey.
 - **Reading font.** `--font-reading` (Literata, OFL) for note content: the panel
   title and note, Markdown and plain-text documents, and the preview.
+  Components use `--font-note`, which is `--font-reading` by default and the
+  sans or mono stack when the user picks another writing font (ADR-0034).
   Interface text stays Roboto, code stays `--font-mono`.
 - **Signature shape.** `--shape-signature` (pill with one 6px marker-tip
   corner) on `.writing-action--signature`: New note and Save file only. Icon

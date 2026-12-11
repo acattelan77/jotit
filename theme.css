@@ -89,6 +89,8 @@
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
   /* Reading face for note content only (ADR-0028); interface text stays Roboto. */
   --font-reading: "Literata", Georgia, "Times New Roman", serif;
+  /* Writing font for note text (ADR-0034): serif by default, user-selectable. */
+  --font-note: var(--font-reading);
   /* Brand signature: a marker-tip pill, used only by New note and Save file. */
   --shape-signature: 18px 18px 18px 6px;
 }
@@ -202,3 +204,7 @@
   font-display: swap;
   src: url("fonts/Literata-latin-wght-italic.woff2") format("woff2");
 }
+
+/* Writing font choice (ADR-0034), set on <html> by lib/editor-font.mjs. */
+:root[data-editor-font="sans"] { --font-note: var(--font-sans); }
+:root[data-editor-font="mono"] { --font-note: var(--font-mono); }

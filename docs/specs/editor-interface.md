@@ -65,7 +65,11 @@ Each tab keeps its icon, accessible dirty indicator and scroll visibility;
 scratch documents do not repeat their filename in a second row. Relative file
 paths and split-pane labels remain useful document context. Explorer collapse
 changes visibility without closing folders or documents. Text zoom remains
-shared across both surfaces and persists locally, from 75% to 200%.
+shared across both surfaces and persists locally, from 75% to 200%. The writing font
+(Serif, Sans serif or Monospace) is shared the same way: the panel sets it in
+its Text size and font menu, the workspace in a status bar select. It applies
+to note text, Markdown and plain-text documents and the preview; code files
+stay monospace ([ADR-0034](../decisions/0034-writing-font-choice.md)).
 
 ## Interaction and accessibility
 

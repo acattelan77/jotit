@@ -67,3 +67,17 @@ to change it.
   (headless tests cannot open Chrome's native menu); that a web-page command
   opens the side panel; and whether the suggestions are useful on your own
   English and Italian text.
+
+## Writing font choice (ADR-0034)
+
+* **One global writing font**, shared by the panel and the workspace, not per
+  note. Default Serif (Literata); Sans serif uses Roboto, Monospace the system
+  monospace stack. Code files always stay monospace. Alternative: a per-note
+  font stored with each note. To change the default: `DEFAULT_FONT` in
+  `lib/editor-font.mjs`.
+* **Where it lives:** the panel's Text size and font menu (footer "Aa"
+  button) and a Font select in the workspace status bar; also "Writing font"
+  in both command palettes.
+* **What to look at:** switch a note with code to Monospace and back, and
+  check the choice follows you between the panel and the editor.
+

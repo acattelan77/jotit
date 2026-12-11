@@ -184,7 +184,7 @@ try {
   assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth), 320);
   const titleSize = await panel.locator("#meetingName").evaluate(element => getComputedStyle(element).fontSize);
   assert.equal(await panel.getByRole("button", { name: "Zoom in text", exact: true }).isVisible(), false, "Zoom sits behind Text size");
-  await panel.getByRole("button", { name: "Text size", exact: true }).click();
+  await panel.getByRole("button", { name: "Text size and font", exact: true }).click();
   assert.equal(await panel.locator("#textSizeBtn").getAttribute("aria-expanded"), "true");
   assert.equal(await panel.getByRole("button", { name: "Zoom out text", exact: true }).evaluate(e => e === document.activeElement), true, "Text size moves focus into the menu");
   await panel.getByRole("button", { name: "Zoom in text", exact: true }).click();
@@ -205,9 +205,21 @@ try {
   await panel.reload();
   await panel.waitForFunction(() => document.querySelector("#notes .cm-content")?.textContent.includes("**A note copied"));
   await panel.waitForFunction(() => document.documentElement.dataset.editorZoom === "90");
-  await panel.getByRole("button", { name: "Text size", exact: true }).click();
+  await panel.getByRole("button", { name: "Text size and font", exact: true }).click();
   await panel.getByRole("button", { name: "Reset text zoom to 100% (currently 90%)" }).click();
   assert.equal(await note.evaluate(element => getComputedStyle(element).fontSize), "14px");
+  // Writing font (ADR-0034): serif by default, shared with the workspace, code files stay monospace.
+  assert.match(await note.evaluate(element => getComputedStyle(element).fontFamily), /^"?Literata\b/);
+  await panel.getByLabel("Font", { exact: true }).selectOption("mono");
+  await panel.waitForFunction(() => document.documentElement.dataset.editorFont === "mono");
+  assert.match(await note.evaluate(element => getComputedStyle(element).fontFamily), /monospace/);
+  assert.doesNotMatch(await panel.locator("#meetingName").evaluate(element => getComputedStyle(element).fontFamily), /Literata/);
+  await page.waitForFunction(() => document.documentElement.dataset.editorFont === "mono" && document.getElementById("editorFont").value === "mono");
+  await page.locator("#editorFont").selectOption("sans");
+  await panel.waitForFunction(() => document.documentElement.dataset.editorFont === "sans");
+  assert.match(await note.evaluate(element => getComputedStyle(element).fontFamily), /Roboto|sans-serif/);
+  await panel.getByLabel("Font", { exact: true }).selectOption("serif");
+  await page.waitForFunction(() => document.documentElement.dataset.editorFont === "serif");
   await panel.mouse.click(5, 300);
   assert.equal(await panel.locator("#textSizeMenu").isVisible(), false, "A click outside closes Text size");
   await panel.evaluate(() => {
@@ -228,7 +240,7 @@ try {
     const bounds = await buttons.evaluateAll(items => items.map(button => button.getBoundingClientRect().toJSON()));
     assert.ok(bounds.every(box => box.y >= bounds[0].y - 4 && box.y <= bounds[0].y + 4 && box.x >= 0 && box.x + box.width <= width));
     const fileButtons = panel.locator("#panelFileActions button:visible");
-    assert.deepEqual(await fileButtons.evaluateAll(items => items.map(button => button.getAttribute("aria-label"))), ["Text size", "Save as", "Save file"]);
+    assert.deepEqual(await fileButtons.evaluateAll(items => items.map(button => button.getAttribute("aria-label"))), ["Text size and font", "Save as", "Save file"]);
     assert.match(await panel.locator("#saveBtn").innerText(), /Save file/);
     if (width >= 340) assert.match(await panel.locator("#saveAsBtn").innerText(), /Save as/);
     assert.equal(await panel.locator("#wordCount").isVisible(), true, "Word count shares the footer row");

@@ -9,6 +9,10 @@ and `docs/handoffs/log/`.
 
 ### Changed
 
+- Choose the writing font for notes: Serif (default), Sans serif or
+  Monospace, from the panel's Text size and font menu, the editor's status
+  bar or the command palette. The choice is shared by the panel and the
+  editor; code files always stay monospace.
 - New look for 2.0 (provisional): marker-yellow main actions and selection
   with dark ink text, the Literata reading font for note content, and a
   marker-tip shape on New note and Save file. Markdown markup in the editors

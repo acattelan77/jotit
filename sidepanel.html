@@ -150,12 +150,14 @@
           <span id="characterCount">0 characters</span>
         </span>
         <div class="text-size">
-          <button id="textSizeBtn" class="ghost icon-button" type="button" aria-label="Text size" title="Text size" aria-haspopup="true" aria-expanded="false" aria-controls="textSizeMenu">
+          <button id="textSizeBtn" class="ghost icon-button" type="button" aria-label="Text size and font" title="Text size and font" aria-haspopup="true" aria-expanded="false" aria-controls="textSizeMenu">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19 8.5 5h1L15 19M5 14h7.5M15 19l3.5-9h1l3.5 9M16.2 16h5.6"/></svg>
           </button>
-          <div id="textSizeMenu" class="text-size__menu" role="group" aria-label="Text size" hidden>
+          <div id="textSizeMenu" class="text-size__menu" role="group" aria-label="Text size and font" hidden>
             <span class="text-size__label">Text size</span>
             <div id="editorZoom" class="editor-zoom" role="group" aria-label="Editor text zoom"></div>
+            <label class="text-size__label" for="editorFont">Font</label>
+            <select id="editorFont" class="text-size__font"></select>
           </div>
         </div>
         <button id="saveAsBtn" class="writing-action" type="button" aria-label="Save as" title="Save as">

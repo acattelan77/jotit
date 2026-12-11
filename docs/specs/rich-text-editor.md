@@ -6,7 +6,9 @@ line-number gutter or focus outline (the workspace keeps line numbers), a faint 
 fit the panel. The title heading, compact date control, padlock title-lock toggle and pending capture
 sit above the document.
 The footer shows counts for the current selection or body, and a Text size
-menu with the shared [text zoom controls](editor-interface.md#layout-and-discovery).
+and font menu with the shared [text zoom controls](editor-interface.md#layout-and-discovery)
+and the writing font (Serif by default, Sans serif or Monospace; stored as
+`editorFont` and shared with the workspace, ADR-0034).
 Selection and active-line colours follow the shared
 [editor interaction rules](editor-interface.md#interaction-and-accessibility).
 
