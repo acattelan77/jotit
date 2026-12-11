@@ -9,6 +9,11 @@ change.
 
 ## Now
 
+Writing-surface polish: source and Markdown preview now continue to the bottom
+of their panes without a page-ending gap or border above the status bar.
+Line-number columns fit the digit count with compact padding, retaining fold
+and bookmark controls.
+
 Adjustable workspace writing width merged in PR #29 for GitHub 2.0.1: centered
 816px prose pages, ruler drag/keys, presets/custom width and remembered preference,
 with automatic fitting in narrow/split/preview layouts. See

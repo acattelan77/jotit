@@ -5,6 +5,14 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
+## [Unreleased]
+
+### Changed
+
+- The centered editor writing surface and Markdown preview extend to the bottom
+  of their panes without a page-ending gap above the status bar.
+- Editor line-number columns fit their digits with less empty space.
+
 ## [2.0.1] — 2026-12-11
 
 GitHub release only. The bundled writing-model WASM is unchanged from 2.0.0;
