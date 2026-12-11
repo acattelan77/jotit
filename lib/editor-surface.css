@@ -45,8 +45,9 @@
 .formatting-toolbar {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 3px;
+  container: formatting / inline-size;
 }
 .formatting-group { display: flex; align-items: center; gap: 0; }
 .formatting-group + .formatting-group { border-left: 1px solid var(--border); padding-left: 4px; }
@@ -70,6 +71,50 @@
   color: var(--accent-strong);
 }
 .formatting-toolbar button:disabled { color: var(--muted-soft); cursor: default; }
+/* ADR-0033: the bar never wraps. Below the width all nine tools need, code,
+   code block, highlight and timestamp move into the More menu. */
+.formatting-more { position: relative; display: none; }
+.formatting-toolbar .formatting-more__button[aria-expanded="true"] { background: var(--surface-ghost-active); color: var(--ink); }
+@container formatting (max-width: 299px) {
+  .formatting-toolbar > [data-overflow] { display: none; }
+  .formatting-more { display: block; }
+}
+@media (pointer: coarse) {
+  @container formatting (max-width: 459px) {
+    .formatting-toolbar > [data-overflow] { display: none; }
+    .formatting-more { display: block; }
+  }
+}
+.formatting-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.formatting-menu[hidden] { display: none; }
+.formatting-toolbar .formatting-menu button {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  font: 400 13px/1.4 var(--font-sans);
+  text-align: left;
+  white-space: nowrap;
+}
+.formatting-menu .format-icon { color: var(--icon); }
+.formatting-menu kbd { margin-left: auto; padding-left: 16px; padding: 0; border: 0; background: transparent; color: var(--muted-soft); font: 11px/1 var(--font-sans); }
 .writing-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 10px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--icon); font: 500 13px/1.5 var(--font-sans); cursor: pointer; white-space: nowrap; }
 .writing-action svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .writing-action:hover { color: var(--accent-strong); background: var(--surface-ghost-hover); }

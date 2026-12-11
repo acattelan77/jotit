@@ -22,9 +22,16 @@ checkbox that keeps the stored title-lock behavior. One calendar/date/time
 button opens the existing picker; Use current time is inside that picker.
 See [date-time-picker.md](date-time-picker.md). The formatting bar sits below
 metadata/capture, directly above the source. Its groups are Text style, Lists,
-Code and highlighting, followed by an icon-only Timestamp action with a tooltip. Narrow widths
-wrap groups without dropping commands. Counts/zoom sit below the source and
-Save as/Save file below those. The footer has no destination/version display.
+Code and highlighting, followed by an icon-only Timestamp action with a tooltip. The bar
+never wraps: below 300px of bar width (460px on coarse pointers) Code and
+highlighting and Timestamp move into a More formatting menu button (arrow keys,
+Home/End, Escape returns focus), in both the panel and the workspace
+([ADR-0033](../decisions/0033-side-panel-layout-batch-b.md)). One footer row
+below the source holds the counts, a Text size button whose menu holds zoom,
+then Save as/Save file. Below 420px only the word count shows; below 340px
+Save as and Library are icon-only. The footer has no format label and no
+destination/version display. Pressed toggles use a neutral fill; marker tints
+mark actions (New note, Save file).
 Library hides current-note metadata, source and file actions while open.
 
 ### Full editor

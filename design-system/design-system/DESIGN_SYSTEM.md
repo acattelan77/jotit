@@ -7,8 +7,9 @@ v4 keeps every v3.2 structure below and changes the brand layer
 
 - **Marker and ink.** One brand colour, marker yellow (seed `#ffd60a`, palette
   Y). It appears as fills only: the filled button (`--primary-bg`, dark ink
-  `--primary-ink`), selection and pressed tints (`--accent-soft`,
-  `--accent-faint`). Text, icons and focus rings are dark ink in light mode
+  `--primary-ink`), the New note tint, selection and the current library row
+  (`--accent-soft`, `--accent-faint`). Pressed toggles and the active line are
+  neutral (ADR-0033). Text, icons and focus rings are dark ink in light mode
   (`--accent` = N10) and marker yellow in dark mode. Never set yellow text on a
   light surface. Hover state layers are neutral grey.
 - **Reading font.** `--font-reading` (Literata, OFL) for note content: the panel
@@ -161,8 +162,11 @@ These look the same on both surfaces; keep `sidepanel.css` and
   routine file-save and recovery labels; failures use its message bar.
 - **Info banner** (editor disk/message bar):
   `--accent-faint`, no border, `--ink` text.
-- **Pressed toggle** (icon button with `aria-pressed="true"`, e.g. Library):
-  `--accent-faint` background, `--accent` icon, as in the editor.
+- **Pressed toggle** (`aria-pressed="true"`, e.g. Library, Split, Preview):
+  `--surface-ghost-active` background, `--ink` icon and label, on both
+  surfaces. Marker tints are kept for actions (ADR-0033).
+- **Overflow menus**: the formatting bar's More formatting menu and the panel's
+  Text size menu use the Menu look below; they never replace a primary action.
 - **List row** (panel library, like the editor's file tree and Quick Open
   results): no border, `--radius-sm`, transparent at rest, `--surface-ghost`
   on hover, `--accent-faint` for the current item; title 14/500, meta
