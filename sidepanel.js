@@ -11,7 +11,7 @@ import { createStorage, debounce } from "./panel/storage.mjs";
 import { openEditor } from "./editor/launch.mjs";
 import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
-import { mountEditorZoom } from "./lib/editor-zoom.mjs";
+import { mountEditorZoom, mountTextSizeMenu } from "./lib/editor-zoom.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, NoteConflictError, reconcileNoteText } from "./lib/note-link.mjs";
 import { createShortcutDialog } from "./lib/shortcut-dialog.mjs";
 import { COMMANDS, findCommand, formatKey, isMacPlatform, isTextTarget, labelControl, primaryKey } from "./lib/shortcuts.mjs";
@@ -447,6 +447,7 @@ const updateEditorStats = () => {
   const text = (noteEditor.selectedText || noteEditor.text).replace(/(!\[[^\]\n]*\]\()data:image\/[^)\s]+\)/gi, "$1)");
   wordCount.textContent = pluralize(countWords(text), "word");
   characterCount.textContent = pluralize(text.length, "character");
+  wordCount.parentElement.title = `${wordCount.textContent}, ${characterCount.textContent}`;
 };
 
 const hasNoteContent = () => Boolean(noteEditor.text.trim());
@@ -863,6 +864,8 @@ const renderLibraryList = (searchTerm) => {
   ];
 
   libraryList.innerHTML = "";
+  // Select is a mode for existing notes, so it only shows when there are some (ADR-0031).
+  if (libraryMultiSelectBtn) libraryMultiSelectBtn.hidden = !state.library.entries.length;
 
   if (libraryEmptyState) {
     if (!state.library.entries.length) {
@@ -2155,6 +2158,7 @@ const noteEditor = createNoteEditor(notesInput, {
 });
 mountFormattingToolbar(toolbar, command => noteEditor.format(command));
 mountEditorZoom(document.getElementById("editorZoom"), noteEditor.requestMeasure);
+mountTextSizeMenu(document.getElementById("textSizeBtn"), document.getElementById("textSizeMenu"));
 
 window.addEventListener("beforeunload", () => {
   saveDraft();

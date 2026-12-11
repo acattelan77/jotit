@@ -171,7 +171,8 @@ try {
   await panel.setViewportSize({ width: 320, height: 720 });
   await note.fill("A note copied to the editor");
   assert.match(await note.evaluate(element => getComputedStyle(element).fontFamily), /^"?Literata\b/);
-  assert.equal(await panel.locator("#noteFormatting button").count(), 9);
+  assert.equal(await panel.locator("#noteFormatting button[data-format]").count(), 9);
+  assert.equal(await panel.locator("#noteFormatting [role=menuitem]").count(), 4);
   const formattingBar = await panel.locator("#noteFormatting").boundingBox();
   const metadata = await panel.locator("#metaSection").boundingBox();
   const editor = await panel.locator("#notes").boundingBox();
@@ -179,6 +180,10 @@ try {
   assert.equal(formattingBar.y + formattingBar.height, editor.y, "Formatting sits directly above the writing area");
   assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth), 320);
   const titleSize = await panel.locator("#meetingName").evaluate(element => getComputedStyle(element).fontSize);
+  assert.equal(await panel.getByRole("button", { name: "Zoom in text", exact: true }).isVisible(), false, "Zoom sits behind Text size");
+  await panel.getByRole("button", { name: "Text size", exact: true }).click();
+  assert.equal(await panel.locator("#textSizeBtn").getAttribute("aria-expanded"), "true");
+  assert.equal(await panel.getByRole("button", { name: "Zoom out text", exact: true }).evaluate(e => e === document.activeElement), true, "Text size moves focus into the menu");
   await panel.getByRole("button", { name: "Zoom in text", exact: true }).click();
   assert.ok(await note.evaluate(element => parseFloat(getComputedStyle(element).fontSize) > 14));
   assert.equal(await panel.locator("#meetingName").evaluate(element => getComputedStyle(element).fontSize), titleSize);
@@ -187,6 +192,9 @@ try {
   await panel.waitForFunction(() => document.documentElement.dataset.editorZoom === "100");
   await panel.getByRole("button", { name: "Zoom out text", exact: true }).click();
   assert.ok(await note.evaluate(element => parseFloat(getComputedStyle(element).fontSize) < 14));
+  await panel.keyboard.press("Escape");
+  assert.equal(await panel.locator("#textSizeMenu").isVisible(), false, "Escape closes Text size");
+  assert.equal(await panel.locator("#textSizeBtn").evaluate(e => e === document.activeElement), true, "Escape returns focus to Text size");
   await note.press("ControlOrMeta+a");
   await panel.getByRole("button", { name: "Bold", exact: true }).click();
   assert.match(await note.innerText(), /\*\*A note copied to the editor\*\*/);
@@ -194,8 +202,11 @@ try {
   await panel.reload();
   await panel.waitForFunction(() => document.querySelector("#notes .cm-content")?.textContent.includes("**A note copied"));
   await panel.waitForFunction(() => document.documentElement.dataset.editorZoom === "90");
+  await panel.getByRole("button", { name: "Text size", exact: true }).click();
   await panel.getByRole("button", { name: "Reset text zoom to 100% (currently 90%)" }).click();
   assert.equal(await note.evaluate(element => getComputedStyle(element).fontSize), "14px");
+  await panel.mouse.click(5, 300);
+  assert.equal(await panel.locator("#textSizeMenu").isVisible(), false, "A click outside closes Text size");
   await panel.evaluate(() => {
     chrome.downloads.download = (options, callback) => {
       fetch(options.url).then(response => response.text()).then(text => {
@@ -207,23 +218,52 @@ try {
   assert.equal(await panel.locator("#moreMenu, #versionNumber, #saveFolderBtn").count(), 0);
   assert.equal(await panel.locator(".standalone-brand").isVisible(), false, "Chrome supplies the docked brand header");
   const commandLabels = ["New note", "Library", "Open editor", "Detach panel", "Keyboard shortcuts"];
-  for (const width of [320, 380, 520]) {
+  for (const width of [280, 320, 380, 520]) {
     await panel.setViewportSize({ width, height: 720 });
     const buttons = panel.locator(".panel__header button:visible");
     assert.deepEqual(await buttons.evaluateAll(items => items.map(button => button.getAttribute("aria-label"))), commandLabels);
     const bounds = await buttons.evaluateAll(items => items.map(button => button.getBoundingClientRect().toJSON()));
     assert.ok(bounds.every(box => box.y >= bounds[0].y - 4 && box.y <= bounds[0].y + 4 && box.x >= 0 && box.x + box.width <= width));
-    const fileButtons = panel.locator("#panelFileActions button");
-    assert.deepEqual(await fileButtons.evaluateAll(items => items.map(button => button.textContent.trim())), ["Save as", "Save file"]);
+    const fileButtons = panel.locator("#panelFileActions button:visible");
+    assert.deepEqual(await fileButtons.evaluateAll(items => items.map(button => button.getAttribute("aria-label"))), ["Text size", "Save as", "Save file"]);
     assert.match(await panel.locator("#saveBtn").innerText(), /Save file/);
-    assert.match(await panel.locator("#saveAsBtn").innerText(), /Save as/);
+    if (width >= 340) assert.match(await panel.locator("#saveAsBtn").innerText(), /Save as/);
+    assert.equal(await panel.locator("#wordCount").isVisible(), true, "Word count shares the footer row");
+    assert.equal(await panel.locator("#characterCount").isVisible(), width >= 420);
+    const footerRow = await panel.locator("#panelFileActions > :visible").evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
+    assert.ok(footerRow.every(box => box.y < footerRow[0].y + footerRow[0].height && box.x + box.width <= width), "Counts and file actions fit one row");
+    assert.equal(await panel.locator(".file-format, .editor-stats").count(), 0);
     assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById("noteFormatting").scrollWidth <= document.getElementById("noteFormatting").clientWidth), true);
+    const toolRows = await panel.locator("#noteFormatting button:visible").evaluateAll(items => new Set(items.map(item => Math.round(item.getBoundingClientRect().top))).size);
+    assert.equal(toolRows, 1, `Formatting stays on one row at ${width}px`);
     const fileBounds = await panel.locator("#panelFileActions").boundingBox();
     const bodyBounds = await panel.locator("#notes").boundingBox();
     assert.ok(fileBounds.y >= bodyBounds.y + bodyBounds.height);
     assert.ok(bodyBounds.height >= 200);
   }
+  await panel.setViewportSize({ width: 280, height: 720 });
+  for (const label of ["Inline code", "Code block", "Highlight", "Insert timestamp"]) {
+    assert.equal(await panel.locator("#noteFormatting").getByRole("button", { name: label, exact: true }).isVisible(), false, `${label} moves to More at 280px`);
+  }
+  const moreFormatting = panel.locator("#noteFormatting").getByRole("button", { name: "More formatting" });
+  await moreFormatting.focus();
+  await panel.keyboard.press("Enter");
+  assert.equal(await moreFormatting.getAttribute("aria-expanded"), "true");
+  assert.equal(await panel.getByRole("menuitem", { name: /Inline code/ }).evaluate(e => e === document.activeElement), true, "Keyboard opening focuses the first item");
+  await panel.keyboard.press("ArrowUp");
+  assert.equal(await panel.getByRole("menuitem", { name: /Insert timestamp/ }).evaluate(e => e === document.activeElement), true, "Arrow keys wrap in More");
+  await panel.keyboard.press("Escape");
+  assert.equal(await moreFormatting.getAttribute("aria-expanded"), "false");
+  assert.equal(await moreFormatting.evaluate(e => e === document.activeElement), true);
+  const beforeCode = await note.innerText();
+  await note.click();
+  await moreFormatting.click();
+  await panel.getByRole("menuitem", { name: /Inline code/ }).click();
+  assert.notEqual(await note.innerText(), beforeCode, "A More item formats the note");
+  assert.equal(await panel.locator("#noteFormatting .formatting-menu").isVisible(), false);
+  await note.press("ControlOrMeta+z");
   await panel.setViewportSize({ width: 380, height: 720 });
+  assert.equal(await moreFormatting.isVisible(), false, "All tools fit at 380px");
   await panel.locator("#titleLockButton").check();
   await waitForAsync(panel, async () => (await chrome.storage.local.get("titleLockEnabled")).titleLockEnabled === true);
   await panel.locator("#titleLockButton").uncheck();
@@ -258,9 +298,16 @@ try {
   });
   await panel.getByRole("button", { name: "Save as", exact: true }).click();
   assert.equal(await panel.evaluate(() => window.saveAsClicked && window.saveAsActivation), true);
+  const restingLibrary = await panel.locator("#libraryToggleBtn").evaluate(e => getComputedStyle(e).backgroundColor);
   await panel.getByRole("button", { name: "Library", exact: true }).click();
   assert.equal(await panel.locator("#libraryView").isVisible(), true);
   assert.equal(await panel.locator("#panelFileActions").isVisible(), false);
+  await panel.waitForFunction(() => document.getElementById("libraryToggleBtn").getAttribute("aria-pressed") === "true" && getComputedStyle(document.getElementById("libraryToggleBtn")).backgroundColor !== "rgba(0, 0, 0, 0)");
+  const [pressedLibrary, newNoteFill] = await panel.evaluate(() => ["libraryToggleBtn", "clearBtn"].map(id => getComputedStyle(document.getElementById(id)).backgroundColor));
+  assert.notEqual(pressedLibrary, restingLibrary, "Library shows a pressed state");
+  assert.notEqual(pressedLibrary, newNoteFill, "Pressed Library does not look like New note");
+  assert.equal(await panel.locator(".library-view__filters").getByRole("button", { name: /Select/ }).count(), 0, "Select is not a filter chip");
+  assert.equal(await panel.locator("#libraryMultiSelectBtn").isVisible(), await panel.locator(".library-row").count() > 0, "Select shows only when there are notes");
   await panel.getByRole("button", { name: "Library", exact: true }).click();
   assert.equal(await panel.locator("#notesSection").isVisible(), true);
   assert.equal(await panel.locator("#panelFileActions").isVisible(), true);
