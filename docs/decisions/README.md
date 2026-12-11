@@ -68,3 +68,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0031](0031-offscreen-writing-model-and-context-menu.md) | One offscreen writing model, and writing commands in the right-click menu | Proposed (amends 0024 and 0025) |
 | [0032](0032-keep-tabs-permission.md) | Keep the tabs permission for 2.0 | Accepted (provisional) |
 | [0033](0033-side-panel-layout-batch-b.md) | One footer row, a formatting bar that never wraps, and neutral pressed states | Accepted, provisional (amends 0022 and 0028) |
+| [0034](0034-writing-font-choice.md) | A writing font choice for note text, serif by default | Accepted, provisional (extends 0028) |

@@ -39,6 +39,7 @@ import { appearance, appearanceExtensions, colorScheme, markdownEditingKeys, pro
 import { applyMarkdownFormat } from "./markdown-format.mjs";
 import { mountFormattingToolbar } from "../lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "../lib/editor-zoom.mjs";
+import { EDITOR_FONTS, mountEditorFont, setEditorFont } from "../lib/editor-font.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, reconcileNoteText } from "../lib/note-link.mjs";
 import { returnToSidebar } from "./notes-navigation.mjs";
 import { renderMarkdownPreview } from "./markdown-preview.mjs";
@@ -657,6 +658,7 @@ function showCommands() {
     command("Local writing tools", "openWritingTools", "SmolLM3 AI reorganize proofread shorten"),
     ...writingCommandItems(),
     command("Snippets and templates", "openSnippets", "insert reusable text"), command("Keyboard shortcuts", "openShortcuts", "keys help test"), command("Markdown preview", "togglePreview"),
+    ...EDITOR_FONTS.map(font => ({ label: `Writing font: ${font.label}`, keywords: "typeface serif sans mono text view", run: () => setEditorFont(font.value) })),
     command("Record/stop editing macro", "recordMacro"), command("Saved macros", "openMacros"), command("Projects", "projectButton"),
     { label: "Forget recent folders", run: async () => { await store.saveRecentFolders([]); message("Recent folder history cleared. Open documents are kept."); } },
   ];
@@ -790,6 +792,9 @@ async function initialize() {
     if (tabId === workspaceTab?.id) workspaceTab.windowId = info.newWindowId;
   });
   mountEditorZoom($("editorZoom"), () => {
+    document.querySelectorAll(".cm-editor").forEach(element => EditorView.findFromDOM(element)?.requestMeasure());
+  });
+  mountEditorFont($("editorFont"), () => {
     document.querySelectorAll(".cm-editor").forEach(element => EditorView.findFromDOM(element)?.requestMeasure());
   });
   mountFormattingToolbar($("workspaceFormatting"), command => {

@@ -147,7 +147,7 @@ dialog h2 { margin-top: 0; font-size: 18px; font-weight: 500; letter-spacing: -.
 @media (prefers-reduced-motion: reduce) { button { transition: none; } dialog::backdrop { backdrop-filter: none; } }
 
 .markdown-preview { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 160px; border-left: 1px solid var(--border); background: var(--surface); }
-#previewContent { flex: 1; overflow: auto; padding: 18px 24px; font-family: var(--font-reading); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+#previewContent { flex: 1; overflow: auto; padding: 18px 24px; font-family: var(--font-note); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
 #previewContent h1, #previewContent h2, #previewContent h3 { line-height: 1.3; margin-block: 1em .5em; }
 #previewContent pre { overflow: auto; white-space: pre; padding: 12px; background: var(--bg); border: 1px solid var(--border-soft); border-radius: 6px; }
 #previewContent code { font-family: var(--font-mono, monospace); background: var(--bg); }
