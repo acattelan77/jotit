@@ -1,3 +1,5 @@
+importScripts("lib/panel-session-state.js");
+
 const configurePanelBehavior = async () => {
   if (!chrome.sidePanel?.setPanelBehavior) return;
   try {
@@ -102,7 +104,7 @@ chrome.permissions?.onAdded?.addListener(() => {
     await syncSelectionScriptRegistration();
     // Tabs that already show Jot it! get the helper now rather than after a
     // reload; ensureSelectionScript skips tabs that already have it.
-    const tabIds = new Set([...openPanelTabs, ...detachedWindows.values()]);
+    const tabIds = new Set(await panelState.trackedTabIds());
     const active = await getActiveTab();
     if (Number.isInteger(active?.id)) tabIds.add(active.id);
     for (const tabId of tabIds) await ensureSelectionScript(tabId);
@@ -115,8 +117,15 @@ chrome.permissions?.onRemoved?.addListener(() => {
 
 void configurePanelBehavior();
 
-const detachedWindows = new Map();
-const openPanelTabs = new Set();
+// Open panels and detached windows, mirrored to chrome.storage.session so a
+// service-worker restart keeps them (ADR-0028).
+const panelState = self.PanelSessionState.createPanelSessionState(
+  chrome.storage?.session,
+  {
+    onError: (stage, error) =>
+      debugLog("background", `panel state ${stage} failed`, { error: String(error) }),
+  }
+);
 const DEBUG_KEY = "debugLogsEnabled";
 const PANEL_COMMANDS = new Set([
   "new-note",
@@ -165,13 +174,6 @@ let pendingPanelCommands = [];
 let pendingContextMenuSelections = [];
 let debugEnabled = false;
 let debugLogs = [];
-
-const hasDetachedWindowForTab = (tabId) => {
-  for (const mappedTabId of detachedWindows.values()) {
-    if (mappedTabId === tabId) return true;
-  }
-  return false;
-};
 
 const loadDebugFlag = () => {
   chrome.storage.local.get(DEBUG_KEY, (result) => {
@@ -339,7 +341,7 @@ const openDetachedPanelWindowForTab = async (tab, source = "unknown") => {
       enabled: false,
       path: "sidepanel.html",
     });
-    openPanelTabs.delete(tab.id);
+    void panelState.removePanelTab(tab.id);
     debugLog("background", "DETACH_PANEL (pre-open)", { tabId: tab.id, source });
   } catch (error) {
     debugLog("background", "DETACH_PANEL failed (pre-open)", {
@@ -380,7 +382,7 @@ const openDetachedPanelWindowForTab = async (tab, source = "unknown") => {
     return { ok: false, error: "Failed to open detached window." };
   }
 
-  detachedWindows.set(createdWindow.id, tab.id);
+  await panelState.setDetachedWindow(createdWindow.id, tab.id);
 
   await ensureSelectionScript(tab.id);
 
@@ -437,7 +439,7 @@ const openSidePanelFromActionClick = async (clickedTab) => {
 
   if (!tabId) return;
 
-  openPanelTabs.add(tabId);
+  await panelState.addPanelTab(tabId);
   debugLog("background", "ACTION_CLICK open", { tabId });
   await ensureSelectionScript(tabId);
 };
@@ -556,7 +558,7 @@ const tryOpenSidePanelForContextMenu = async (tab) => {
 const queueContextMenuSelection = (payload, tab) => {
   pendingContextMenuSelections.push(payload);
   // Persisted so a service-worker restart between queueing and delivery
-  // doesn't lose the selection (same eviction fragility as openPanelTabs);
+  // doesn't lose the selection;
   // the panel also consumes this key directly on load.
   persistPendingContextMenuSelections();
   void tryOpenSidePanelForContextMenu(tab);
@@ -604,10 +606,16 @@ const flushPendingContextMenuSelections = () => {
 
 chrome.contextMenus?.onClicked.addListener((info, tab) => {
   if (info.menuItemId !== CONTEXT_MENU_SEND_SELECTION) return;
+  void handleContextMenuSelection(info, tab);
+});
+
+const handleContextMenuSelection = async (info, tab) => {
   const text =
     typeof info.selectionText === "string" ? info.selectionText.trim() : "";
   if (!text) return;
   const tabId = Number.isInteger(tab?.id) ? tab.id : null;
+  const detachedForTab =
+    Number.isInteger(tabId) && (await panelState.hasDetachedWindowForTab(tabId));
   const payload = {
     text: text.slice(0, MAX_CONTEXT_MENU_SELECTION_LENGTH),
     url: typeof info.pageUrl === "string" ? info.pageUrl : "",
@@ -616,19 +624,17 @@ chrome.contextMenus?.onClicked.addListener((info, tab) => {
     queuedAt: Date.now(),
     // Lets a docked panel skip the insert when a detached window owns this
     // tab (both would otherwise receive the broadcast and insert twice).
-    detachedForTab: Number.isInteger(tabId) && hasDetachedWindowForTab(tabId),
+    detachedForTab,
   };
   debugLog("background", "CONTEXT_MENU_SELECTION", {
     tabId,
     textLength: payload.text.length,
     url: payload.url,
   });
-  // Probe for a live panel document first — this is accurate even when the
-  // in-memory openPanelTabs/detachedWindows bookkeeping was lost to a
-  // service-worker restart. Only if nothing is listening do we queue and
-  // try to open the panel.
+  // Probe for a live panel document first; only if nothing is listening do
+  // we queue and try to open the panel.
   deliverContextMenuSelection(payload, tab);
-});
+};
 
 chrome.commands?.onCommand.addListener((command) => {
   if (command === "open-jot-it") {
@@ -691,19 +697,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       tabId: message.tabId,
       windowId: message.windowId,
     });
-    detachedWindows.set(message.windowId, message.tabId);
-    sendResponse({ ok: true });
-    return;
+    panelState
+      .setDetachedWindow(message.windowId, message.tabId)
+      .then(() => sendResponse({ ok: true }));
+    return true;
   }
 
   if (message.type === "PANEL_OPEN" && Number.isInteger(message.tabId)) {
-    openPanelTabs.add(message.tabId);
     debugLog("background", "PANEL_OPEN", { tabId: message.tabId });
-    void ensureSelectionScript(message.tabId);
-    sendResponse({ ok: true });
-    flushPendingPanelCommands();
-    flushPendingContextMenuSelections();
-    return;
+    panelState.addPanelTab(message.tabId).then(() => {
+      void ensureSelectionScript(message.tabId);
+      sendResponse({ ok: true });
+      flushPendingPanelCommands();
+      flushPendingContextMenuSelections();
+    });
+    return true;
   }
 
   if (message.type === "PANEL_OPEN_ACTIVE") {
@@ -713,7 +721,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: false, error: "No active tab." });
         return;
       }
-      openPanelTabs.add(tab.id);
+      await panelState.addPanelTab(tab.id);
       debugLog("background", "PANEL_OPEN_ACTIVE", { tabId: tab.id });
       ensureSelectionScript(tab.id);
       sendResponse({ ok: true, tabId: tab.id });
@@ -724,54 +732,52 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "PANEL_CLOSE" && Number.isInteger(message.tabId)) {
-    openPanelTabs.delete(message.tabId);
-    if (Number.isInteger(message.windowId) && detachedWindows.get(message.windowId) === message.tabId) {
-      detachedWindows.delete(message.windowId);
-    }
     debugLog("background", "PANEL_CLOSE", { tabId: message.tabId });
-    sendResponse({ ok: true });
-    return;
+    panelState
+      .closePanel(message.tabId, message.windowId)
+      .then(() => sendResponse({ ok: true }));
+    return true;
   }
 
   if (message.type === "PAGE_SELECTION_CANDIDATE" && sender?.tab?.id) {
     const tabId = sender.tab.id;
-    const panelVisibleForTab =
-      openPanelTabs.has(tabId) || hasDetachedWindowForTab(tabId);
-    if (!panelVisibleForTab) {
-      debugLog("background", "PAGE_SELECTION_CANDIDATE dropped (panel closed)", {
+    panelState.isPanelVisibleForTab(tabId).then((panelVisibleForTab) => {
+      if (!panelVisibleForTab) {
+        debugLog("background", "PAGE_SELECTION_CANDIDATE dropped (panel closed)", {
+          tabId,
+          url: message.url || "",
+        });
+        sendResponse({ ok: true, dropped: true });
+        return;
+      }
+      debugLog("background", "PAGE_SELECTION_CANDIDATE", {
         tabId,
+        textLength: typeof message.text === "string" ? message.text.length : 0,
         url: message.url || "",
       });
-      sendResponse({ ok: true, dropped: true });
-      return;
-    }
-    debugLog("background", "PAGE_SELECTION_CANDIDATE", {
-      tabId,
-      textLength: typeof message.text === "string" ? message.text.length : 0,
-      url: message.url || "",
-    });
-    const fallbackUrl = typeof sender.tab.url === "string" ? sender.tab.url : "";
-    const fallbackTitle =
-      typeof sender.tab.title === "string" ? sender.tab.title : "";
-    chrome.runtime.sendMessage(
-      {
-        type: "PAGE_SELECTION_CANDIDATE",
-        text: message.text,
-        tabId,
-        url: message.url || fallbackUrl,
-        title: message.title || fallbackTitle,
-      },
-      () => {
-        if (chrome.runtime.lastError) {
-          // No side panel listening; ignore.
-          debugLog("background", "PAGE_SELECTION_CANDIDATE forward failed", {
-            error: chrome.runtime.lastError?.message || "",
-          });
+      const fallbackUrl = typeof sender.tab.url === "string" ? sender.tab.url : "";
+      const fallbackTitle =
+        typeof sender.tab.title === "string" ? sender.tab.title : "";
+      chrome.runtime.sendMessage(
+        {
+          type: "PAGE_SELECTION_CANDIDATE",
+          text: message.text,
+          tabId,
+          url: message.url || fallbackUrl,
+          title: message.title || fallbackTitle,
+        },
+        () => {
+          if (chrome.runtime.lastError) {
+            // No side panel listening; ignore.
+            debugLog("background", "PAGE_SELECTION_CANDIDATE forward failed", {
+              error: chrome.runtime.lastError?.message || "",
+            });
+          }
         }
-      }
-    );
-    sendResponse({ ok: true });
-    return;
+      );
+      sendResponse({ ok: true });
+    });
+    return true;
   }
 
   if (message.type === "DEBUG_LOG") {
@@ -805,16 +811,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  openPanelTabs.delete(tabId);
+  void panelState.removePanelTab(tabId);
 });
 
 chrome.windows.onRemoved.addListener((windowId) => {
-  if (!detachedWindows.has(windowId)) return;
-  const tabId = detachedWindows.get(windowId);
-  detachedWindows.delete(windowId);
-  if (!Number.isInteger(tabId)) return;
-
   (async () => {
+    const tabId = await panelState.takeDetachedWindow(windowId);
+    if (!Number.isInteger(tabId)) return;
     try {
       await chrome.sidePanel.setOptions({
         tabId,
