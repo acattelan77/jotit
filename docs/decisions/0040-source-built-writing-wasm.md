@@ -1,8 +1,11 @@
 # 0040. Build the writing WASM from recorded licensed sources
 
-Status: Accepted
+Status: Superseded by 0041 (historical provenance)
 Date: 2026-12-11
 Amends: the runtime provenance choice in [0025](0025-smollm-writing-preservation.md).
+
+AI feature/runtime decisions superseded for 2.1.0 by
+[0041](0041-remove-experimental-ai-writing.md). This record documents earlier releases.
 
 ## Context
 

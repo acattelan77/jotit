@@ -1,17 +1,14 @@
 {
   "name": "jot-it-extension",
   "private": true,
-  "version": "2.0.2",
+  "version": "2.1.0",
   "scripts": {
     "test": "node scripts/test-unit.mjs",
     "lint": "node scripts/lint-source.mjs",
     "build": "node scripts/build-editor.mjs",
     "tokens": "node scripts/design-tokens.mjs",
     "package": "node scripts/package-release.mjs",
-    "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs && node scripts/check-roadmap-browser.mjs && node scripts/check-writing-browser.mjs && node scripts/check-shortcuts-browser.mjs && node scripts/check-writing-menu-browser.mjs && node scripts/check-backup-browser.mjs && node scripts/check-writing-layout-browser.mjs",
-    "test:writing-model": "node scripts/evaluate-writing.mjs",
-    "preview:writing": "node scripts/preview-writing-tools.mjs",
-    "eval:writing": "node scripts/writing-eval/run.mjs"
+    "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs && node scripts/check-roadmap-browser.mjs && node scripts/check-shortcuts-browser.mjs && node scripts/check-backup-browser.mjs && node scripts/check-writing-layout-browser.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
@@ -37,8 +34,7 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/theme-one-dark": "6.1.3",
     "@codemirror/view": "6.44.2",
-    "@lezer/highlight": "1.2.5",
-    "@mlc-ai/web-llm": "0.2.89"
+    "@lezer/highlight": "1.2.5"
   },
   "devDependencies": {
     "@material/material-color-utilities": "0.4.0",

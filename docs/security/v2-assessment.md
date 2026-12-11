@@ -1,5 +1,11 @@
 # Jot it! 2.0 security assessment
 
+Historical 2.0 assessment. Version 2.1.0 removes the AI/offscreen/model runtime
+under [ADR-0041](../decisions/0041-remove-experimental-ai-writing.md); related
+findings below apply to earlier versions. Retained-feature/asset findings remain
+separate follow-ups. This is not a new security assessment of 2.1.0.
+
+
 Assessed 2026-12-11 against `release/2.0` commit
 `4585d05f5863a498384ef780ce18225b282776a2`. File/line evidence below refers to
 that commit unless explicitly marked as added here. This is a source review

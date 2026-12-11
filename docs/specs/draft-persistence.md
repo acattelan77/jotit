@@ -45,6 +45,9 @@ also update it under [ADR-0018](../decisions/0018-edit-the-same-note-in-the-work
   edits are adopted when there is no divergent local edit; conflicts retain
   the current text and report an error. A failed flush leaves the current
   note open instead of clearing it or switching to another note.
+- Explicitly deleting the active library note clears its matching draft and live
+  note state after draining queued saves. Deletion failures and unrelated drafts
+  are handled as specified in [Library deletion](note-library.md#deleting).
 
 ## Non-goals
 

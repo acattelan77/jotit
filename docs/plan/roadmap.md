@@ -9,109 +9,35 @@ change.
 
 ## Now
 
-Writing-surface polish: source and Markdown preview now continue to the bottom
-of their panes without a page-ending gap or border above the status bar.
-Line-number columns fit the digit count with compact padding, retaining fold
-and bookmark controls.
+Version 2.1.0 is the next local installer candidate. The owner accepted removing
+experimental AI writing and explicitly retained the full-tab editor and all
+other features. Projects, macros and folder replacement remain secondary
+workspace capabilities. [ADR-0041](../decisions/0041-remove-experimental-ai-writing.md)
+records the removed dependency/runtime/permissions and superseded decisions.
+No Store submission or GitHub publication is part of this task.
 
-Adjustable workspace writing width merged in PR #29 for GitHub 2.0.1: centered
-816px prose pages, ruler drag/keys, presets/custom width and remembered preference,
-with automatic fitting in narrow/split/preview layouts. See
-[ADR-0039](../decisions/0039-adjustable-writing-width.md) and
-[interface spec](../specs/editor-interface.md#writing-width). Release candidate verification passed all 231 unit tests and ten browser
-drivers against its 56-file runtime ZIP. GitHub publication uses the version-tag
-workflow. Published 2.0.0 is unchanged.
+The preceding active-note deletion and export collision fixes are included;
+see Resolved below. Notes, library, recovery, preferences, file/folder workflows,
+preview/writing width, shortcuts and backup retain their storage and behavior.
+The 2.0.2 review and positioning evidence remains in
+[feature inventory](../review/feature-inventory.md),
+[user review](../review/user-review.md) and
+[positioning/MVP](../positioning-and-mvp.md), with 2.1.0 follow-up notes.
 
-GitHub 2.0.2 integration: PR #31 writing-surface/gutter polish and PR #32
-source-built SmolLM3 WASM with recorded build inputs/licences and real-model
-verification ([ADR-0040](../decisions/0040-source-built-writing-wasm.md)).
-The owner authorized merging, combined verification and GitHub publication;
-Chrome Web Store submission remains excluded.
-
-Projects manager spacing polish: the list and creation buttons now share a
-12px-spaced column with aligned widths on desktop and narrow screens. Desktop
-box bottoms and both creation/folder-action button rows align across columns.
-
-Review PRs [#19](https://github.com/acattelan77/jotit/pull/19)–[#24](https://github.com/acattelan77/jotit/pull/24)
-are integrated into `release/2.0`; combined verification and conflict resolutions
-are recorded in the [merge handoff](../handoffs/log/2026-12-11-0035-v2-review-integration.md).
-After #24, all 228 unit tests and nine browser suites passed again; PR #25
-integrated the verified release into main. On 2026-12-11 the owner explicitly
-accepted the unresolved S3 WASM licensing/provenance uncertainty for GitHub
-2.0.0 publication with the current binary. The decision and remaining evidence
-gap are recorded in the [security assessment](../security/v2-assessment.md).
-Chrome Web Store submission is not authorized; its gates remain open.
-
-Release-check fix: writing browser fixtures now load from the test checkout,
-so all nine suites can run against a runtime-only ZIP. Rebuilding an existing
-tag uses the current workflow's fixture and regression without moving the tag
-or changing the packaged runtime; see `RELEASE_CHECKLIST.md`.
-
-Jot it! 2.0 is the first Chrome Web Store release. Milestones, owners and exit
-criteria are in [v2-plan.md](v2-plan.md) (2026-12-10).
-
-M5 writing tools (2026-12-11, ADR-0031): the model runs in one offscreen
-document shared by the panel, the editor and a new Jot it! right-click menu
-(Send selection, Proofread, Reorganize, Shorten). Web pages get
-review-and-copy in the side panel; the panel and editor get the usual review
-with accept and undo. Open: the [real-text evaluation](../evaluations/writing-tools-real-text.md)
-has not run (needs WebGPU plus access to Wikipedia and Hugging Face), so all
-three tools are labelled experimental; the native right-click check is part of
-the 2.0 build review.
-
-Local writing tools now use SmolLM3 3B in 1.17.3 (1.16.0 shipped Gemma): Tools → Local writing
-tools, with English/Italian Reorganize, Proofread and experimental Shorten, explicit model
-download, read-only review and guarded accept/reject. Reorganize retains passage
-wording. See [spec](../specs/local-writing-tools.md) and ADR-0024/0025. Quality remains
-experimental; inline autocomplete is not included. Completed
-[Qwen/SmolLM](../evaluations/writing-model-benchmark.md) and
-[Gemma/SmolLM](../evaluations/gemma-smol-writing-benchmark.md) benchmarks recommend
-SmolLM3 3B for the Markdown-first prototype. The migration retains review,
-stale-source protection and undo, and blocks accepting lost Markdown link targets
-or changed code blocks/inline code. Shorten stays experimental; structural checks
-cannot establish semantic equivalence. Longer/varied real-world passages remain
-an evaluation gap.
-
-The sidebar and workspace share CodeMirror and Markdown formatting. The
-sidebar opens directly to the draft with Writing first navigation: labeled
-New note/Library, Open editor/Detach icons, and bottom Save as/Save file buttons. The formatting bar sits at the top of the writing area, below the
-note title and date. Notes, Markdown and plain text use the shared writing-font
-choice (Serif by default); code files remain monospace. See
-[ADR-0017](../decisions/0017-shared-codemirror-notes.md).
-Both writing surfaces share a persistent text zoom control.
-The sidebar's Open editor icon continues the same Markdown note in the
-workspace and closes the sidebar after import; body edits synchronize to the
-library and matching draft. New workspace documents default to Markdown.
-The editor offers New file with a name/type chooser and Open library inside
-File, a resizable Markdown preview remembered per workspace, source-local formatting/tools
-and bottom file actions. The sidebar has no destination/version display.
-See [ADR-0022](../decisions/0022-writing-first-layout.md) and
-[ADR-0023](../decisions/0023-preview-width-and-new-file-controls.md).
-
-CodeMirror workspace, folder workflows and daily navigation implemented on `feat/codemirror-workspace`.
-The 1.8.1 editor redesign adds compact menus/icons, status controls and a
-collapsible explorer; see [editor-interface.md](../specs/editor-interface.md).
-See [editor-workspace.md](../specs/editor-workspace.md) and
-[ADR-0011](../decisions/0011-codemirror-workspace.md). Release validation and
-Chrome Web Store publication remain separate from implementation.
-
-Chrome Web Store readiness: the 2026-12-10 audit mapped every permission to
-its code and drafted listing copy, permission justifications and privacy-form
-answers in [store-submission.md](store-submission.md). 1.18.0 makes host access
-optional behind the panel's **Page selections** checkbox (ADR-0026). Open:
-screenshots, native Gate 1 QA and a native check of the grant flow.
-
-Jot it! is keyboard-driven in the 2.0 line
-([ADR-0030](../decisions/0030-command-registry-and-key-test.md)): command
-registry, panel keymap and palette, Keyboard shortcuts dialog with a key test,
-library arrow navigation, date picker keys and workspace additions. Panel and
-workspace keys are provisional until the owner's Mac key test in the 2.0
-review.
+Current release work: clean locked install, rebuild committed assets, lint/unit
+and browser checks, then test the freshly extracted runtime ZIP. Native browser
+menus, permission/file dialogs, physical keys, public screenshots, Store URL and
+project/remaining asset-license decisions remain separate launch checks.
+[GO_LIVE_PLAN.md](../../GO_LIVE_PLAN.md) and
+[release checklist](../../RELEASE_CHECKLIST.md) own those gates. Earlier 2.0
+release/evaluation history remains in ADRs, handoffs and the changelog.
 
 ## Next (suggested, unordered — pick based on what you're actually asked to
 do; this isn't a mandate)
 
-- 2.0 work follows [v2-plan.md](v2-plan.md).
+- Follow the current release checklist and remaining product-review findings.
+  [v2-plan.md](v2-plan.md) records the historical 2.0 milestones; its AI milestone
+  is superseded by ADR-0041.
 
 ## Agreed feature priorities — 2026-12-10
 
@@ -183,8 +109,22 @@ delete it (keeps the history legible instead of silently vanishing).
    `style-src` CSP blocks (logged as a console error). Harmless — CodeMirror
    redraws the line — but it is noise in the console and in browser checks,
    which switch to plain text before overwriting coloured content.
+4. **Remembered save-folder management is no longer reachable** — current runtime
+   reads legacy handles but has no caller of the store's set/clear operations;
+   choosing a Save As directory does not remember it. This qualifies the historical
+   shipped entry below. Decide whether to restore management after export correctness;
+   README no longer promises new default-folder selection. See
+   [U07](../review/user-review.md#ranked-retention-issues).
+
+Other product-review proposals (first-use saving/capture explanation, clipping
+feedback, sidebar URL-search consistency, quota/native acceptance and public assets)
+are ranked in the linked review; they are not completed work or committed features.
 
 ## Security assessment follow-ups
+
+AI host/runtime findings from the historical 2.0 assessment no longer apply to
+the 2.1.0 runtime (ADR-0041). Asset rights and retained note/capture/export
+hardening follow-ups remain relevant.
 
 The [2.0 assessment](../security/v2-assessment.md) found no confirmed high or
 critical vulnerability. The source-built replacement WASM has recorded source,
@@ -195,6 +135,22 @@ and HTTP attachment policy remain scoped hardening/product follow-ups.
 The Roboto OFL notice is now included with the packaged fonts.
 
 ## Resolved
+
+- **Experimental AI removal** — 2026-12-11, ADR-0041. Removed all AI actions,
+  offscreen host, model binaries/downloads, inference dependency and unused
+  build/evaluation fixtures. Removed `offscreen` and `wasm-unsafe-eval`. The full
+  editor, projects, macros and folder replacement remain available. Historical
+  evaluation/provenance reports are archived rather than deleted.
+
+- **Active-note deletion and export collisions** — fixed in the working tree on
+  2026-12-11 after the product review (not yet released). Single/bulk active-note
+  deletion drains saves, removes the matching draft under the existing note lock,
+  resets the live note, and preserves text on failure. All four note-export entry
+  points now preserve destination files and rewrite image links to actual suffixed
+  filenames. Directory writes are serialized; Downloads waits for final attachment
+  names. Focused unit/browser regressions cover pending saves, cancellation/failure,
+  reload/New note and text/image revisions. See [Library deletion](../specs/note-library.md#deleting)
+  and [export collision behavior](../specs/export-and-save.md#repeated-exports-and-collisions).
 
 - **2.0 candidate bug fixes** — merged into `release/2.0` on 2026-12-11
   ([#19](https://github.com/acattelan77/jotit/pull/19)). Queued selections survive

@@ -1,10 +1,14 @@
 # 0024. Optional local Gemma writing tools with explicit review
 
-Status: Accepted
+Status: Accepted timestamp placement; AI superseded by 0041
 Date: 2026-12-10
 Model/runtime choice superseded by [0025](0025-smollm-writing-preservation.md).
-Other decisions, including the review and download boundaries, remain accepted.
+The review/download decisions are historical; timestamp placement remains accepted.
 Amends: [0001](0001-static-unbundled-extension.md), [0004](0004-local-first-no-telemetry.md), [0011](0011-codemirror-workspace.md)
+
+AI feature/runtime decisions superseded for 2.1.0 by
+[0041](0041-remove-experimental-ai-writing.md). This record documents earlier releases.
+The unrelated timestamp icon decision remains in force.
 
 ## Context
 

@@ -234,6 +234,121 @@ describe("panel export service: remembered save folder writes", () => {
     assert.ok(noteFolder.files.has(prepared.downloadFilename));
     assert.equal(noteFolder.directories.get("attachments").files.size, 1);
   });
+
+  for (const useSubfolder of [true, false]) {
+    it(`preserves both image revisions and resolves their actual attachment paths (subfolder=${useSubfolder})`, async () => {
+      const service = await createService();
+      const note = notes => ({ meetingName: "Revisions", meetingDate: "2026-07-11T09:05", notes, pageHistory: [] });
+      const first = await service.prepareNoteExport(note("First ![one](data:image/png;base64,YQ==)"), { forceFolder: true });
+      const second = await service.prepareNoteExport(note("Second ![two](data:image/png;base64,Yg==)"), { forceFolder: true });
+      const folder = createFakeDirectory();
+      const paths = await Promise.all([
+        service.writeNoteToDirectory(folder, first, { useSubfolder }),
+        service.writeNoteToDirectory(folder, second, { useSubfolder }),
+      ]);
+      assert.notEqual(paths[0], paths[1]);
+      const target = useSubfolder ? folder.directories.get(first.exportRoot) : folder;
+      const texts = await Promise.all(paths.map(file => target.files.get(file.split("/").pop()).text()));
+      assert.match(texts[0], /First/);
+      assert.match(texts[1], /Second/);
+      const images = texts.map(text => decodeURIComponent(/!\[[^\]]*\]\(([^)]+)\)/.exec(text)[1]).split("/").pop());
+      assert.notEqual(images[0], images[1]);
+      const attachments = target.directories.get("attachments").files;
+      assert.equal(await attachments.get(images[0]).text(), "a");
+      assert.equal(await attachments.get(images[1]).text(), "b");
+      assert.equal(first.exportData.markdown.includes("%281%29"), false, "preparation stays reusable and unchanged");
+    });
+    it(`keeps text revisions with the same filename (subfolder=${useSubfolder})`, async () => {
+      const service = await createService(), folder = createFakeDirectory();
+      const prepare = notes => service.prepareNoteExport({ meetingName: "Text", meetingDate: "2026-07-11T09:05", notes, pageHistory: [] }, { forceFolder: true });
+      const first = await prepare("First version"), second = await prepare("Second version");
+      const firstPath = await service.writeNoteToDirectory(folder, first, { useSubfolder });
+      const secondPath = await service.writeNoteToDirectory(folder, second, { useSubfolder });
+      const target = useSubfolder ? folder.directories.get(first.exportRoot) : folder;
+      assert.notEqual(firstPath, secondPath);
+      assert.match(await target.files.get(firstPath.split("/").pop()).text(), /First version/);
+      assert.match(await target.files.get(secondPath.split("/").pop()).text(), /Second version/);
+    });
+  }
+  it("keeps earlier files and does not publish Markdown when a new attachment write fails", async () => {
+    const service = await createService(), folder = createFakeDirectory();
+    const note = notes => ({ meetingName: "Failure", meetingDate: "2026-07-11T09:05", notes, pageHistory: [] });
+    const first = await service.prepareNoteExport(note("![one](data:image/png;base64,YQ==)"));
+    const second = await service.prepareNoteExport(note("![two](data:image/png;base64,Yg==)"));
+    await service.writeNoteToDirectory(folder, first);
+    const target = folder.directories.get(first.exportRoot), attachments = target.directories.get("attachments");
+    const original = target.files.get(first.downloadFilename), originalImage = [...attachments.files.values()][0];
+    const getFileHandle = attachments.getFileHandle;
+    let aborted = false;
+    attachments.getFileHandle = async (name, options) => options?.create ? {
+      createWritable: async () => ({ write: async () => { throw new Error("Disk full"); }, abort: async () => { aborted = true; } }),
+    } : getFileHandle(name, options);
+    await assert.rejects(service.writeNoteToDirectory(folder, second), /Disk full/);
+    assert.equal(aborted, true);
+    assert.equal(target.files.size, 1);
+    assert.equal(target.files.get(first.downloadFilename), original);
+    assert.equal(await originalImage.text(), "a");
+  });
+});
+
+describe("panel export service: Downloads collisions", () => {
+  const fixture = async ({ interrupted = false, pending = false } = {}) => {
+    const { createExportService } = await importPanelModule("export-service.mjs");
+    const files = new Map(), blobs = new Map(), items = new Map(), calls = [];
+    let sequence = 0;
+    const searched = new Set();
+    const service = createExportService({ noteUtils: NoteUtils, normalizePageHistory: entries => entries || [],
+      urlApi: { createObjectURL(blob) { const url = `blob:${++sequence}`; blobs.set(url, blob); return url; }, revokeObjectURL() {} },
+      chromeApi: { runtime: {}, downloads: {
+        download(options, callback) {
+          calls.push(options);
+          let filename = options.filename, suffix = 0;
+          while (files.has(filename)) filename = options.filename.replace(/(\.[^.]*)$/, ` (${++suffix})$1`);
+          files.set(filename, blobs.get(options.url));
+          const id = ++sequence;
+          items.set(id, { filename: `C:\\Downloads\\${filename.replaceAll("/", "\\")}`, state: interrupted ? "interrupted" : "complete" });
+          callback(id);
+        },
+        search({ id }, callback) {
+          const item = items.get(id);
+          if (pending && !searched.has(id)) { searched.add(id); callback([{ ...item, state: "in_progress", filename: "" }]); }
+          else callback([item]);
+        },
+      } },
+    });
+    return { service, files, calls, searched };
+  };
+  it("uses Chrome's final image filenames in Markdown and never overwrites an earlier download", async () => {
+    const { service, files, calls } = await fixture();
+    const prepare = notes => service.prepareNoteExport({ meetingName: "Images", meetingDate: "2026-07-11T09:05", notes, pageHistory: [] });
+    const first = await prepare("![one](data:image/png;base64,YQ==)");
+    const second = await prepare("![two](data:image/png;base64,Yg==)");
+    await service.downloadNote(first, { saveAs: false, conflictAction: "uniquify" });
+    await service.downloadNote(second, { saveAs: false, conflictAction: "uniquify" });
+    const markdown = [...files].filter(([name]) => name.endsWith(".md"));
+    assert.equal(markdown.length, 2);
+    for (const [index, [filename, blob]] of markdown.entries()) {
+      const text = await blob.text();
+      const relative = decodeURIComponent(/!\[[^\]]*\]\(([^)]+)\)/.exec(text)[1]);
+      const image = filename.slice(0, filename.lastIndexOf("/") + 1) + relative;
+      assert.equal(await files.get(image).text(), index ? "b" : "a");
+    }
+    assert.ok(calls.every(call => call.conflictAction === "uniquify"));
+    assert.ok(calls[0].filename.endsWith(".png"), "attachments are written before Markdown");
+  });
+  it("does not export Markdown pointing at an interrupted image download", async () => {
+    const { service, files } = await fixture({ interrupted: true });
+    const prepared = await service.prepareNoteExport({ meetingName: "Interrupted", meetingDate: "2026-07-11T09:05", notes: "![one](data:image/png;base64,YQ==)", pageHistory: [] });
+    await assert.rejects(service.downloadNote(prepared, { saveAs: false }), /Image download failed/);
+    assert.equal([...files.keys()].some(name => name.endsWith(".md")), false);
+  });
+  it("waits for Chrome to finalize an attachment before exporting its reference", async () => {
+    const { service, searched, files } = await fixture({ pending: true });
+    const prepared = await service.prepareNoteExport({ meetingName: "Pending", meetingDate: "2026-07-11T09:05", notes: "![one](data:image/png;base64,YQ==)", pageHistory: [] });
+    await service.downloadNote(prepared, { saveAs: false });
+    assert.equal(searched.size, 1);
+    assert.equal([...files.keys()].filter(name => name.endsWith(".md")).length, 1);
+  });
 });
 
 describe("panel save folder access", () => {

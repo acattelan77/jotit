@@ -10,7 +10,6 @@ import { createPanelState, resetTitleTrackingForNewNote } from "./panel/state.mj
 import { createStorage, debounce } from "./panel/storage.mjs";
 import { openEditor } from "./editor/launch.mjs";
 import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
-import { createWritingReview } from "./panel/writing-review.mjs";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
 import { mountEditorZoom, mountTextSizeMenu } from "./lib/editor-zoom.mjs";
 import { mountEditorFont, setEditorFont } from "./lib/editor-font.mjs";
@@ -291,12 +290,9 @@ const normalizePageHistory = (entries) => {
 };
 
 const {
-  downloadImageAttachments,
-  downloadMarkdown,
+  downloadNote,
   prepareNoteExport,
-  writeAttachmentsToDirectory,
   writeNoteToDirectory,
-  writeTextFile,
 } = createExportService({
   noteUtils: NoteUtils,
   normalizePageHistory,
@@ -313,6 +309,7 @@ const isOwnExtensionPage = (url) =>
   typeof url === "string" && url.startsWith(chrome.runtime.getURL(""));
 
 const updateTitleFromActiveTab = async () => {
+  if (state.library.deleting) return;
   if (isStandalone) {
     if (Number.isInteger(sourceTabId)) {
       try {
@@ -325,7 +322,7 @@ const updateTitleFromActiveTab = async () => {
             resolve(result || null);
           });
         });
-        if (tab && isOwnExtensionPage(tab.url)) return;
+        if (state.library.deleting || (tab && isOwnExtensionPage(tab.url))) return;
         if (tab) {
           const title = typeof tab.title === "string" ? tab.title.trim() : "";
           state.title.currentPage = title;
@@ -359,7 +356,7 @@ const updateTitleFromActiveTab = async () => {
     }
   }
   const tab = await getActiveTab();
-  if (!tab || isOwnExtensionPage(tab.url)) return;
+  if (!tab || state.library.deleting || isOwnExtensionPage(tab.url)) return;
   const title = typeof tab.title === "string" ? tab.title.trim() : "";
   state.title.currentPage = title;
   const tabId = Number.isInteger(tab.id) ? tab.id : null;
@@ -587,6 +584,7 @@ const persistDraft = async (formData, draft, titleWasEdited) => {
 };
 
 const saveDraft = () => {
+  if (state.library.deleting) return state.draftSaveQueue;
   const formData = getFormData();
   const draft = getDraftData(formData);
   const titleWasEdited = state.title.userEdited;
@@ -648,11 +646,12 @@ const persistNoteToLibrary = async (data, draft) => {
 
 const refreshCurrentNote = async () => {
   await state.draftSaveQueue;
+  if (state.library.deleting) return;
   if (state.library.viewOpen) await loadLibraryList();
   const id = state.library.currentEntryId;
   if (!id) return;
   const entry = await noteLink.read(id);
-  if (!entry || state.library.currentEntryId !== id) return;
+  if (!entry || state.library.deleting || state.library.currentEntryId !== id) return;
   const result = reconcileNoteText(noteEditor.text, noteBaseline, entry.notes);
   noteBaseline = result.baseline;
   if (result.text !== noteEditor.text) {
@@ -711,6 +710,7 @@ const noteSnippet = (markdown, maxLen = 90) => {
 };
 
 const openLibraryEntry = async (id) => {
+  if (state.library.deleting) return;
   // No confirmation needed: the note currently in the editor is already
   // autosaved to its own library entry (or about to be, via this flush) —
   // switching to a different one doesn't discard anything.
@@ -722,7 +722,7 @@ const openLibraryEntry = async (id) => {
     reportError("Couldn't open that note.", error);
     return;
   }
-  if (!entry) return;
+  if (!entry || state.library.deleting) return;
   setFormData({
     meetingName: entry.title,
     meetingDate: entry.meetingDate,
@@ -735,6 +735,32 @@ const openLibraryEntry = async (id) => {
   setLibraryViewOpen(false);
 };
 
+const removeLibraryEntries = async (ids) => {
+  const panel = document.querySelector("main.panel");
+  if (state.library.deleting || panel.inert) return false;
+  state.library.deleting = true;
+  panel.inert = true;
+  debouncedSaveDraft.cancel();
+  try {
+    await Promise.allSettled([state.draftSaveQueue, state.library.saveQueue]);
+    for (const id of ids) {
+      await noteLink.remove(id);
+      if (state.library.currentEntryId === id) {
+        setFormData({ meetingName: "", meetingDate: toLocalDateTimeValue(), notes: "", pageHistory: [] });
+        resetTitleTrackingForNewNote(state);
+        clearPendingPageSelection();
+      }
+    }
+    return true;
+  } finally {
+    state.library.deleting = false;
+    panel.inert = false;
+    // Keep an unrelated active note (or a failed deletion) on its normal save path.
+    if (state.library.currentEntryId || hasRealNoteContent()) debouncedSaveDraft();
+    syncPanelOpenState();
+  }
+};
+
 const deleteLibraryEntryPrompt = async (entry) => {
   const label = entry.title || "this note";
   const confirmed = window.confirm(
@@ -742,10 +768,7 @@ const deleteLibraryEntryPrompt = async (entry) => {
   );
   if (!confirmed) return;
   try {
-    await NoteLibrary.deleteEntry(entry.id);
-    if (state.library.currentEntryId === entry.id) {
-      state.library.currentEntryId = null;
-    }
+    await removeLibraryEntries([entry.id]);
     await loadLibraryList();
   } catch (error) {
     reportError("Couldn't remove that note from the library.", error);
@@ -824,10 +847,7 @@ const deleteSelectedLibraryEntries = async () => {
   );
   if (!confirmed) return;
   try {
-    for (const id of ids) {
-      await NoteLibrary.deleteEntry(id);
-      if (state.library.currentEntryId === id) state.library.currentEntryId = null;
-    }
+    if (!await removeLibraryEntries(ids)) return;
     showToast(`Deleted ${pluralize(ids.length, "note")}`, { timeoutMs: 1800 });
   } catch (error) {
     reportError("Couldn't remove some notes from the library.", error);
@@ -1181,22 +1201,13 @@ const exportLibraryEntry = async (entry) => {
     pageHistory: entry.pageHistory,
   };
   try {
-    const {
-      downloadFilename,
-      exportData,
-      hasAttachments,
-      exportRoot,
-      noteDownloadFilename,
-    } = await prepareNoteExport(data);
+    const prepared = await prepareNoteExport(data);
+    const { exportData, hasAttachments } = prepared;
     const mimeType = "text/markdown";
 
     if (saveFolder) {
       try {
-        await writeNoteToDirectory(saveFolder, {
-          downloadFilename,
-          exportData,
-          exportRoot,
-        });
+        await writeNoteToDirectory(saveFolder, prepared);
       } catch (error) {
         reportSaveFolderError(error);
         return;
@@ -1206,24 +1217,22 @@ const exportLibraryEntry = async (entry) => {
     }
 
     try {
-      await downloadMarkdown(exportData.markdown, noteDownloadFilename, {
+      await downloadNote(prepared, {
         saveAs: false,
         conflictAction: "uniquify",
         mimeType,
       });
-      await downloadImageAttachments(exportData.attachments, exportRoot);
     } catch (error) {
       if (hasAttachments) {
         reportError("Image export failed. Please try again.", error);
         window.alert("Image export failed. Please try again.");
         return;
       }
-      await downloadMarkdown(exportData.markdown, noteDownloadFilename, {
+      await downloadNote(prepared, {
         saveAs: true,
         conflictAction: "uniquify",
         mimeType,
       });
-      await downloadImageAttachments(exportData.attachments, exportRoot);
     }
     showToast(
       withKeptImagesNote(hasAttachments ? "Exported note folder to Downloads" : "Exported to Downloads", exportData),
@@ -1350,7 +1359,7 @@ const importLibraryEntryFromFile = async (file) => {
 
 // One-click "get everything back onto disk" — reuses the exact same
 // per-note export mechanics as Save As (buildObsidianImageExport,
-// writeTextFile/writeAttachmentsToDirectory, or the chrome.downloads
+// writeNoteToDirectory, or the chrome.downloads
 // fallback), just looped over every library entry. Every note gets its
 // own subfolder under the chosen destination (<slug>/<filename>.md, +
 // attachments/ if needed) — unlike a single Save As, this always creates
@@ -1395,31 +1404,11 @@ const exportAllNotes = async () => {
       pageHistory: entry.pageHistory,
     };
     try {
-      const {
-        downloadFilename,
-        exportData,
-        exportRoot: entryFolderName,
-      } = await prepareNoteExport(data, { forceFolder: true });
-
+      const prepared = await prepareNoteExport(data, { forceFolder: true });
       if (directoryHandle) {
-        const entryDir = await directoryHandle.getDirectoryHandle(
-          entryFolderName,
-          { create: true }
-        );
-        await writeTextFile(
-          entryDir,
-          downloadFilename,
-          exportData.markdown,
-          "text/markdown"
-        );
-        await writeAttachmentsToDirectory(entryDir, exportData.attachments);
+        await writeNoteToDirectory(directoryHandle, prepared);
       } else {
-        await downloadMarkdown(
-          exportData.markdown,
-          `${entryFolderName}/${downloadFilename}`,
-          { saveAs: false, conflictAction: "uniquify", mimeType: "text/markdown" }
-        );
-        await downloadImageAttachments(exportData.attachments, entryFolderName);
+        await downloadNote(prepared, { saveAs: false, conflictAction: "uniquify", mimeType: "text/markdown" });
         // Chrome warns/blocks after a handful of downloads triggered in
         // quick succession from one page — throttle between notes.
         await new Promise((resolve) => setTimeout(resolve, 400));
@@ -1453,8 +1442,7 @@ const handleSave = async () => {
     window.alert("Save failed. Please try again.");
     return;
   }
-  const { exportData, hasAttachments, exportRoot, noteDownloadFilename } =
-    prepared;
+  const { exportData, hasAttachments } = prepared;
   const mimeType = "text/markdown";
 
   if (saveFolder) {
@@ -1470,12 +1458,11 @@ const handleSave = async () => {
   }
 
   try {
-    await downloadMarkdown(exportData.markdown, noteDownloadFilename, {
+    await downloadNote(prepared, {
       saveAs: false,
       conflictAction: "uniquify",
       mimeType,
     });
-    await downloadImageAttachments(exportData.attachments, exportRoot);
   } catch (error) {
     if (hasAttachments) {
       reportError("Image export failed. Please try again.", error);
@@ -1483,12 +1470,11 @@ const handleSave = async () => {
       return;
     }
     try {
-      await downloadMarkdown(exportData.markdown, noteDownloadFilename, {
+      await downloadNote(prepared, {
         saveAs: true,
         conflictAction: "uniquify",
         mimeType,
       });
-      await downloadImageAttachments(exportData.attachments, exportRoot);
     } catch (fallbackError) {
       reportError("Save failed. Please try again.", fallbackError);
       window.alert("Save failed. Please try again.");
@@ -1526,26 +1512,11 @@ const handleSaveAs = async ({ preferDirectoryPicker = true } = {}) => {
     window.alert("Save failed. Please try again.");
     return;
   }
-  const {
-    downloadFilename,
-    exportData,
-    hasAttachments,
-    exportRoot,
-    noteDownloadFilename,
-  } = prepared;
+  const { exportData, hasAttachments } = prepared;
 
   if (directoryHandle) {
     try {
-      await writeTextFile(
-        directoryHandle,
-        downloadFilename,
-        exportData.markdown,
-        "text/markdown"
-      );
-      await writeAttachmentsToDirectory(
-        directoryHandle,
-        exportData.attachments
-      );
+      await writeNoteToDirectory(directoryHandle, prepared, { useSubfolder: false });
       showToast(
         withKeptImagesNote(hasAttachments ? "Saved note and attachments." : "File saved.", exportData),
         { timeoutMs: 1800 }
@@ -1560,12 +1531,11 @@ const handleSaveAs = async ({ preferDirectoryPicker = true } = {}) => {
   }
 
   try {
-    await downloadMarkdown(exportData.markdown, noteDownloadFilename, {
+    await downloadNote(prepared, {
       saveAs: !hasAttachments,
       conflictAction: "uniquify",
       mimeType: "text/markdown",
     });
-    await downloadImageAttachments(exportData.attachments, exportRoot);
     showToast(
       withKeptImagesNote(hasAttachments ? "Exported note folder to Downloads" : "File saved.", exportData),
       { timeoutMs: 1800 }
@@ -1578,6 +1548,7 @@ const handleSaveAs = async ({ preferDirectoryPicker = true } = {}) => {
 };
 
 const handleClear = async () => {
+  if (state.library.deleting) return;
   // No confirmation needed: the current note (if any) is already autosaved
   // to its own library entry (or about to be, via this flush) — starting a
   // new note doesn't lose it, it stays findable in the library.
@@ -1610,9 +1581,9 @@ const CONTEXT_MENU_DEDUPE_MS = 5000;
 // inserting hours-old text into whatever note happens to be open later.
 const QUEUED_CONTEXT_MENU_SELECTION_TTL_MS = 15 * 60 * 1000;
 
-let lastWritingRequest = { key: "", at: 0 };
-
 const handleContextMenuSelection = (payload) => {
+  if (payload?.action) return false; // Old AI requests must not become note captures.
+  if (state.library?.deleting) return false;
   if (!state.initialized || typeof payload?.text !== "string" || !payload.text.trim()) return false;
   if (!isStandalone && Number.isInteger(dockedWindowId) &&
       Number.isInteger(payload.windowId) && payload.windowId !== dockedWindowId) return false;
@@ -1634,21 +1605,6 @@ const handleContextMenuSelection = (payload) => {
   const url = typeof payload.url === "string" ? payload.url : "";
   const effectiveUrl = url || state.page.currentUrl;
   const now = Date.now();
-  if (typeof payload.action === "string") {
-    // Writing command on a web page selection: review and copy only.
-    const key = `${payload.action}\n${effectiveUrl}\n${text}`;
-    if (key === lastWritingRequest.key && now - lastWritingRequest.at < CONTEXT_MENU_DEDUPE_MS) return true;
-    lastWritingRequest = { key, at: now };
-    setLibraryViewOpen(false);
-    writingReview.open({
-      action: payload.action,
-      origin: "page",
-      text,
-      url,
-      title: typeof payload.title === "string" ? payload.title : "",
-    });
-    return true;
-  }
   // Identical re-deliveries (double click on the menu item, or a queued
   // payload flushed right after a direct delivery) must not insert twice.
   if (
@@ -1677,6 +1633,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "ACTIVATE_NOTES") {
     if (sender?.id !== chrome.runtime.id || sender?.url !== chrome.runtime.getURL("editor.html") ||
         !state.initialized || openingEditor || isStandalone || dockedWindowId !== message.windowId) return;
+    if (state.library.deleting) {
+      sendResponse({ ok: false, error: "Finish deleting notes before returning to Notes." });
+      return;
+    }
     (async () => {
       if (!message.noteId || message.noteId === state.library.currentEntryId) await refreshCurrentNote();
       else if (message.noteId) {
@@ -1714,20 +1674,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: false, error: String(error) });
       });
     return true;
-  }
-  if (message.type === "RUN_WRITING_COMMAND") {
-    const isTrustedSender =
-      sender?.id === chrome.runtime.id &&
-      sender?.url === chrome.runtime.getURL("background.js");
-    if (!isTrustedSender || !state.initialized) return;
-    // Broadcast to every Jot it! page: only the focused panel that was
-    // right-clicked runs it.
-    let path = "";
-    try { path = new URL(message.pageUrl).pathname; } catch {}
-    if (path !== location.pathname || !document.hasFocus()) return;
-    setLibraryViewOpen(false);
-    writingReview.open({ action: message.action, origin: "note" });
-    return;
   }
   if (message.type === "CONTEXT_MENU_SELECTION") {
     const isTrustedSender =
@@ -1891,6 +1837,7 @@ const reattachSidebar = async () => {
 };
 
 const runPanelCommand = async (command) => {
+  if (state.library.deleting) return;
   switch (command) {
     case "new-note":
       await handleClear();
@@ -1999,12 +1946,6 @@ const runPanelCommand = async (command) => {
     case "delete-selected-library-notes":
       setLibraryViewOpen(true);
       await deleteSelectedLibraryEntries();
-      return;
-    case "writing-proofread":
-    case "writing-reorganize":
-    case "writing-shorten":
-      setLibraryViewOpen(false);
-      writingReview.open({ action: command.slice("writing-".length), origin: "note" });
       return;
     default:
       throw new Error(`Unknown panel command: ${command}`);
@@ -2182,16 +2123,6 @@ const noteEditor = createNoteEditor(notesInput, {
   onUpdate(update) {
     if (update.docChanged || update.selectionSet || update.focusChanged) updateEditorStats();
     if (update.docChanged) debouncedSaveDraft();
-  },
-});
-const writingReview = createWritingReview({
-  noteEditor,
-  notify: (message) => setStatus(message, 3000),
-  addToNote(text, url, title) {
-    if (url || title) recordPageVisit(url, title);
-    const normalizedUrl = normalizeUrl(url);
-    noteEditor.insert(text + (normalizedUrl ? `\n\n<${normalizedUrl}>` : ""), { block: true });
-    debouncedSaveDraft();
   },
 });
 mountFormattingToolbar(toolbar, command => noteEditor.format(command));
@@ -2378,7 +2309,7 @@ const panelActions = {
   "font-sans": () => setEditorFont("sans"),
   "font-mono": () => setEditorFont("mono"),
 };
-const runRegistryCommand = (id) => (panelActions[id] ? panelActions[id]() : runPanelCommand(id));
+const runRegistryCommand = (id) => state.library.deleting ? undefined : (panelActions[id] ? panelActions[id]() : runPanelCommand(id));
 const paletteAvailable = (command) => {
   if (!command.surfaces.some((surface) => surface === "panel" || surface === "global")) return false;
   if (["open-jot-it", "command-palette"].includes(command.id)) return false;

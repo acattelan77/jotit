@@ -35,6 +35,12 @@ test("a panel still restoring its draft does not acknowledge a context-menu clic
   assert.deepEqual(panel.inserted, []);
 });
 
+test("retired queued AI requests are never inserted as note captures", () => {
+  const panel = receiver();
+  assert.equal(panel.deliver({ text: "Do not insert", action: "proofread", windowId: 10 }), false);
+  assert.deepEqual(panel.inserted, []);
+});
+
 test("docked delivery goes to the originating window; detached delivery to its source tab", () => {
   const panel = receiver();
   assert.equal(panel.deliver({ text: "Other window", windowId: 11 }), false);

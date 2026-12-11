@@ -150,7 +150,7 @@
 
 ## Daily navigation and external files
 
-- [ ] Run all six Chromium suites, including the full-profile browser restart.
+- [ ] Run all current Chromium suites, including the full-profile browser restart.
 - [ ] Check Quick Open/Commands keyboard selection and native picker activation.
 - [ ] Cancel filename indexing; switch/refresh folders and confirm stale results stop.
 - [ ] Reopen recent folders, deny/regrant access and forget history without file changes.
@@ -181,8 +181,7 @@
 - [ ] Confirm `PRIVACY.md` matches actual behavior, including the note
   library (IndexedDB, on-device only, retained until deleted or uninstalled).
 - [ ] Confirm the extension still makes no background network requests, aside
-  from explicit model-data downloads and user-initiated downloads of pasted web
-  image attachments. Model inference and cached loading must stay offline.
+  from user-initiated downloads of pasted web image attachments.
 - [ ] Confirm no analytics or tracking code is present.
 - [ ] Confirm image paste still rejects SVG and arbitrary pasted HTML.
 - [ ] Verify every permission is still needed:
@@ -230,11 +229,8 @@
   It fails if the changelog has no section for the version. If the release
   already exists, it only replaces the ZIP. To rebuild a tag, use Actions →
   Release → Run workflow. Rebuilds use the selected workflow revision's release
-  scripts and writing-test fixture/regression, while application runtime files
-  and browser scenarios remain at the tag. Test fixtures never enter the ZIP.
-  For the 2.0.0 recovery only, a push of the corrected workflow revision to
-  `codex/publish-v2.0.0` also rebuilds the existing `v2.0.0` tag through all the
-  same checks. This supports publication through existing Git write access
+  tooling only when the tag lacks it; otherwise the tagged release keeps its own
+  packaging file list and runtime. Test fixtures never enter the ZIP. This supports publication through existing Git write access
   when the API credential cannot dispatch workflows; it never moves the tag.
 - [ ] Download the ZIP from the release (or the workflow artifact) for the
   Chrome Web Store upload.
@@ -277,17 +273,14 @@
 - [ ] Check docked/detached/light/dark and short/tall layouts. Library hides
   current-note file actions; autosave remains silent and notes remain in sync.
 
-## Local writing prototype
+## AI removal and retained editor (2.1.0)
 
-- [ ] Verify ordinary editing starts with no model requests. Open Tools → Local
-  writing tools; inspect model identity, size, source, license and explicit download.
-- [ ] Run `npm run test:writing-model` on supported hardware; review all English/Italian
-  outputs and timings. Inference and cached loads must work without network.
-- [ ] Check read-only diff, Reject/Escape, Accept/undo, selected-text boundaries,
-  stale-source refusal, Stop, interrupted download retry, unload and cache removal.
-- [ ] Verify SmolLM3 identity, the ~1.75 GB optional download and experimental
-  Shorten label/help. Reject proposals that lose Markdown link/image destinations
-  or alter/remove code blocks and inline code; valid proposals retain accept/undo.
-- [ ] Confirm unsupported GPU/cache/download failures keep notes intact; no cloud fallback.
-- [ ] Confirm all bundled executable WASM stays local, runtime hash matches and
-  third-party/runtime notices are included in the release package.
+- [ ] Verify `offscreen`, AI commands and `wasm-unsafe-eval` are absent from the
+  packaged manifest, and model binaries/workers are absent from the runtime ZIP.
+- [ ] Verify the panel/editor menus, palettes and shortcut help offer no AI actions.
+- [ ] Check right-click Send selection still works without optional page access,
+  and passive Add selection works after granting Page selections.
+- [ ] Confirm notes/recovery/backup and all full-tab editor features still work,
+  including projects, macros and folder replacement.
+- [ ] Run all retained browser drivers against the newly extracted ZIP. Native
+  menus, physical keys and real file dialogs still need manual release QA.

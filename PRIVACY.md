@@ -19,8 +19,7 @@ data to any server. It does not use analytics, ads, or tracking.
   open the extension shows the selection as pending and only inserts it after
   you click **Add selection**; otherwise selection messages are dropped. Text
   you send with the right-click **Jot it!** menu: **Send selection to Jot it!**
-  adds it to your note; Proofread, Reorganize and Shorten show an on-device
-  suggestion in the side panel. The right-click menu needs no access to web
+  adds it to your note. The right-click menu needs no access to web
   pages: Chrome passes only the selected text when you click an item.
 - Images you explicitly paste into the editor, including supported copied web
   image URLs and local clipboard image data.
@@ -80,10 +79,9 @@ The extension does not send data to an application server. All note editing,
 local draft saving, selected-text handling, and Markdown generation run inside
 Chrome on your device. If you export a note that references a supported web
 image URL, Chrome may download that image URL as an attachment as part of the
-user-initiated export. If you choose Download model in the optional local
-writing tools, the extension downloads model data from Hugging Face, as
-described in [Optional Local Writing Tools](#optional-local-writing-tools).
-These are the only network requests the extension makes.
+user-initiated export. These user-requested image downloads are the extension's
+only network request flow. No language model, inference service or model download
+is included in version 2.1.0.
 
 Access to web pages is optional and off until you turn on **Page selections**.
 Then a small helper script runs on the pages you allowed to notice text you
@@ -113,8 +111,8 @@ stay as links in exported notes.
   the draft, clear extension storage, or uninstall the extension.
 - Library entries remain in IndexedDB until you delete them individually from
   the library view, clear extension storage, or uninstall the extension.
-  Deleting a library entry only removes it from the extension's index — it
-  does not affect any copy of that note already exported to disk.
+  Deleting a library entry also clears its matching active draft; it does not
+  affect any copy of that note already exported to disk.
 - Exported Markdown files and image attachments remain wherever you save them.
 
 ## Contact
@@ -122,28 +120,10 @@ stay as links in exported notes.
 If you have questions about privacy, contact the developer through the Chrome
 Web Store listing.
 
-## Optional Local Writing Tools
+## Earlier model caches
 
-The side panel, the full editor and the right-click menu can run SmolLM3 3B
-locally for writing suggestions. One copy of the model runs in a hidden
-extension page (an offscreen document) that only the extension's own pages can
-talk to; it keeps no text after answering. Text you select on a web page and
-send to a writing tool is processed the same way, on your device, and is not
-written back to the page; it is added to a note only if you choose Add to
-note. The optional
-Download model action retrieves about 1.75 GB of pinned model data from Hugging
-Face and its download CDN. Those providers receive ordinary download-request
-metadata such as your IP address; no note text, prompts, titles, URLs or usage
-events are included. Inference uses your device's GPU, with no server/API call
-or cloud fallback. Executable runtime code is packaged with the extension.
-
-Model data is cached locally in Chrome Cache Storage until removed with Remove
-download, evicted by Chrome, cleared with extension storage or uninstalled.
-Unload model releases memory without deleting the cache. Neither action deletes
-notes. Proposed revisions remain in memory until accepted or discarded. Only
-acceptance changes the document, followed by its existing local recovery/library
-synchronization. Rejected proposals are not added to notes or recovery.
-
-Replacing the model does not read or migrate notes or recovery. A previously
-downloaded Gemma cache is not reused or automatically deleted; Remove download
-in the current tools removes SmolLM3 data only.
+Versions before 2.1.0 offered experimental on-device AI writing. That feature and
+its runtime are removed. A cache downloaded by an earlier version may remain in
+Chrome Cache Storage until Chrome evicts it or the user clears that cache or
+extension data. This version does not read or delete those legacy caches.
+They are separate from notes; keep a note backup before clearing extension data.
