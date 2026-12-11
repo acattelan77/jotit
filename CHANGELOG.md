@@ -32,6 +32,13 @@ confirmed or changed in the 2.0 build review
 
 ### Changed
 
+- The editor's File, Edit, View and Tools menus moved into the header next to
+  the Jot it! name, and the Files button now starts the tab row. On wide
+  windows this removes a whole toolbar row; below 1100px the menus sit on a
+  second header row as before.
+- Projects, Snippets and Macros use the same list rows as Quick Open instead
+  of the system list boxes, with arrow keys, Home/End and type-ahead.
+- The command palette groups commands by menu and shows their shortcuts.
 - New look for 2.0 (provisional): marker-yellow main actions and selection
   with dark ink text, the Literata reading font for note content, and a
   marker-tip shape on New note and Save file. Markdown markup in the editors

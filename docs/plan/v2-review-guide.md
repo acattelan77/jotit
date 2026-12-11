@@ -28,8 +28,12 @@ confirmation.
   Text size and font ("Aa"), Save as and Save file; the formatting bar keeps
   one row and moves four tools into More when narrow. Drag the panel to its
   narrowest and widest.
-* **Menus and palette** (Batch C): see the Batch C section in
-  [v2-review-choices.md](v2-review-choices.md).
+* **Editor menus and palette** (ADR-0035, Batch C): File, Edit, View and
+  Tools now sit in the editor header next to the Jot it! name (on a second
+  header row below 1100px), which moves them from where 1.x users found them.
+  Projects, Snippets and Macros use Quick Open style list rows with arrow
+  keys and type-ahead, and the command palette groups commands by menu with
+  their shortcuts.
 * **Writing font** (ADR-0034): switch Serif, Sans serif and Monospace in the
   panel and check the editor follows.
 * **Selection on the active line**: select a word on the line with the

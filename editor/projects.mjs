@@ -9,11 +9,11 @@ export function createProjectManager({ store, snapshot, prepare, switchWorkspace
     const active = catalog.items.find(item => item.id === catalog.activeId);
     $("activeProjectName").textContent = active?.name || "Projects";
     $("projectButton").title = active ? `Project: ${active.name}` : "Projects — loose workspace";
-    $("projectList").replaceChildren(new Option("No project", ""), ...catalog.items.map(item => new Option(`${item.name}${item.id === catalog.activeId ? " · open" : ""}`, item.id)));
+    $("projectList").setOptions([new Option("No project", ""), ...catalog.items.map(item => new Option(`${item.name}${item.id === catalog.activeId ? " · open" : ""}`, item.id))]);
     $("projectList").value = selected || "";
     const value = item();
     $("projectName").value = value?.name || "";
-    $("projectFolders").replaceChildren(...(value?.folders || []).map(folder => new Option(folder.handle.name, folder.id)));
+    $("projectFolders").setOptions([...(value?.folders || []).map(folder => new Option(folder.handle.name, folder.id))]);
     for (const id of ["projectRename", "projectAddFolder"]) $(id).disabled = !value;
     $("projectRemoveFolder").disabled = !value?.folders.length;
     $("projectDelete").disabled = !value || value.id === catalog.activeId;
