@@ -189,7 +189,10 @@ export async function checkNoteDeletionAndExports(context, origin) {
   await panel.click("#libraryToggleBtn");
   const downloadSave = async selector => {
     const before = await panel.evaluate(() => Object.fromEntries(downloadFiles));
-    await panel.locator(selector).click({ force: true });
+    const action = panel.locator(selector);
+    // Row actions are revealed on hover; force-click skips that UI precondition.
+    if (selector.includes(".library-row__save")) await action.locator("..").hover();
+    await action.click();
     await waitForAsync(panel, async count => [...downloadFiles.keys()].filter(name => name.endsWith(".md")).length > count,
       Object.keys(before).filter(name => name.endsWith(".md")).length);
     const after = await panel.evaluate(() => Object.fromEntries(downloadFiles));
