@@ -13,7 +13,7 @@ const configurePanelBehavior = async () => {
 };
 
 const CONTEXT_MENU_SEND_SELECTION = "send-selection-to-jot-it";
-const { contextMenuItems, parseContextMenuId, actionForCommand } =
+const { contextMenuItems, parseContextMenuId } =
   globalThis.JotItWritingCommands;
 
 // One "Jot it!" submenu per surface, generated from the writing commands
@@ -68,7 +68,6 @@ const ensureWritingHost = async () => {
 // Page access is optional (ADR-0026). The selection helper is registered
 // only for the http(s) origins the user granted, so the extension needs no
 // install-time host permission.
-const PAGE_ACCESS_ORIGINS = ["http://*/*", "https://*/*"];
 const SELECTION_SCRIPT_ID = "jot-it-selection";
 
 const getGrantedPageOrigins = async () => {

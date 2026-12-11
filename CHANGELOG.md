@@ -32,6 +32,8 @@ confirmed or changed in the 2.0 build review
 
 ### Changed
 
+- Removed unused HTML-conversion code left behind by the shared Markdown editor.
+
 - The editor's File, Edit, View and Tools menus moved into the header next to
   the Jot it! name, and the Files button now starts the tab row. On wide
   windows this removes a whole toolbar row; below 1100px the menus sit on a

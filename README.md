@@ -6,6 +6,10 @@ window, and exports clean Markdown files when you are done. It also includes a
 full-tab text and code editor with syntax colouring for 20 languages, folder
 search and replace, and local recovery copies, all working offline.
 
+The 2.0.0 release candidate is on **release/2.0**; it has not been merged to
+main or published. Build-review steps are in the
+[2.0 review guide](docs/plan/v2-review-guide.md).
+
 ## What It Does
 
 - Opens a note editor in Chrome's side panel from the toolbar icon or extension
@@ -59,8 +63,11 @@ your choice. Focus it for arrow-key resizing; Enter resets equal widths.
 **Tools → Snippets and templates** stores reusable text with Tab-through
 placeholders; templates start a new document. Tools also offers 30 undoable text
 transformations: case/line operations, JSON, URL/Base64/HTML and CSV/TSV tables.
-**Tools → Local writing tools** prototypes local SmolLM3 3B Reorganize, Proofread
-and experimental Shorten in English/Italian. First use optionally downloads about 1.75 GB;
+**Tools → Local writing tools** offers local SmolLM3 3B Reorganize, Proofread
+and Shorten in English/Italian. All three are experimental pending the real-text
+evaluation. The panel and editor palettes and the **Jot it!** right-click menu
+also offer these tools, sharing one model in an offscreen extension page.
+First use optionally downloads about 1.75 GB;
 your text stays on-device. Review the proposed revision and accept or reject it;
 accepted changes can be undone. Proposals that lose Markdown link destinations
 or change code blocks/inline code cannot be accepted. Meaning still needs review.
@@ -72,7 +79,7 @@ Playback is preflighted and can be undone in one step.
 
 **Projects** saves named workspaces with documents, settings and groups of
 folders. Choose one project folder for search/replacement, and switch back to
-the original Loose workspace at any time. Switching preserves unsaved text
+**No project** at any time. Switching preserves unsaved text
 locally and reopens the editor; writing files remains an explicit Save action.
 All five features work offline. See
 [Editor productivity](docs/specs/editor-productivity.md) for behavior and limits.
@@ -206,16 +213,16 @@ Requires Chrome 116 or newer.
 
 ### From the source code
 
-1. Open the GitHub repository:
-   `https://github.com/acattelan77/jotit`
+1. Open the [GitHub repository](https://github.com/acattelan77/jotit) and
+   select **release/2.0** in the branch selector to review 2.0.0.
 2. Click the green **Code** button.
 3. Click **Download ZIP**.
 4. Unzip the downloaded file. This creates a folder such as
-   `jotit-main`.
+   `jotit-release-2.0`.
 5. Open Chrome and go to `chrome://extensions`.
 6. Enable **Developer mode** in the top-right corner.
 7. Click **Load unpacked**.
-8. Select the unzipped `jotit-main` folder, the one containing
+8. Select the unzipped source folder, the one containing
    `manifest.json`.
 9. Click the Jot it! toolbar icon to open the side panel.
 
@@ -247,14 +254,14 @@ Requires Chrome 116 or newer.
 4. Turn on **Page selections** once, then select text on a webpage while Jot it!
    is open and click **Add selection** to insert it with its page link.
 5. Paste an image into the editor when you want it included with the note.
-6. Use the bottom **Save file** button to export directly to
-   Downloads, or **Save as…** to choose
+6. Use the bottom **Save file** button to export to Downloads (or a previously
+   remembered folder), or **Save as…** to choose
    a destination folder when Chrome's folder picker is available. Notes with
    images export as a self-contained folder for Obsidian. Saving is
    export-only — the note is already kept in the library automatically as you
    type, whether or not you ever click Save.
 7. Use **New note** to clear the current draft and start fresh.
-8. Use the header's **Library** icon to browse every note you've
+8. Use the header's **Library** button to browse every note you've
    written. Search by title, body, or visited page; sort by
    recently updated, recently created, or title; filter to notes with a
    visited page on the site you're currently on; pin the notes you return to
@@ -288,7 +295,10 @@ the full policy.
 - `downloads`: exports Markdown files.
 - `tabs`: reads the active tab title and URL for note context.
 - `scripting`: injects the selection helper when needed.
-- `contextMenus`: adds **Send selection to Jot it!** to the right-click menu.
+- `contextMenus`: adds **Send selection to Jot it!** and the three writing
+  tools to the **Jot it!** right-click menu.
+- `offscreen`: hosts one optional local writing-model worker shared by the
+  panel and editor.
 - `http://*/*`, `https://*/*` (optional, requested only when you turn on
   **Page selections**): lets the selection helper run on web pages and lets
   export save pasted web images as attachments. Without it, those images stay
@@ -308,7 +318,7 @@ the full policy.
   modules used by the side-panel entry point.
 - `note-library.js`: IndexedDB wrapper for the note library (save, list,
   search, delete).
-- `lib/note-utils.js`: shared date, filename, URL, and Markdown helpers.
+- `lib/note-utils.js`: shared date, filename, URL, and image metadata helpers.
 - `editor.html`, `editor/`: the full-tab text and code editor (CodeMirror 6
   source modules and styles).
 - `editor/dist/`: the built editor bundle and third-party license notices,
