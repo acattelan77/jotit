@@ -7,7 +7,7 @@ and `docs/handoffs/log/`.
 
 ## [2.1.0] — 2026-12-11
 
-Local installer; publication is separate.
+GitHub release only.
 
 ### Removed
 

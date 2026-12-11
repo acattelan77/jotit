@@ -14,7 +14,8 @@ experimental AI writing and explicitly retained the full-tab editor and all
 other features. Projects, macros and folder replacement remain secondary
 workspace capabilities. [ADR-0041](../decisions/0041-remove-experimental-ai-writing.md)
 records the removed dependency/runtime/permissions and superseded decisions.
-No Store submission or GitHub publication is part of this task.
+The owner subsequently requested local/GitHub alignment. GitHub publication
+of 2.1.0 is now being completed; Chrome Web Store submission remains separate.
 
 The preceding active-note deletion and export collision fixes are included;
 see Resolved below. Notes, library, recovery, preferences, file/folder workflows,

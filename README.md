@@ -134,8 +134,8 @@ Use the manual instructions below until a verified listing link is provided here
 
 ### Install from GitHub
 
-1. Download a ZIP from [GitHub releases](https://github.com/acattelan77/jotit/releases)
-   and extract it to a folder you will keep.
+1. Download the [2.1.0 ZIP](https://github.com/acattelan77/jotit/releases/download/v2.1.0/jot-it-2.1.0.zip)
+   and extract it to a folder you will keep. See [all releases](https://github.com/acattelan77/jotit/releases) for earlier versions.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 4. Pin Jot it! from Chrome's Extensions menu, then click its toolbar icon.
