@@ -1,3 +1,4 @@
+import { waitForAsync } from "./editor-browser-controls.mjs";
 // Right-click writing commands and the side-panel review (ADR-0031), with the
 // fake writing worker inside the real offscreen host. Chrome's native context
 // menu cannot be opened headless, so the checks send the same messages the
@@ -145,7 +146,7 @@ try {
   for (const text of ["Queued first passage", "Queued second passage"]) {
     assert.equal(restored.split(text).length - 1, 1, "queued click inserted once");
   }
-  await panel.waitForFunction(async () => {
+  await waitForAsync(panel, async () => {
     const stored = await chrome.storage.session.get("pendingContextMenuSelections");
     return stored.pendingContextMenuSelections?.length === 0;
   });
