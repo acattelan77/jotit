@@ -252,12 +252,41 @@
         </div>
       </section>
 
+      <dialog id="writingReviewDialog" class="writing-review" aria-labelledby="writingReviewTitle" aria-busy="false">
+        <header class="writing-review__header">
+          <h2 id="writingReviewTitle">Proofread</h2>
+          <span id="writingReviewBadge" class="writing-review__badge">Experimental</span>
+        </header>
+        <p id="writingReviewScope" class="writing-review__scope"></p>
+        <p id="writingReviewHelp" class="writing-review__help" hidden></p>
+        <label class="writing-review__language">Language
+          <select id="writingReviewLanguage"><option value="en">English</option><option value="it">Italiano</option></select>
+        </label>
+        <div id="writingReviewDownloadBlock" class="writing-review__download" hidden>
+          <p>Writing tools run on this device with SmolLM3 3B. Your text is never sent to a server. The first use downloads about 1.75 GB of model data from Hugging Face.</p>
+          <button id="writingReviewDownload" type="button" class="writing-action writing-action--tonal">Download model · 1.75 GB</button>
+        </div>
+        <progress id="writingReviewProgress" max="1" hidden aria-label="Local model progress"></progress>
+        <p id="writingReviewStatus" class="writing-review__status" role="status" aria-live="polite"></p>
+        <p id="writingReviewWarnings" class="writing-review__warning" role="alert" hidden></p>
+        <label id="writingReviewChangesToggle" class="writing-review__toggle" hidden><input id="writingReviewShowChanges" type="checkbox"> Show changes</label>
+        <div id="writingReviewDiff" class="writing-review__diff" aria-label="Suggestion. With Show changes, removed text is struck through and added text is underlined." tabindex="0" hidden></div>
+        <p id="writingReviewSummary" class="writing-review__summary"></p>
+        <div class="writing-review__actions">
+          <button id="writingReviewClose" type="button" class="ghost">Close</button>
+          <button id="writingReviewCopy" type="button" class="ghost" hidden>Copy</button>
+          <button id="writingReviewAddToNote" type="button" class="writing-action writing-action--tonal" hidden>Add to note</button>
+          <button id="writingReviewAccept" type="button" class="writing-action writing-action--primary" hidden disabled>Accept</button>
+        </div>
+      </dialog>
+
       <div id="statusMessage" class="toast" role="status" aria-live="polite"></div>
     </main>
 
     <dialog id="navigationDialog" aria-labelledby="navigationTitle"><div class="navigation-heading"><h2 id="navigationTitle"></h2><button id="closeNavigation" type="button" aria-label="Close command palette" title="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><input id="navigationQuery" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="navigationResults" autocomplete="off" placeholder="Type to filter…"><p id="navigationStatus" role="status" aria-live="polite"></p><div id="navigationResults" role="listbox" aria-label="Commands"></div><p class="navigation-help">↑ ↓ to choose · Enter to run · Escape to close</p></dialog>
     <script src="lib/note-utils.js"></script>
     <script src="note-library.js"></script>
+    <script src="lib/writing-commands.js"></script>
     <script type="module" src="sidepanel.js"></script>
   </body>
 </html>

@@ -72,7 +72,7 @@ test("every runtime path is committed", () => {
 });
 
 test("everything the extension references is in the package", () => {
-  const entries = [...manifestRefs(), "editor.html"];
+  const entries = [...manifestRefs(), "editor.html", "offscreen.html"];
   for (const ref of entries) assert.ok(isPackaged(ref), `manifest ref ${ref} not packaged`);
   const missing = collectReferences(entries)
     .filter(({ ref }) => !isPackaged(ref))

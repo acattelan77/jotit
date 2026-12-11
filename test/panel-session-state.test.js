@@ -131,8 +131,8 @@ const loadServiceWorker = (sessionArea, calls) => {
   };
   const context = { chrome, console, URL, structuredClone };
   context.self = context;
-  context.importScripts = (file) => {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context);
+  context.importScripts = (...files) => {
+    for (const file of files) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context);
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "background.js"), "utf8"), context);

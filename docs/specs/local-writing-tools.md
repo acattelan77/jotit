@@ -64,6 +64,42 @@ new generation. Normal recovery and linked-note synchronization run after accept
 writing a disk file still requires Save. Changes may be recorded by an active
 editing macro, like other explicit text tools.
 
+## Right-click menu, side panel and keyboard
+
+[ADR-0031](../decisions/0031-offscreen-writing-model-and-context-menu.md) adds
+these entry points. All of them use the one model in the offscreen document, so
+a model loaded for the panel is ready in the editor and the other way round.
+
+- **Right-click on a web page** with text selected shows **Jot it!** → Send
+  selection to Jot it!, Proofread, Reorganize, Shorten. A writing command opens
+  the side panel (best effort, as Send selection does) with a review of the
+  plain selection text: Copy, Add to note, Close. Nothing changes on the page.
+  No Page selections grant is needed. Selections over 3,000 characters are
+  refused with the usual message.
+- **Right-click in the side panel note or the editor** shows Jot it! →
+  Proofread, Reorganize, Shorten, with or without a selection. The command uses
+  the selection, or the whole note or document when nothing is selected.
+- **Keyboard:** Proofread, Reorganize and Shorten are Chrome commands without
+  default keys (bind them in `chrome://extensions/shortcuts`); they run in the
+  panel. The editor's command palette lists the three tools.
+- **Side panel review:** title, Experimental badge and caution where the tool
+  is experimental, scope and character count, language (detected, changeable;
+  changing it generates again), status, warnings, the suggestion, character
+  counts and time. Proofread opens with changes shown as a word diff (removed
+  text struck through, added text underlined); Reorganize and Shorten open with
+  the clean suggestion and a Show changes switch. For a note, Accept replaces
+  the captured range as one undo step after the same stale-source and Markdown
+  checks as the editor; Reject or Close keeps the note. Close during generation
+  becomes Stop.
+- **Model not downloaded:** the panel review explains the on-device model and
+  offers Download model · 1.75 GB; nothing downloads without that click. With a
+  downloaded model, a command loads it if needed and generates straight away.
+  The editor dialog does the same when opened from a command.
+- **Status labels:** each tool is featured or experimental per
+  `WRITING_TOOL_STATUS`, set from the [real-text evaluation](../evaluations/writing-tools-real-text.md).
+  Experimental tools say "(experimental)" in menus and the editor's action
+  chooser, and show the badge and a caution in the panel.
+
 ## Behavior and limitations
 
 - Reorganize asks SmolLM3 to classify numbered source passages into tasks, deadlines,
@@ -74,8 +110,9 @@ editing macro, like other explicit text tools.
   Existing list/code blocks remain intact; paragraphs are split outside fences.
 - Proofread corrects spelling, grammar and punctuation using language-specific
   instructions and examples. Small models can still alter phrasing or meaning.
-- Shorten is labeled **Shorten (experimental)** in the action chooser, with an
-  adjacent warning when selected. It removes repetition and filler; output may
+- Shorten is labeled **Shorten (experimental)** while its status is
+  experimental, with an adjacent warning when selected (the same applies to
+  any tool marked experimental). It removes repetition and filler; output may
   omit nuance, conditions or dates. Dates, figures
   and obligations must be checked in review. A heuristic flags lost obligation/
   prohibition phrases; it is not a semantic verification guarantee.
@@ -89,9 +126,18 @@ be loaded again. No background autocomplete or cloud fallback is included.
 
 Pure tests cover targets, language/action prompts, unfinished output, boundaries,
 stale-source guards, grouping coverage, Markdown preservation and cancellation. The default browser
-suite uses an explicit worker double to check review/accept/reject/undo, selected
-Italian text, blocked Markdown loss, experimental labeling, errors/removal,
-no automatic network and responsive layout.
+suite replaces the worker inside the real offscreen host with a deterministic
+double (`scripts/fixtures/fake-writing-worker.js`) to check review/accept/reject/undo,
+selected Italian text, blocked Markdown loss, experimental labeling, errors/removal,
+no automatic network and responsive layout. `scripts/check-writing-menu-browser.mjs`
+checks the panel review, page review-and-copy, focused-page routing of menu
+commands, one model load shared by panel and editor, and the 280px layout.
+Unit tests check the generated menu items, the word diff, language detection
+and the port client.
+
+`npm run eval:writing` runs the [real-text evaluation](../evaluations/writing-tools-real-text.md):
+it builds and freezes the openly licensed passage set once, runs SmolLM3 on it
+offline and scores it against thresholds fixed in advance.
 
 `npm run test:writing-model` is an opt-in real-model evaluation. It downloads into an
 isolated test profile, tests all three actions and rich Markdown shortening in English and Italian, checks

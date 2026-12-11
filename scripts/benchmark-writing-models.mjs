@@ -7,7 +7,11 @@ import path from "node:path";
 import { MODELS, BINARY_REVISION, modelURL } from "./benchmarks/writing-models.mjs";
 import { CASES } from "./benchmarks/writing-cases.mjs";
 import { HOLDOUT_CASES } from "./benchmarks/writing-holdout.mjs";
-const dataset = process.env.BENCH_SET === "holdout" ? HOLDOUT_CASES : CASES;
+// BENCH_SET=real: the openly licensed real-text set (docs/evaluations/writing-real-text/).
+const realSet = path.resolve(import.meta.dirname, "../docs/evaluations/writing-real-text/set.json");
+const dataset = process.env.BENCH_SET === "holdout" ? HOLDOUT_CASES
+  : process.env.BENCH_SET === "real" ? JSON.parse(await readFile(realSet, "utf8")).cases.map(({ id, action, language, input, reference }) => ({ id, action, language, input, reference }))
+  : CASES;
 const root = path.resolve(import.meta.dirname, ".."), dir = path.join(root, "artifacts/writing-model-benchmark"), extension = path.join(dir, "extension");
 await mkdir(extension, { recursive: true });
 const selectedKeys = process.env.BENCH_MODELS ? process.env.BENCH_MODELS.split(",") : process.env.BENCH_MODEL ? [process.env.BENCH_MODEL] : ["qwen", "smol"];
@@ -42,10 +46,10 @@ const page = await context.newPage(), requests = [], errors = [];
 context.on("request", request => { if (/^https?:/.test(request.url())) requests.push({ url: request.url().split("?")[0], method: request.method(), body: request.postData() }); });
 page.on("pageerror", error => errors.push(error.message));
 page.on("console", event => { if (event.type() === "error") errors.push(event.text()); });
-const repeats = Number(process.env.BENCH_REPEATS || 2), file = path.join(dir, `results-${chosen.map(m => m.key).join("-")}${process.env.BENCH_SET === "holdout" ? "-holdout" : ""}.json`);
-const results = { date: "2026-12-10", runtime: "WebLLM 0.2.89", parameters: { temperature: 0, repetition_penalty: 1.05, seed: 42, max_tokens: 1536, context_window_size: 4096, resetChatBeforeEachRequest: true, thinking: false, enable_thinking: "false for Qwen/Smol; Gemma native non-reasoning", templateVersion: "native-nonthinking-v2", emptyThinkingPrefixStrippedForReview: true }, models: chosen, repeats, dataset: process.env.BENCH_SET || "core", environment: {}, runs: [], requests, errors };
+const repeats = Number(process.env.BENCH_REPEATS || 2), file = path.join(dir, `results-${chosen.map(m => m.key).join("-")}${process.env.BENCH_SET && process.env.BENCH_SET !== "core" ? "-" + process.env.BENCH_SET : ""}.json`);
+const results = { date: new Date().toISOString().slice(0, 10), runtime: "WebLLM 0.2.89", parameters: { temperature: 0, repetition_penalty: 1.05, seed: 42, max_tokens: 1536, context_window_size: 4096, resetChatBeforeEachRequest: true, thinking: false, enable_thinking: "false for Qwen/Smol; Gemma native non-reasoning", templateVersion: "native-nonthinking-v2", emptyThinkingPrefixStrippedForReview: true }, models: chosen, repeats, dataset: process.env.BENCH_SET || "core", environment: {}, runs: [], requests, errors };
 results.reproducibility = {};
-for (const name of ["editor/writing-proposals.mjs", "scripts/benchmarks/writing-models.mjs", "scripts/benchmarks/writing-cases.mjs", "scripts/benchmarks/writing-holdout.mjs", "scripts/benchmarks/writing-worker.mjs"]) results.reproducibility[name] = createHash("sha256").update(await readFile(path.join(root, name))).digest("hex");
+for (const name of [...(process.env.BENCH_SET === "real" ? ["docs/evaluations/writing-real-text/set.json"] : []), "editor/writing-proposals.mjs", "scripts/benchmarks/writing-models.mjs", "scripts/benchmarks/writing-cases.mjs", "scripts/benchmarks/writing-holdout.mjs", "scripts/benchmarks/writing-worker.mjs"]) results.reproducibility[name] = createHash("sha256").update(await readFile(path.join(root, name))).digest("hex");
 const save = () => writeFile(file, JSON.stringify(results, null, 2));
 try {
   const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker");
