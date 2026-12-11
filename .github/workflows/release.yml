@@ -38,11 +38,17 @@ jobs:
           ref: refs/tags/${{ env.TAG }}
           fetch-depth: 0 # the release notes link to the previous tag
 
-      - name: Use this workflow's release scripts
+      - name: Use this workflow's release tooling
         # Tags older than the release scripts (e.g. v1.10.0) don't have them.
         # The extension files and tests still come from the tag. On a tag
         # push GITHUB_SHA is the tag's commit, so this changes nothing.
-        run: git checkout "${GITHUB_SHA}" -- scripts/package-release.mjs scripts/release-notes.mjs
+        run: |
+          git checkout "${GITHUB_SHA}" -- scripts/package-release.mjs scripts/release-notes.mjs
+          # A rebuild may fix the harness without moving an existing release tag.
+          # Keep the application runtime at the tag; the fake worker is test-only.
+          if git cat-file -e HEAD:scripts/fixtures/fake-writing-extension.mjs 2>/dev/null; then
+            git checkout "${GITHUB_SHA}" -- scripts/fixtures/fake-writing-extension.mjs scripts/fixtures/fake-writing-worker.js test/fake-writing-extension.test.mjs
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
