@@ -9,6 +9,11 @@ change.
 
 ## Now
 
+Writing-surface polish: source and Markdown preview now continue to the bottom
+of their panes without a page-ending gap or border above the status bar.
+Line-number columns fit the digit count with compact padding, retaining fold
+and bookmark controls.
+
 Adjustable workspace writing width merged in PR #29 for GitHub 2.0.1: centered
 816px prose pages, ruler drag/keys, presets/custom width and remembered preference,
 with automatic fitting in narrow/split/preview layouts. See
@@ -17,9 +22,11 @@ with automatic fitting in narrow/split/preview layouts. See
 drivers against its 56-file runtime ZIP. GitHub publication uses the version-tag
 workflow. Published 2.0.0 is unchanged.
 
-Ready for review on `codex/source-built-writing-wasm`: source-built SmolLM3 WASM,
-recorded build inputs/licences and real-model verification for the 2.0.2 follow-up PR
-([ADR-0040](../decisions/0040-source-built-writing-wasm.md)).
+GitHub 2.0.2 integration: PR #31 writing-surface/gutter polish and PR #32
+source-built SmolLM3 WASM with recorded build inputs/licences and real-model
+verification ([ADR-0040](../decisions/0040-source-built-writing-wasm.md)).
+The owner authorized merging, combined verification and GitHub publication;
+Chrome Web Store submission remains excluded.
 
 Projects manager spacing polish: the list and creation buttons now share a
 12px-spaced column with aligned widths on desktop and narrow screens. Desktop

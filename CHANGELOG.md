@@ -5,13 +5,18 @@ User-facing changes to Jot it!, newest first. The format follows
 `manifest.json`. Releases before 1.9.0 are recorded only in the git history
 and `docs/handoffs/log/`.
 
-## [2.0.2] — Unreleased
+## [2.0.2] — 2026-12-11
+
+GitHub release only.
 
 ### Changed
 
+- The centered editor writing surface and Markdown preview extend to the bottom
+  of their panes without a page-ending gap above the status bar.
+- Editor line-number columns fit their digits with less empty space.
 - Build the local writing-model WASM from pinned licensed sources, with recorded
   compiler inputs, licence notices and real-model compatibility checks. Model
-  weights and writing behavior are unchanged. See the [build record](docs/evaluations/source-built-writing-wasm.md).
+  weights and writing behavior are unchanged. See the [build record](https://github.com/acattelan77/jotit/blob/v2.0.2/docs/evaluations/source-built-writing-wasm.md).
 
 ## [2.0.1] — 2026-12-11
 

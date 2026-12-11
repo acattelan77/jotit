@@ -6,7 +6,7 @@ window, and exports clean Markdown files when you are done. It also includes a
 full-tab text and code editor with syntax colouring for 20 languages, folder
 search and replace, and local recovery copies, all working offline.
 
-Version [2.0.1 is published on GitHub](https://github.com/acattelan77/jotit/releases/tag/v2.0.1).
+Version [2.0.2 is published on GitHub](https://github.com/acattelan77/jotit/releases/tag/v2.0.2).
 Chrome Web Store submission remains separate. Build-review steps are in the
 [2.0 review guide](docs/plan/v2-review-guide.md).
 

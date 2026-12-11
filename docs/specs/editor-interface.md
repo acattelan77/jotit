@@ -96,6 +96,10 @@ toggle. Code documents retain full-pane layout, with no prose ruler. Changing
 language updates both layout and effective wrapping. Resizing does not replace
 editor states, alter source/selection/undo, or write note/file content. This
 is a continuous writing page, not pagination or exported document margins.
+The source and preview surfaces reach the bottom of their panes, meeting the
+status bar without a bottom canvas gap or page-ending border.
+The line-number column sizes to the document's digit count, with compact side
+padding; fold and bookmark controls retain their separate columns.
 Storage and ownership are recorded in [ADR-0039](../decisions/0039-adjustable-writing-width.md).
 
 ## Interaction and accessibility
