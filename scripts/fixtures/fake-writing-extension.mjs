@@ -8,7 +8,7 @@ export async function fakeWritingExtension(root) {
   const target = await mkdtemp(path.join(os.tmpdir(), "jotit-writing-ext-"));
   const skip = new Set(["node_modules", ".git", "artifacts", "docs", "design-system", "test"]);
   await cp(root, target, { recursive: true, filter: source => !skip.has(path.relative(root, source).split(path.sep)[0]) });
-  await copyFile(path.join(root, "scripts/fixtures/fake-writing-worker.js"), path.join(target, "editor/dist/writing-worker.js"));
+  await copyFile(new URL("./fake-writing-worker.js", import.meta.url), path.join(target, "editor/dist/writing-worker.js"));
   return target;
 }
 

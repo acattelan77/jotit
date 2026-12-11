@@ -23,6 +23,11 @@ accepted the unresolved S3 WASM licensing/provenance uncertainty for GitHub
 gap are recorded in the [security assessment](../security/v2-assessment.md).
 Chrome Web Store submission is not authorized; its gates remain open.
 
+Release-check fix: writing browser fixtures now load from the test checkout,
+so all nine suites can run against a runtime-only ZIP. Rebuilding an existing
+tag uses the current workflow's fixture and regression without moving the tag
+or changing the packaged runtime; see `RELEASE_CHECKLIST.md`.
+
 Jot it! 2.0 is the first Chrome Web Store release. Milestones, owners and exit
 criteria are in [v2-plan.md](v2-plan.md) (2026-12-10).
 

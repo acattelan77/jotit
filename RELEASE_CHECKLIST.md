@@ -229,7 +229,9 @@
 
   It fails if the changelog has no section for the version. If the release
   already exists, it only replaces the ZIP. To rebuild a tag, use Actions →
-  Release → Run workflow.
+  Release → Run workflow. Rebuilds use the selected workflow revision's release
+  scripts and writing-test fixture/regression, while application runtime files
+  and browser scenarios remain at the tag. Test fixtures never enter the ZIP.
 - [ ] Download the ZIP from the release (or the workflow artifact) for the
   Chrome Web Store upload.
 
