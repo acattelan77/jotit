@@ -10,6 +10,7 @@ import { createPanelState, resetTitleTrackingForNewNote } from "./panel/state.mj
 import { createStorage, debounce } from "./panel/storage.mjs";
 import { openEditor } from "./editor/launch.mjs";
 import { createNoteEditor, fencedMarkdown } from "./editor/dist/note-editor.js";
+import { createWritingReview } from "./panel/writing-review.mjs";
 import { mountFormattingToolbar } from "./lib/formatting-toolbar.mjs";
 import { mountEditorZoom } from "./lib/editor-zoom.mjs";
 import { createNoteLink, NOTE_CHANGE_KEY, NoteConflictError, reconcileNoteText } from "./lib/note-link.mjs";
@@ -1520,6 +1521,8 @@ const CONTEXT_MENU_DEDUPE_MS = 5000;
 const QUEUED_CONTEXT_MENU_SELECTION_TTL_MS = 15 * 60 * 1000;
 const PENDING_CONTEXT_MENU_SELECTIONS_KEY = "pendingContextMenuSelections";
 
+let lastWritingRequest = { key: "", at: 0 };
+
 const handleContextMenuSelection = (payload) => {
   if (typeof payload?.text !== "string" || !payload.text.trim()) return;
   if (isStandalone && Number.isInteger(sourceTabId)) {
@@ -1540,6 +1543,21 @@ const handleContextMenuSelection = (payload) => {
   const url = typeof payload.url === "string" ? payload.url : "";
   const effectiveUrl = url || state.page.currentUrl;
   const now = Date.now();
+  if (typeof payload.action === "string") {
+    // Writing command on a web page selection: review and copy only.
+    const key = `${payload.action}\n${effectiveUrl}\n${text}`;
+    if (key === lastWritingRequest.key && now - lastWritingRequest.at < CONTEXT_MENU_DEDUPE_MS) return;
+    lastWritingRequest = { key, at: now };
+    setLibraryViewOpen(false);
+    writingReview.open({
+      action: payload.action,
+      origin: "page",
+      text,
+      url,
+      title: typeof payload.title === "string" ? payload.title : "",
+    });
+    return;
+  }
   // Identical re-deliveries (double click on the menu item, or a queued
   // payload flushed right after a direct delivery) must not insert twice.
   if (
@@ -1617,6 +1635,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: false, error: String(error) });
       });
     return true;
+  }
+  if (message.type === "RUN_WRITING_COMMAND") {
+    const isTrustedSender =
+      sender?.id === chrome.runtime.id &&
+      sender?.url === chrome.runtime.getURL("background.js");
+    if (!isTrustedSender || !state.initialized) return;
+    // Broadcast to every Jot it! page: only the focused panel that was
+    // right-clicked runs it.
+    let path = "";
+    try { path = new URL(message.pageUrl).pathname; } catch {}
+    if (path !== location.pathname || !document.hasFocus()) return;
+    setLibraryViewOpen(false);
+    writingReview.open({ action: message.action, origin: "note" });
+    return;
   }
   if (message.type === "CONTEXT_MENU_SELECTION") {
     const isTrustedSender =
@@ -1889,6 +1921,12 @@ const runPanelCommand = async (command) => {
       setLibraryViewOpen(true);
       await deleteSelectedLibraryEntries();
       return;
+    case "writing-proofread":
+    case "writing-reorganize":
+    case "writing-shorten":
+      setLibraryViewOpen(false);
+      writingReview.open({ action: command.slice("writing-".length), origin: "note" });
+      return;
     default:
       throw new Error(`Unknown panel command: ${command}`);
   }
@@ -2066,6 +2104,16 @@ const noteEditor = createNoteEditor(notesInput, {
   onUpdate(update) {
     if (update.docChanged || update.selectionSet || update.focusChanged) updateEditorStats();
     if (update.docChanged) debouncedSaveDraft();
+  },
+});
+const writingReview = createWritingReview({
+  noteEditor,
+  notify: (message) => setStatus(message, 3000),
+  addToNote(text, url, title) {
+    if (url || title) recordPageVisit(url, title);
+    const normalizedUrl = normalizeUrl(url);
+    noteEditor.insert(text + (normalizedUrl ? `\n\n<${normalizedUrl}>` : ""), { block: true });
+    debouncedSaveDraft();
   },
 });
 mountFormattingToolbar(toolbar, command => noteEditor.format(command));
