@@ -1,6 +1,6 @@
 # Privacy Policy - Jot it!
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
 
 ## Summary
 
@@ -63,6 +63,16 @@ Visible backing files are read-checked for external changes while the workspace
 is visible and idle. Checks never request permission automatically or send data
 elsewhere. Explicitly reloading a document with unsaved edits first preserves an
 independent local recovery copy. Forgetting recent folders does not delete files.
+
+## Portable Note Backups
+
+Back up notes writes a user-selected local JSON file containing the note library,
+inline image data and captured active draft. Restore reads that local file only
+after selection and adds notes without overwriting existing versions. Backups
+are plain files, not encrypted archives or cloud synchronization. They exclude
+workspace recovery, file/directory handles, permissions, preferences and model
+caches. No backup/restore data is sent to a server. Keep an external backup before
+changing extension identity/profile or uninstalling.
 
 ## Network Use
 

@@ -18,6 +18,7 @@ import { createNoteLink, NOTE_CHANGE_KEY, NoteConflictError, reconcileNoteText }
 import { createShortcutDialog } from "./lib/shortcut-dialog.mjs";
 import { COMMANDS, findCommand, formatKey, isMacPlatform, isTextTarget, labelControl, primaryKey } from "./lib/shortcuts.mjs";
 import { createPalette } from "./editor/palette.mjs";
+import { serializeBackup, parseBackup, prepareRestore, noteContent, MAX_BACKUP_BYTES } from "./panel/note-backup.mjs";
 
 const STORAGE_KEY = "noteDraft";
 const meetingNameInput = document.getElementById("meetingName");
@@ -2234,6 +2235,121 @@ libraryFilterSiteBtn?.addEventListener("click", toggleLibraryCurrentSiteFilter);
 libraryMultiSelectBtn?.addEventListener("click", toggleLibraryMultiSelectMode);
 libraryBulkCancelBtn?.addEventListener("click", exitLibraryMultiSelectMode);
 libraryBulkDeleteBtn?.addEventListener("click", deleteSelectedLibraryEntries);
+// Portable note backups deliberately do not share the Markdown export format.
+const backupButton = document.getElementById("noteBackupBtn");
+const restoreButton = document.getElementById("noteRestoreBtn");
+const restoreInput = document.getElementById("noteRestoreInput");
+const restoreDialog = document.getElementById("noteRestoreDialog");
+const restoreConfirm = document.getElementById("noteRestoreConfirm");
+const restoreCancel = document.getElementById("noteRestoreCancel");
+const restoreDraft = document.getElementById("noteRestoreOpenDraft");
+const restoreStatus = document.getElementById("noteRestoreStatus");
+const setBackupBusy = busy => {
+  state.library.backup.busy = busy;
+  for (const button of [backupButton, restoreButton, restoreConfirm, restoreCancel, restoreDraft]) button.disabled = busy;
+  restoreDialog.setAttribute("aria-busy", String(busy));
+};
+const createNoteBackup = async () => {
+  if (!state.initialized || state.library.backup.busy) return;
+  setBackupBusy(true);
+  try {
+    await Promise.allSettled([state.draftSaveQueue, state.library.saveQueue]);
+    // Capture live text even if its debounced/local-storage save has failed.
+    const live = getDraftData();
+    const draft = live.notes.length || state.title.userEdited || live.libraryEntryId ? live : null;
+    const notes = await NoteLibrary.listEntries();
+    const text = serializeBackup({ notes, draft, appVersion: chrome.runtime.getManifest().version });
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    try {
+      await new Promise((resolve, reject) => chrome.downloads.download({ url,
+        filename: `jot-it-notes-${new Date().toISOString().slice(0, 10)}.json`, saveAs: true,
+        conflictAction: "uniquify" }, result => {
+        const error = chrome.runtime.lastError;
+        if (error || !result) reject(error || new Error("Backup download did not start."));
+        else resolve();
+      }));
+    } finally { URL.revokeObjectURL(url); }
+    showToast("Backup download started.", { timeoutMs: 2500 });
+  } catch (error) { reportError("Couldn't create note backup. " + error.message, error); }
+  finally { setBackupBusy(false); }
+};
+const previewNoteRestore = async file => {
+  if (!file || state.library.backup.busy) return;
+  setBackupBusy(true);
+  state.library.backup.pending = null;
+  try {
+    if (file.size > MAX_BACKUP_BYTES) throw new Error("Backups are limited to 128 MiB.");
+    const backup = parseBackup(await file.text());
+    state.library.backup.pending = backup;
+    document.getElementById("noteRestoreSummary").textContent =
+      `${pluralize(backup.notes.length, "note")} and ${backup.draft ? "an active draft" : "no active draft"}, backed up ${new Date(backup.exportedAt).toLocaleString()}. Inline images and note metadata are included. Your current note stays open by default.`;
+    restoreDraft.checked = false;
+    document.getElementById("noteRestoreDraftOption").hidden = !backup.draft;
+    restoreStatus.textContent = "";
+    restoreDialog.showModal();
+  } catch (error) { reportError("Couldn't read note backup. " + error.message, error); }
+  finally { setBackupBusy(false); }
+};
+const restoreNoteBackup = async () => {
+  const backup = state.library.backup.pending;
+  if (!backup || state.library.backup.busy) return;
+  setBackupBusy(true);
+  restoreStatus.textContent = "Restoring notes…";
+  try {
+    const plan = await prepareRestore(backup);
+    let source = null;
+    if (restoreDraft.checked && plan.draft) {
+      // Preserve the currently visible note before any optional switch.
+      debouncedSaveDraft.cancel();
+      const before = JSON.stringify(getFormData());
+      await flushLibrarySync();
+      if (!state.library.currentEntryId && getFormData().notes.length) await saveNoteToLibrary(getFormData());
+      if (before === JSON.stringify(getFormData())) source = JSON.stringify(getDraftData());
+    }
+    const result = await NoteLibrary.mergeBackupEntries(plan.descriptors,
+      (a, b) => noteContent(a) === noteContent(b));
+    let opened = false;
+    if (source !== null && source === JSON.stringify(getDraftData())) {
+      const saved = plan.draft;
+      setFormData({ ...saved, libraryEntryId: result.idMap.get(plan.draftId) });
+      state.title.userEdited = Boolean(saved.meetingName.trim());
+      debouncedSaveDraft.cancel();
+      await saveDraft();
+      const stored = (await storageGet(STORAGE_KEY))[STORAGE_KEY];
+      if (stored?.notes !== saved.notes || stored?.libraryEntryId !== state.library.currentEntryId) {
+        throw new Error("Notes are restored in Library, but the active draft could not be saved. Open it from Library after resolving the storage error.");
+      }
+      opened = true;
+    }
+    await loadLibraryList();
+    restoreDialog.close();
+    if (opened) {
+      setLibraryViewOpen(false);
+      if (Number.isInteger(plan.draft.cursorOffset)) noteEditor.restoreCaret(plan.draft.cursorOffset, true);
+    }
+    showToast(`Restored ${pluralize(result.added, "note")}; ${result.reused} already present, ${result.conflicts} separate copies.${restoreDraft.checked && !opened ? " Draft is available in Library; your current note was kept." : ""}`,
+      { timeoutMs: 6000 });
+  } catch (error) {
+    restoreStatus.textContent = "Restore failed. " + error.message;
+    reportError("Couldn't restore note backup.", error);
+  } finally { setBackupBusy(false); }
+};
+backupButton.addEventListener("click", createNoteBackup);
+restoreButton.addEventListener("click", () => restoreInput.click());
+restoreInput.addEventListener("change", () => {
+  const file = restoreInput.files?.[0];
+  restoreInput.value = "";
+  void previewNoteRestore(file);
+});
+restoreConfirm.addEventListener("click", restoreNoteBackup);
+restoreCancel.addEventListener("click", () => restoreDialog.close());
+restoreDialog.addEventListener("cancel", event => {
+  if (state.library.backup.busy) event.preventDefault();
+});
+restoreDialog.addEventListener("close", () => {
+  if (!restoreDialog.open) state.library.backup.pending = null;
+});
+
 const shortcutsButton = document.getElementById("shortcutsBtn");
 const shortcutDialog = createShortcutDialog({ surface: "panel", restoreFocus: () => shortcutsButton?.focus() });
 shortcutsButton?.addEventListener("click", () => shortcutDialog.open());
@@ -2254,6 +2370,8 @@ const panelActions = {
   "focus-title": () => { closeLibraryIfOpen(); meetingNameInput.focus(); meetingNameInput.select(); },
   "focus-note": () => { closeLibraryIfOpen(); noteEditor.focus(); },
   "open-editor": () => document.getElementById("openEditorBtn").click(),
+  "backup-notes": createNoteBackup,
+  "restore-note-backup": () => { setLibraryViewOpen(true); restoreInput.click(); },
   "import-notes": () => { setLibraryViewOpen(true); libraryImportInput?.click(); },
   "toggle-page-access": () => pageAccessToggle?.click(),
   "font-serif": () => setEditorFont("serif"),

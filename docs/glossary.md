@@ -46,6 +46,10 @@ each doc/spec coin its own term for it.
 - **Attachment** — an image embedded in a note, exported as a file under
   `attachments/` (relative to the note) rather than inlined as a data URI in
   the Markdown.
+- **Note backup** — a versioned local JSON file containing the library and
+  captured active draft, restored additively across extension identities.
+  Distinct from Markdown export and workspace recovery; see
+  [note-backup.md](specs/note-backup.md).
 - **Frontmatter** — the YAML block at the top of an exported note
   (`title`, `date`, `time`, `datetime`, `pages_visited`).
 - **Note library** — an IndexedDB store (`note-library.js`,
@@ -79,6 +83,7 @@ concern. The split is responsibility-based and deliberately shallow; see
 | `panel/date-time.mjs` | Strict parsing and local date/time conversion with no DOM or Chrome dependency. |
 | `panel/date-picker.mjs` | Picker-owned state, 42-cell month rendering, displayed value, open/close behavior, keyboard navigation, and time adjustment. It receives DOM elements and callbacks from the entry point. |
 | `panel/export-service.mjs` | Deterministic frontmatter/Markdown construction, embedded-image rewriting, capped remote-image fetches, attachment packaging, downloads, and File System Access writes. It receives `NoteUtils`, `chrome.downloads`, and `fetch` explicitly. |
+| `panel/note-backup.mjs` | Portable note backup validation/serialization and deterministic restore descriptors; no storage or DOM access. |
 | `panel/save-folder.mjs` | Remembered save folder: stores the `FileSystemDirectoryHandle` in its own IndexedDB database and checks/requests readwrite access, raising `SaveFolderAccessError` instead of falling back to Downloads. See [ADR-0010](decisions/0010-remembered-save-folder.md). |
 | `lib/note-utils.js` | General pure helpers shared with Node tests: filename, URL and image metadata. |
 | `note-library.js` | Browser-only IndexedDB access behind `window.NoteLibrary`; storage mechanics only, not library UI. |

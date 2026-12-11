@@ -52,6 +52,12 @@
 - [ ] Click **Add selection** and confirm the selected text inserts with the
   page link.
 - [ ] Confirm selected text is not inserted automatically.
+- [ ] Before an unpacked update, record the extension id/profile, back up notes,
+  replace files at the same path and Reload (never uninstall first). Verify ids,
+  draft, exact note bodies/images, pins and history after the update.
+- [ ] Restore a note backup into a separate test installation: verify metadata,
+  conflict copies, repeated import, current draft protection and optional backed-up
+  draft opening. Verify Store migration separately before retiring an old copy.
 - [ ] Confirm selected text is not offered when Jot it! is closed for that tab.
 - [ ] Paste a local image into the editor and confirm it previews in the note.
 - [ ] Export a note with a pasted image and confirm Obsidian renders the
