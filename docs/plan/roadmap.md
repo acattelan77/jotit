@@ -149,6 +149,15 @@ delete it (keeps the history legible instead of silently vanishing).
    redraws the line — but it is noise in the console and in browser checks,
    which switch to plain text before overwriting coloured content.
 
+## Security assessment follow-ups
+
+The [2.0 assessment](../security/v2-assessment.md) found no confirmed high or
+critical vulnerability. Before distribution, retain authoritative provenance
+for the exact compiled model WASM and rights/source evidence for app/inline
+icons (S3/S6). Content-script storage isolation, passive-message validation
+and HTTP attachment policy remain scoped hardening/product follow-ups.
+The missing Roboto OFL notice is supplied by the assessment PR.
+
 ## Resolved
 
 - **Active-line text selection visibility** — 2026-12-11, unreleased on
