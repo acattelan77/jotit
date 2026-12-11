@@ -5,7 +5,7 @@ Agent/session: Claude Code
 ## What I did
 
 Implemented Batch B of the UX decisions as
-[ADR-0031](../../decisions/0031-side-panel-layout-batch-b.md), provisional:
+[ADR-0033](../../decisions/0033-side-panel-layout-batch-b.md), provisional:
 one footer row with counts, Text size menu (zoom) and save actions; the
 formatting bar never wraps (More formatting menu below 300px of bar width, in
 the panel and the workspace); neutral pressed toggles and active line; Select

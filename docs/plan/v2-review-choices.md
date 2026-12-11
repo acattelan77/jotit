@@ -24,7 +24,7 @@ to change it.
   loud, whether Literata is comfortable at your usual zoom, and whether the
   tip corner reads as intentional.
 
-## M4 Batch B, side panel layout (ADR-0031)
+## M4 Batch B, side panel layout (ADR-0033)
 
 * **Text size behind a footer button.** Zoom moved from its own row into a
   menu above an "Aa" Text size button. Alternative: a More (three dots) footer
@@ -33,11 +33,11 @@ to change it.
 * **Narrow thresholds.** Character count hides below 420px, Save as and
   Library labels below 340px, and the formatting bar moves four tools into
   More below 300px of bar width. To change: the media and container queries
-  marked ADR-0031 in `sidepanel.css` and `lib/editor-surface.css`.
+  marked ADR-0033 in `sidepanel.css` and `lib/editor-surface.css`.
 * **Neutral pressed state** for Library and the workspace toggles, and a
   neutral active line, instead of yellow. Alternative: keep yellow and change
   New note to a plain outlined button instead. To change: the
-  `aria-pressed` rules marked ADR-0031 and `.cm-activeLine` in
+  `aria-pressed` rules marked ADR-0033 and `.cm-activeLine` in
   `editor/source-editor.mjs`.
 * **What to look at:** whether you miss the zoom row, whether the More
   formatting menu is easy to find in a narrow panel, and whether an open

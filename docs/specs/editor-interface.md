@@ -26,7 +26,7 @@ Code and highlighting, followed by an icon-only Timestamp action with a tooltip.
 never wraps: below 300px of bar width (460px on coarse pointers) Code and
 highlighting and Timestamp move into a More formatting menu button (arrow keys,
 Home/End, Escape returns focus), in both the panel and the workspace
-([ADR-0031](../decisions/0031-side-panel-layout-batch-b.md)). One footer row
+([ADR-0033](../decisions/0033-side-panel-layout-batch-b.md)). One footer row
 below the source holds the counts, a Text size button whose menu holds zoom,
 then Save as/Save file. Below 420px only the word count shows; below 340px
 Save as and Library are icon-only. The footer has no format label and no

@@ -49,5 +49,5 @@ Save still explicitly exports/writes a file; autosave remains silent and local.
 The footer uses some vertical space, while removing duplicate branding and form
 chrome returns it to writing. ~~On narrow screens tool groups wrap, keeping every
 formatting command available.~~ Amended by
-[0031](0031-side-panel-layout-batch-b.md): the bar never wraps; the least-used
+[0033](0033-side-panel-layout-batch-b.md): the bar never wraps; the least-used
 tools move into a More formatting menu at narrow widths. Native Mac/Windows prompts remain release checks.

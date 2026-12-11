@@ -1,4 +1,4 @@
-# 0031. One footer row, a formatting bar that never wraps, and neutral pressed states
+# 0033. One footer row, a formatting bar that never wraps, and neutral pressed states
 
 Status: Accepted, provisional until the 2.0 build review (amends 0022 and 0028)
 Date: 2026-12-11

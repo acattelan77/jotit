@@ -864,7 +864,7 @@ const renderLibraryList = (searchTerm) => {
   ];
 
   libraryList.innerHTML = "";
-  // Select is a mode for existing notes, so it only shows when there are some (ADR-0031).
+  // Select is a mode for existing notes, so it only shows when there are some (ADR-0033).
   if (libraryMultiSelectBtn) libraryMultiSelectBtn.hidden = !state.library.entries.length;
 
   if (libraryEmptyState) {

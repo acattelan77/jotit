@@ -12,7 +12,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 .ui-icon { display: inline-block; width: 18px; height: 18px; flex: 0 0 auto; vertical-align: middle; }
 .icon-button { position: relative; width: 32px; height: 32px; padding: 7px; border-color: transparent; border-radius: 50%; background: transparent; color: var(--icon); flex-shrink: 0; }
 .icon-button:hover { color: var(--accent-strong); }
-button[aria-pressed=true] { color: var(--ink); background: var(--surface-ghost-active); } /* ADR-0031: pressed is neutral; marker tints mark actions. */
+button[aria-pressed=true] { color: var(--ink); background: var(--surface-ghost-active); } /* ADR-0033: pressed is neutral; marker tints mark actions. */
 .primary { background: var(--primary-bg); color: var(--primary-ink); border-color: var(--primary-border); font-weight: 500; box-shadow: var(--primary-shadow); }
 .primary:hover { background: var(--primary-hover); }
 a { color: var(--accent); }

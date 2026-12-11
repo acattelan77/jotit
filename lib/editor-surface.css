@@ -71,7 +71,7 @@
   color: var(--accent-strong);
 }
 .formatting-toolbar button:disabled { color: var(--muted-soft); cursor: default; }
-/* ADR-0031: the bar never wraps. Below the width all nine tools need, code,
+/* ADR-0033: the bar never wraps. Below the width all nine tools need, code,
    code block, highlight and timestamp move into the More menu. */
 .formatting-more { position: relative; display: none; }
 .formatting-toolbar .formatting-more__button[aria-expanded="true"] { background: var(--surface-ghost-active); color: var(--ink); }

@@ -9,7 +9,7 @@ v4 keeps every v3.2 structure below and changes the brand layer
   Y). It appears as fills only: the filled button (`--primary-bg`, dark ink
   `--primary-ink`), the New note tint, selection and the current library row
   (`--accent-soft`, `--accent-faint`). Pressed toggles and the active line are
-  neutral (ADR-0031). Text, icons and focus rings are dark ink in light mode
+  neutral (ADR-0033). Text, icons and focus rings are dark ink in light mode
   (`--accent` = N10) and marker yellow in dark mode. Never set yellow text on a
   light surface. Hover state layers are neutral grey.
 - **Reading font.** `--font-reading` (Literata, OFL) for note content: the panel
@@ -164,7 +164,7 @@ These look the same on both surfaces; keep `sidepanel.css` and
   `--accent-faint`, no border, `--ink` text.
 - **Pressed toggle** (`aria-pressed="true"`, e.g. Library, Split, Preview):
   `--surface-ghost-active` background, `--ink` icon and label, on both
-  surfaces. Marker tints are kept for actions (ADR-0031).
+  surfaces. Marker tints are kept for actions (ADR-0033).
 - **Overflow menus**: the formatting bar's More formatting menu and the panel's
   Text size menu use the Menu look below; they never replace a primary action.
 - **List row** (panel library, like the editor's file tree and Quick Open
