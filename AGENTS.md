@@ -9,7 +9,7 @@ See [README](README.md) for setup and [operations](docs/OPERATIONS.md) for relea
 - One test file runs with `node --test test/repository-integrity.test.js`.
 - Run `npx playwright-core install chromium` once, then `npm run verify`.
   Follow `.claude/skills/verify/SKILL.md` for disposable profiles and native checks.
-- During adoption, branches without #36 use `npm run lint && npm run build && npm test`,
+- On older branches without these scripts use `npm run lint && npm run build && npm test`,
   `git diff --exit-code -- editor/dist/` and `npm run test:browser`.
 - After changing editor sources run `npm ci && npm run build` and commit
   regenerated bundles and license notices. Chrome loads them directly.
@@ -39,9 +39,11 @@ See [README](README.md) for setup and [operations](docs/OPERATIONS.md) for relea
   Claude reviews every non-draft PR. Use a fresh /code-review session if needed.
 - Low covers docs, copy or layout without protected paths or data impact.
   Agent merge requires enforced protections, green CI, review and resolved threads.
-- Medium covers ordinary features and fixes. Alessandro merges.
+- Medium covers ordinary features, fixes and tests on unprotected paths.
+  Classify test-only changes by the behavior and protections affected.
+  Alessandro merges.
 - High covers agent rules, workflows, checks, publishing, permissions, storage,
-  exports, external requests and all CODEOWNERS paths. Require Alessandro's
+  exports, external requests, test enforcement and all CODEOWNERS paths. Require Alessandro's
   approval of the current commit plus a separate fresh reviewer. See [REVIEW](REVIEW.md).
 - Use "Part of #n" for medium and high. Only low risk may use "Closes #n".
 
@@ -64,4 +66,4 @@ See [README](README.md) for setup and [operations](docs/OPERATIONS.md) for relea
   the [relevant spec](docs/specs/README.md) and [decision index](docs/decisions/README.md).
   Preserve native JS modules and local CodeMirror bundles. AI writing was removed in ADR-0041.
 - Builds and local outputs — [development](docs/development.md).
-  For history consult [handoffs](docs/handoffs/README.md) and the related Issue.
+  Consult [handoffs](docs/handoffs/README.md) for workflow and historical records.

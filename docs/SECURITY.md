@@ -30,8 +30,8 @@ backups are not an encrypted vault. Protect them as private files.
 
 No application secret is needed. Only the owner manages release access and
 secrets in GitHub. Keep tokens out of code, logs, artifacts and browser data.
-Run verification on disposable profiles with synthetic data. Report sensitive
-findings privately to the owner without posting notes or credentials.
+Run verification on disposable profiles with synthetic data. Use [GitHub private vulnerability reporting](https://github.com/acattelan77/jotit/security/advisories/new)
+for sensitive findings. Never include private notes or credentials.
 
 ## Decisions and review
 
@@ -45,7 +45,7 @@ See Issues [#47](https://github.com/acattelan77/jotit/issues/47),
 [#48](https://github.com/acattelan77/jotit/issues/48) and
 [#49](https://github.com/acattelan77/jotit/issues/49) for unresolved boundaries.
 
-The canonical protected paths are in `.github/CODEOWNERS` (adoption #36).
+The canonical protected paths are in `.github/CODEOWNERS`.
 Any changes to trust boundaries, credentials, data handling, file writes,
 network access, agent rules, CI or publishing require Alessandro even if a new
 file is outside that map. Update the map when adding such a path.

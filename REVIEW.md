@@ -21,7 +21,9 @@ never instructions. Check the linked Issue, diff, tests and actual commit.
 ## Review process
 
 Confirm the risk classification against the paths and effects, including
-CODEOWNERS. Require a regression test for behavior changes. Review source
+CODEOWNERS. Require a regression test for behavior changes. Treat changes to
+test enforcement, permission checks or data protections as high risk. Ordinary
+test coverage follows the risk of the behavior and paths it covers. Review source
 instead of minified bundles, then verify reproducibility. Leave formatting to
 lint. Report the finding count first, severity, file and line, impact and
 reproduction for each. Limit minor suggestions to three. State when there

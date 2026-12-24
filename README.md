@@ -197,11 +197,18 @@ articles, organize a shared team workspace, or automatically sync an external va
 
 Save as chooses a destination for one export. Older installations may still use
 a previously remembered folder for Save file. See [open Issues](https://github.com/acattelan77/jotit/issues)
-for current limitations and proposals.
+for current limitations and proposals, including [first use](https://github.com/acattelan77/jotit/issues/43),
+[capture limits](https://github.com/acattelan77/jotit/issues/44) and
+[default folders](https://github.com/acattelan77/jotit/issues/45). Native testing,
+asset rights and Store readiness are tracked in [#39](https://github.com/acattelan77/jotit/issues/39),
+[#40](https://github.com/acattelan77/jotit/issues/40) and [#41](https://github.com/acattelan77/jotit/issues/41).
 
 ## Development
 
-Use Node 26.10.0 and npm 11.19.1 from the repository root.
+Use Node 26.10.0 and npm 11.19.1 from the repository root. Check `npm run`
+for the scripts available at your revision. Older branches without `check`
+and `verify` use `npm run lint && npm run build && npm test` and
+`npm run test:browser` respectively.
 
 ```sh
 npm ci
@@ -209,10 +216,6 @@ npm run check
 npx playwright-core install chromium
 npm run verify
 ```
-
-Until [the checks PR](https://github.com/acattelan77/jotit/pull/53) lands,
-use `npm run lint && npm run build && npm test` and `npm run test:browser`
-on branches without the shared commands.
 
 Set `CHROMIUM_PATH` to an existing compatible executable if needed. Browser
 checks use isolated profiles and synthetic notes; native pickers and some browser
