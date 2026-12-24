@@ -6,7 +6,7 @@ Publication and local installation each require specific owner authorization.
 ## Versioning
 
 - Bump the version in `manifest.json`.
-- Keep `package.json` and `manifest.json` versions in sync.
+- Keep the package, lockfile (including its root entry) and manifest versions in sync.
 - Add the release's user-facing changes to `CHANGELOG.md`.
 - Update store release notes.
 
@@ -86,9 +86,9 @@ Publication and local installation each require specific owner authorization.
   opening it into the editor.
 - Delete a library row and confirm it's removed from the list, and that
   any previously exported file for that note is untouched on disk.
-- Use **Export all** with the folder picker available, and again with it
-  unavailable (or cancelled), and confirm both paths produce correctly
-  structured per-note folders.
+- Use **Export all** with a chosen directory and again without the picker API.
+  Verify per-note folders in the selected directory and Downloads respectively.
+  Cancel the picker and confirm no files are written or downloaded.
 - Click **New note** while the library view is open and confirm the view
   switches back to a clean, empty editor.
 - Pin a note and confirm it sorts to the top of the list regardless of
@@ -111,7 +111,8 @@ Publication and local installation each require specific owner authorization.
   and open a saved note. Reopening it reuses its linked document; edits reach
   the same library entry. Empty/error states keep other documents intact.
 
-- Run `npm ci && npm run build && npm test` and verify committed assets match.
+- Run `npm ci && npm run check` to verify code, tests and committed assets.
+  When rebuilding older tags, use the commands documented at that revision.
 - Run `npm run test:browser` against an extension-capable Chromium executable.
 - Use the Open editor icon with a typed note; the same Markdown body
   appears in the workspace before the sidebar closes. Reopening the same note
@@ -187,14 +188,10 @@ Publication and local installation each require specific owner authorization.
   from user-initiated downloads of pasted web image attachments.
 - Confirm no analytics or tracking code is present.
 - Confirm image paste still rejects SVG and arbitrary pasted HTML.
-- Verify every permission is still needed:
-  - `sidePanel`
-  - `storage`
-  - `downloads`
-  - `tabs`
-  - `scripting`
-  - `http://*/*`
-  - `https://*/*`
+- Compare the packaged manifest with the [permission map](docs/plan/store-submission.md#permission-map-what-uses-each-permission).
+  Verify the need for `sidePanel`, `storage`, `downloads`, `tabs`, `scripting`
+  and `contextMenus`. Confirm `http://*/*` and `https://*/*` remain optional
+  and test access after denial, grant and revocation.
 - Prepare Chrome Web Store permission explanations for active-page context,
   local draft storage, Markdown export, and selected-text insertion.
 

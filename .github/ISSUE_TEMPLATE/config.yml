@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/acattelan77/jotit/security/advisories/new
+    about: Use the private channel for sensitive reports. Omit real notes, secrets and personal data.

@@ -4,7 +4,7 @@ labels: ["type:bug", "status:backlog"]
 body:
   - type: markdown
     attributes:
-      value: This is public. Omit private notes, URLs, credentials and profile data. Report sensitive issues privately.
+      value: This is public. Omit private notes, URLs, credentials and profile data. Use [private reporting](https://github.com/acattelan77/jotit/security/advisories/new) for sensitive issues.
   - type: textarea
     id: observed
     attributes:
