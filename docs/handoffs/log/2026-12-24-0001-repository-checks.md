@@ -9,3 +9,8 @@ and [development](../../development.md). No runtime change or release.
 All eight Chromium drivers passed on the matching disposable test browser,
 including 390px coverage. No native OS or live publishing check. Final check
 results and remaining review steps belong in the linked Issue.
+
+Fresh Claude review identified a stop hook that could prevent session exit.
+The hook was removed. The shared type check still runs in CI. The review also
+prompted updates to Git command tests, protected paths and handoff guidance.
+See #36 for exact commits and verification.

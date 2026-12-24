@@ -85,10 +85,11 @@ private note backups and installed unpacked folders are not disposable test outp
 Keep machine-specific installation/profile handoffs under ignored
 `artifacts/local-handoffs/`, with a local index. When present,
 `artifacts/local-installation.json` records the last verified loaded path and
-identity. Consult these before cleanup, and verify live Chrome state before
-removing any unpacked build. A versioned folder name can contain a newer runtime.
-Do not publish note/data snapshots, private backup receipts or profile details.
-Shareable release/build handoffs belong in `docs/handoffs/log/` instead.
+identity. The owner consults these records before cleanup and verifies live
+Chrome state before removing any unpacked build. Use approved, redacted
+information for agent-assisted cleanup. A versioned folder name can contain a
+newer runtime. Keep note snapshots, backup receipts and profile details private.
+Record shareable release and build evidence on the related GitHub Issue.
 
 Protect directories containing `manifest.json`, installation rollback copies and
 note/data backups by default. Keep the current installer and published comparison

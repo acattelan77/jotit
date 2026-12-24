@@ -16,10 +16,13 @@ test("deny sensitive reads and unsafe commands without executing them", () => {
     assert.ok(rules.some(rule => new RegExp("^" + rule.split("*").map(piece => RegExp.escape(piece)).join(".*") + "$").test(sample)), sample);
   }
   for (const command of [...commands, "git push origin main", "git push", "git push origin HEAD:main",
-    "git push origin --force-with-lease agent/foo", "git rebase main", "git status && git push origin +HEAD:main"]) {
+    "git push origin --force-with-lease agent/foo", "git rebase main", "git commit -an", "git commit -nm fix", "git commit -nq",
+    "git -c alias.p=push p origin main", "git --config-env=alias.p=GIT_ALIAS p origin main",
+    "git status && git push origin +HEAD:main"]) {
     assert.ok(blocked(command), command);
   }
-  for (const command of ["git status", "git commit -m fix", "git push -u origin agent/test", "git push origin HEAD:claude/test"]) {
+  for (const command of ["git status", "git commit -m fix", "git commit -mnotes",
+    'git commit -m "mention -n; git push example"', "git push -u origin agent/test", "git push origin HEAD:claude/test"]) {
     assert.equal(blocked(command), false, command);
   }
   assert.match(policy.hooks.PreToolUse[0].hooks[0].command, /scripts\/guard-git\.mjs/);

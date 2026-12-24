@@ -1,6 +1,6 @@
 # 0043. Check JavaScript and release assets before every push
 
-Status: Proposed for owner review under [#36](https://github.com/acattelan77/jotit/issues/36)
+Status: Proposed. Owner acceptance is recorded on [#36](https://github.com/acattelan77/jotit/issues/36)
 Date: 2026-12-24
 
 ## Context
@@ -22,7 +22,9 @@ separately. Compare generated assets with the index and flag untracked files.
 Pin workflow actions, Node and npm. Keep the release build and browser checks
 read-only and transfer the tested archive and notes to a separate publishing job.
 Use CODEOWNERS and server rules for all clients. Local Claude hooks provide
-additional feedback and can be overridden by local configuration.
+additional feedback and can be overridden by local configuration. Type checking
+runs from the shared command and CI. A Claude session can finish and report
+failed or unavailable checks.
 
 ## Consequences
 
