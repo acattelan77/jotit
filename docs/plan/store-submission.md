@@ -1,8 +1,7 @@
 # Chrome Web Store submission pack
 
 Draft listing copy, permission justifications and privacy-form answers for the
-first Chrome Web Store submission. `GO_LIVE_PLAN.md` owns the gates and
-checklist; this file owns the text that goes into the dashboard. Recheck it
+first Chrome Web Store submission. [Release checks](../../RELEASE_CHECKLIST.md) define the reusable gates; this file owns the text that goes into the dashboard. Recheck it
 against the manifest and `PRIVACY.md` before every submission.
 
 Updated for 2.1.0 on December 11, 2026 after removing experimental AI writing
@@ -152,11 +151,10 @@ https://github.com/acattelan77/jotit/blob/main/PRIVACY.md
 
 **Support URL:** https://github.com/acattelan77/jotit/issues
 
-## Still needed from the owner
+## Submission evidence
 
-- Screenshots (1280x800 or 640x400) from the packaged extension, and a
-  440x280 small promo tile.
-- Developer account, contact email and verification in the dashboard.
-- Gate 1 native QA on current Chrome stable (Phase 2 of `GO_LIVE_PLAN.md`).
-- Native check of the Page selections grant flow (see
-  `RELEASE_CHECKLIST.md`); the headless checks cannot accept Chrome's prompt.
+Record native permission and hardware results in [#39](https://github.com/acattelan77/jotit/issues/39),
+rights evidence in [#40](https://github.com/acattelan77/jotit/issues/40) and
+listing assets (1280×800 or 640×400 screenshots and 440×280 promo tile)
+in [#41](https://github.com/acattelan77/jotit/issues/41). Keep account and
+verification details private.

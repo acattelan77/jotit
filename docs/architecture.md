@@ -410,15 +410,6 @@ they are stale. `design-system/` (mockups styled by the generated `mockups.css`,
 copy of the generated `tokens.css`, `DESIGN_SYSTEM.md`) is documentation, not runtime code, and is
 excluded from release packaging (see `RELEASE_CHECKLIST.md`).
 
-## Known fragility
-
-See [`docs/plan/roadmap.md`](plan/roadmap.md) for the full, prioritized list
-(hand-rolled
-frontmatter and manual version synchronization). That
-list is the working backlog —
-don't re-derive it from scratch, extend it.
-
-
 ## Full tab text workspace
 
 `editor.html` loads `theme.css`, `editor/editor.css`, `note-library.js`, and the committed

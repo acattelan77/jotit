@@ -1,0 +1,28 @@
+name: Reproducible bug
+description: Report a failure using fictional content and a disposable profile.
+labels: ["type:bug", "status:backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Omit private notes, URLs, credentials and profile data. Use [private reporting](https://github.com/acattelan77/jotit/security/advisories/new) for sensitive issues.
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened and how can we reproduce it?
+      description: Include version, OS, Chrome version, surface and synthetic steps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and reference
+      description: Link a specification or describe a known working version.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How will we verify the fix?
+      description: Include a measurable pass condition and what is out of scope.
+    validations:
+      required: true

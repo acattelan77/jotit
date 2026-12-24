@@ -12,17 +12,13 @@ folder index for anyone who lands here directly (e.g. browsing on GitHub).
   artifact retention policy.
 - [`specs/`](specs/) — expected behavior per feature area.
 - [`decisions/`](decisions/) — ADRs: why the codebase looks the way it does.
-- [`plan/roadmap.md`](plan/roadmap.md) — current work, backlog, known
-  issues, resolved-issues log.
-- [`plan/v2-plan.md`](plan/v2-plan.md) — milestones, owners and exit
-  criteria from 1.18.0 to the 2.0 Chrome Web Store launch.
-- [`plan/v2-review-guide.md`](plan/v2-review-guide.md) — how to review the
-  2.0.0 build: loading it, native checks, key test, right-click menu, the
-  writing-tools evaluation; [`plan/v2-review-choices.md`](plan/v2-review-choices.md)
-  lists the provisional choices to confirm.
+- [Workflow](workflow.md) — Issue status, approvals, evidence and handoffs.
+- [Delivery history](review/delivery-history.md) and [2.0 decisions](plan/v2-plan.md)
+  — archived owner choices and resolved work.
+- [2.0 review](plan/v2-review-guide.md) and [provisional choices](plan/v2-review-choices.md)
+  — historical evidence only. AI writing was removed in 2.1.0.
 - [`plan/store-submission.md`](plan/store-submission.md) — Chrome Web Store
   listing copy, permission justifications and privacy-form answers.
-- [`handoffs/`](handoffs/) — dated session logs for agent-to-agent
-  continuity.
+- [`handoffs/`](handoffs/) — historical session records and current Issue conventions.
 - [`evaluations/`](evaluations/) — measured model comparisons, raw outputs and
   auditable assessments, separate from temporary test caches.
