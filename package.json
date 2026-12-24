@@ -8,7 +8,10 @@
     "build": "node scripts/build-editor.mjs",
     "tokens": "node scripts/design-tokens.mjs",
     "package": "node scripts/package-release.mjs",
-    "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs && node scripts/check-roadmap-browser.mjs && node scripts/check-shortcuts-browser.mjs && node scripts/check-backup-browser.mjs && node scripts/check-writing-layout-browser.mjs"
+    "test:browser": "node scripts/check-editor-browser.mjs && node scripts/check-folder-browser.mjs && node scripts/check-daily-browser.mjs && node scripts/check-interface-browser.mjs && node scripts/check-roadmap-browser.mjs && node scripts/check-shortcuts-browser.mjs && node scripts/check-backup-browser.mjs && node scripts/check-writing-layout-browser.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && node scripts/check-dist.mjs",
+    "verify": "npm run build && npm run test:browser"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
@@ -40,6 +43,8 @@
     "@material/material-color-utilities": "0.4.0",
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.8",
-    "playwright-core": "1.65.2"
-  }
+    "playwright-core": "1.65.2",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "npm@11.19.1"
 }

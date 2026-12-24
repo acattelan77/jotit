@@ -2,14 +2,16 @@
 
 ## Source and generated runtime
 
-Use the locked dependencies and existing build:
+Use Node 26.10.0 and npm 11.19.1 as pinned in `.node-version` and
+`package.json`. Use a clean checkout with no personal profiles or secrets.
+Allow dependency and Chromium downloads during setup only. Run locally or in an
+isolated agent environment with access to GitHub for PR operations.
 
 ```sh
 npm ci
-npm run lint
-npm run build
-npm test
-npm run test:browser
+npm run check
+npx playwright-core install chromium
+npm run verify
 ```
 
 Commit editor source changes together with regenerated `editor/dist/` bundles,
@@ -21,6 +23,17 @@ Build boundaries and module ownership live in [architecture](architecture.md).
 `.playwright-cli/`, OS metadata and local agent settings are ignored, not source.
 Do not delete shared tooling caches or browser profiles outside this repository
 as part of ordinary repository cleanup.
+
+## Fast checks and ownership
+
+Before every push run `npm run check` (target under two minutes). It runs
+lint, no-emit JavaScript checks scoped by `tsconfig.json`, unit and policy
+tests, build and generated-file comparison with the index. Stage reviewed
+regenerations before the final check. Run one suite with
+`node --test test/repository-integrity.test.js`. See [ADR-0043](decisions/0043-repository-checks.md).
+Keep npm's one-day minimum release age. Changes to tool versions, CI or the
+policy require owner review. The Chromium job and [verify skill](../.claude/skills/verify/SKILL.md)
+cover real extension pages separately. Verify native browser behavior manually.
 
 ## Source hygiene
 

@@ -154,7 +154,7 @@ export function startEditor(container) {
   // ADR-0035: menus live in the header (one row from 1100px), the Files toggle starts the tab strip.
   assert.equal(await page.locator(".workspace-header #fileMenu, .workspace-header #toolsMenu").count(), 2);
   assert.equal(await page.locator(".tab-strip > #toggleExplorer + #tabs").count(), 1);
-  for (const width of [320, 375, 480, 768, 1280, 2048]) {
+  for (const width of [320, 375, 390, 480, 768, 1280, 2048]) {
     await page.setViewportSize({ width, height: 960 });
     const [brandBox, menuBox, notesBox] = await page.evaluate(() => ["brand", "action-menu", "header-actions"].map(name => document.querySelector(`.workspace-header .${name}`).getBoundingClientRect().toJSON()));
     assert.ok(notesBox.top < brandBox.bottom, `Header actions share the brand row at ${width}px`);
@@ -215,7 +215,7 @@ export function startEditor(container) {
   await sidebar.setViewportSize({ width: 380, height: 720 });
   await sidebar.goto(`chrome-extension://${new URL(worker.url()).hostname}/sidepanel.html`);
   await sidebar.waitForSelector("#notes .cm-content");
-  for (const width of [320, 380, 520]) {
+  for (const width of [320, 380, 390, 520]) {
     await sidebar.setViewportSize({ width, height: 720 });
     await sidebar.locator("#openDatePicker").click();
     const picker = await sidebar.locator("#datePicker").boundingBox();
