@@ -43,7 +43,7 @@
     "@material/material-color-utilities": "0.4.0",
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.8",
-    "playwright-core": "1.65.2",
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3"
   },
   "packageManager": "npm@11.19.1"
