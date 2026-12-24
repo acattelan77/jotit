@@ -27,3 +27,9 @@ design-system/uploads/
 *.key
 *.p12
 *.pfx
+
+# Shared Claude policy and skills only
+.claude/*
+!.claude/settings.json
+!.claude/skills/
+secrets/

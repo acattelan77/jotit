@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "skipLibCheck": true
+  },
+  "include": [
+    "panel/date-*.mjs", "panel/note-backup.mjs", "panel/save-folder.mjs",
+    "panel/state.mjs", "panel/storage.mjs", "lib/context-menu.js",
+    "lib/editor-projects.mjs", "lib/list-box.mjs",
+    "editor/markdown-*.mjs", "editor/navigation.mjs", "editor/notes-navigation.mjs",
+    "editor/storage.mjs", "editor/text-tools.mjs"
+  ]
+}

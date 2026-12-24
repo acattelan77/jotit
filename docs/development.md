@@ -2,14 +2,16 @@
 
 ## Source and generated runtime
 
-Use the locked dependencies and existing build:
+Use Node 26.10.0 and npm 11.19.1 as pinned in `.node-version` and
+`package.json`. Use a clean checkout with no personal profiles or secrets.
+Allow dependency and Chromium downloads during setup only. Run locally or in an
+isolated agent environment with access to GitHub for PR operations.
 
 ```sh
 npm ci
-npm run lint
-npm run build
-npm test
-npm run test:browser
+npm run check
+npx playwright-core install chromium
+npm run verify
 ```
 
 Commit editor source changes together with regenerated `editor/dist/` bundles,
@@ -21,6 +23,17 @@ Build boundaries and module ownership live in [architecture](architecture.md).
 `.playwright-cli/`, OS metadata and local agent settings are ignored, not source.
 Do not delete shared tooling caches or browser profiles outside this repository
 as part of ordinary repository cleanup.
+
+## Fast checks and ownership
+
+Before every push run `npm run check` (target under two minutes). It runs
+lint, no-emit JavaScript checks scoped by `tsconfig.json`, unit and policy
+tests, build and generated-file comparison with the index. Stage reviewed
+regenerations before the final check. Run one suite with
+`node --test test/repository-integrity.test.js`. See [ADR-0043](decisions/0043-repository-checks.md).
+Keep npm's one-day minimum release age. Changes to tool versions, CI or the
+policy require owner review. The Chromium job and [verify skill](../.claude/skills/verify/SKILL.md)
+cover real extension pages separately. Verify native browser behavior manually.
 
 ## Source hygiene
 
@@ -72,10 +85,11 @@ private note backups and installed unpacked folders are not disposable test outp
 Keep machine-specific installation/profile handoffs under ignored
 `artifacts/local-handoffs/`, with a local index. When present,
 `artifacts/local-installation.json` records the last verified loaded path and
-identity. Consult these before cleanup, and verify live Chrome state before
-removing any unpacked build. A versioned folder name can contain a newer runtime.
-Do not publish note/data snapshots, private backup receipts or profile details.
-Shareable release/build handoffs belong in `docs/handoffs/log/` instead.
+identity. The owner consults these records before cleanup and verifies live
+Chrome state before removing any unpacked build. Use approved, redacted
+information for agent-assisted cleanup. A versioned folder name can contain a
+newer runtime. Keep note snapshots, backup receipts and profile details private.
+Record shareable release and build evidence on the related GitHub Issue.
 
 Protect directories containing `manifest.json`, installation rollback copies and
 note/data backups by default. Keep the current installer and published comparison

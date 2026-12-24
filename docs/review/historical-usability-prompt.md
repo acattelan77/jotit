@@ -1,3 +1,5 @@
+> Historical review prompt. Its feature descriptions and pricing assumptions are obsolete. See the current README for shipped behavior.
+
 # Prompt: Usability Review for Jot it! Chrome Extension
 
 Review the Jot it! Chrome extension from a usability and product-readiness perspective. The goal is to identify what is missing or rough so the app can be released on the Chrome Web Store and feel worth a **€1.99 lifetime purchase**.

@@ -77,3 +77,4 @@ one of those don't need an ADR — put that context in the relevant
 | [0040](0040-source-built-writing-wasm.md) | Build the writing WASM from recorded licensed sources | Superseded by 0041 (historical provenance) |
 | [0041](0041-remove-experimental-ai-writing.md) | Remove experimental AI writing and retain the full editor | Accepted; supersedes AI decisions in 0024/0025/0031/0040 |
 | [0042](0042-page-scrolling-for-notes.md) | Browser page scrolling for single-pane prose | Accepted; amends 0022/0039 presentation |
+| [0043](0043-repository-checks.md) | Check JavaScript and release assets before every push | Proposed |
