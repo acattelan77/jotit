@@ -193,34 +193,26 @@ A bookmark is still enough when all you need is a page address. Choose Jot it!
 when you want to write about several sources together. It does not extract whole
 articles, organize a shared team workspace, or automatically sync an external vault.
 
-## Roadmap and known gaps
+## Known limitations
 
-These items are **not available as completed features**. They are review priorities,
-not release-date commitments. See the [project backlog](docs/plan/roadmap.md).
+Save as chooses a destination for one export. Older installations may still use
+a previously remembered folder for Save file. See [open Issues](https://github.com/acattelan77/jotit/issues)
+for current limitations and proposals.
 
-- Clarify first-use saving/capture and show when a selection exceeds the capture
-  limit. Complete native menu, permission-dialog and physical-key checks.
-- Revisit default-folder selection after export correctness. A newly selected
-  Save as folder is not remembered as the next Save file destination today.
-  Existing installations may still use a folder remembered by an older version.
 ## Development
 
-Use a current Node.js version that supports `import.meta.dirname` (the checks in
-this review ran on Node 26.10.0). From the repository root:
+Use Node 26.10.0 and npm 11.19.1 from the repository root.
 
 ```sh
 npm ci
-npm run build
-npm run lint
-npm test
-```
-
-For browser checks, install an extension-capable Chromium build, then run:
-
-```sh
+npm run check
 npx playwright-core install chromium
-npm run test:browser
+npm run verify
 ```
+
+Until [the checks PR](https://github.com/acattelan77/jotit/pull/53) lands,
+use `npm run lint && npm run build && npm test` and `npm run test:browser`
+on branches without the shared commands.
 
 Set `CHROMIUM_PATH` to an existing compatible executable if needed. Browser
 checks use isolated profiles and synthetic notes; native pickers and some browser
@@ -239,12 +231,11 @@ Commit regenerated `editor/dist/` bundles and notices with editor source changes
 | `note-library.js`, `lib/` | Local library storage and shared helpers. |
 | `editor/`, `editor.html` | Shared Markdown editor and full-tab workspace; built runtime in `editor/dist/`. |
 | `scripts/`, `test/` | Build, packaging and verification. |
-| `docs/` | Architecture, feature specs, decisions, roadmap and review evidence. |
+| `docs/` | Architecture, feature specs, decisions and review evidence. |
 
-Before contributing, read [AGENTS.md](AGENTS.md), then the
-[architecture](docs/architecture.md), relevant specs and recent handoffs.
-Keep documentation with behavior changes, record architectural decisions in an
-ADR, and include a handoff entry. Preserve the project's local-first behavior.
+Before contributing, read [AGENTS.md](AGENTS.md) and the [review guide](REVIEW.md).
+Keep the linked Issue up to date. Follow [operations](docs/OPERATIONS.md) for
+publishing, upgrade and recovery. Preserve the project's local-first behavior.
 
 ## License
 
@@ -254,8 +245,3 @@ license still needs to be selected and published by the owner.
 Third-party components have their own notices:
 [editor dependencies](editor/dist/THIRD_PARTY_NOTICES.txt),
 [Roboto](fonts/Roboto-OFL.txt) and [Literata](fonts/Literata-OFL.txt).
-
-## Open questions
-
-The Store URL, public screenshots, project license and remaining native-platform
-checks still need confirmation. Known behavior gaps are listed in Roadmap above.
