@@ -124,8 +124,8 @@ behavior now; unresolved rows below are proposals, not delivery dates.
 Deletion/export correctness is now covered by the follow-up. Close first-use explanation gaps, then
 complete native acceptance and public assets/distribution details. After launch,
 watch whether users return to their notes; address retrieval/destination friction
-before adding more editor or AI breadth. The [roadmap](plan/roadmap.md) remains the
-execution backlog; this review adds proposals, not implementation claims.
+before adding more editor or AI breadth. Current work is tracked in [Issues](https://github.com/acattelan77/jotit/issues).
+This review records proposals.
 
 ## First 30 days: success signals
 

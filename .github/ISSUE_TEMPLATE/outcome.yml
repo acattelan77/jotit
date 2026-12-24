@@ -1,0 +1,33 @@
+name: Feature, decision or maintenance
+description: Describe an outcome for review by the owner.
+labels: ["status:backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: Public proposals enter Backlog. Never include private data or access credentials.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Who benefits and what should change?
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: What establishes the expected behavior?
+      description: Link a spec, decision, test, CI run or other reference.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Measurable acceptance criteria
+      description: Include verification conditions and the minimum result.
+    validations:
+      required: true
+  - type: textarea
+    id: exclusions
+    attributes:
+      label: What is outside this scope?
+    validations:
+      required: true
