@@ -16,7 +16,7 @@ export const createStorage = (storageArea, getLastError = () => null) => {
     });
 
   const set = (data) =>
-    new Promise((resolve, reject) => {
+    /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       storageArea.set(data, () => {
         const error = getLastError();
         if (error) {
@@ -25,10 +25,10 @@ export const createStorage = (storageArea, getLastError = () => null) => {
         }
         resolve();
       });
-    });
+    }));
 
   const remove = (key) =>
-    new Promise((resolve, reject) => {
+    /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       storageArea.remove(key, () => {
         const error = getLastError();
         if (error) {
@@ -37,7 +37,7 @@ export const createStorage = (storageArea, getLastError = () => null) => {
         }
         resolve();
       });
-    });
+    }));
 
   return { get, set, remove };
 };
