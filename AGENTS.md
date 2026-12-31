@@ -43,8 +43,8 @@ See [README](README.md) for setup and [operations](docs/OPERATIONS.md) for relea
   Classify test-only changes by the behavior and protections affected.
   Alessandro merges.
 - High covers agent rules, workflows, checks, publishing, permissions, storage,
-  exports, external requests, test enforcement and all CODEOWNERS paths. Alessandro
-  signs off by merging under the CI and review requirements in [REVIEW](REVIEW.md).
+  exports, external requests, test enforcement and all CODEOWNERS paths. Only
+  Alessandro merges and signs off under the requirements in [REVIEW](REVIEW.md).
 - Use "Part of #n" for medium and high. Only low risk may use "Closes #n".
 
 ## Done

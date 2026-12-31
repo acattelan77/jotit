@@ -36,7 +36,7 @@ Record session reference, SHA, findings and resolutions without exposing
 private links. Fix each finding or explain its disposition. Escalate
 disagreements to Alessandro. Stop after three rounds and reconsider the approach.
 
-Alessandro signs off on protected changes by merging the PR. Before he merges,
-required CI must pass, the Claude and independent reviews must be recorded for
-the current commit, and review threads must be resolved. Review the current
-commit again after changes.
+Only Alessandro merges protected changes. His merge records sign-off once
+required CI has passed, the Claude and independent reviews are recorded for the
+current commit, and review threads are resolved. Review the current commit again
+after changes.
