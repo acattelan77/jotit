@@ -36,7 +36,8 @@ Record session reference, SHA, findings and resolutions without exposing
 private links. Fix each finding or explain its disposition. Escalate
 disagreements to Alessandro. Stop after three rounds and reconsider the approach.
 
-Only Alessandro merges protected changes. His merge records sign-off once
-required CI has passed, the Claude and independent reviews are recorded for the
-current commit, and review threads are resolved. Review the current commit again
-after changes.
+Only Alessandro may merge high-risk changes. He may merge only after required
+CI passes, all review threads are resolved, and both the Claude and independent
+reviews are recorded for the current commit. The independent reviewer uses a
+fresh session and has no role in authoring the change. Review the current commit
+again after changes. Alessandro's merge records sign-off.

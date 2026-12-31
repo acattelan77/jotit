@@ -44,7 +44,8 @@ See [README](README.md) for setup and [operations](docs/OPERATIONS.md) for relea
   Alessandro merges.
 - High covers agent rules, workflows, checks, publishing, permissions, storage,
   exports, external requests, test enforcement and all CODEOWNERS paths. Only
-  Alessandro merges and signs off under the requirements in [REVIEW](REVIEW.md).
+  Alessandro may merge high-risk PRs after the requirements in [REVIEW](REVIEW.md)
+  are met. His merge records sign-off.
 - Use "Part of #n" for medium and high. Only low risk may use "Closes #n".
 
 ## Done
