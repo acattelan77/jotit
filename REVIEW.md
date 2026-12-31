@@ -36,5 +36,7 @@ Record session reference, SHA, findings and resolutions without exposing
 private links. Fix each finding or explain its disposition. Escalate
 disagreements to Alessandro. Stop after three rounds and reconsider the approach.
 
-Only Alessandro approves protected changes. Neither an agent nor the PR
-author supplies that approval. Review the current commit again after changes.
+Alessandro signs off on protected changes by merging the PR. Before he merges,
+required CI must pass, the Claude and independent reviews must be recorded for
+the current commit, and review threads must be resolved. Review the current
+commit again after changes.
